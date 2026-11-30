@@ -152,7 +152,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
           if (list.isEmpty) const Notice('No hay lotes para estos filtros'),
           if (s.lowStockCount > 0)
             Notice(
-              'Existencias bajas: ${s.lowStockCount} lotes',
+              'Existencias bajas: ${s.lowStockCount} '
+              '${s.lowStockCount == 1 ? 'lote' : 'lotes'}',
               warning: true,
             ),
           if (s.expiringStockCount > 0)

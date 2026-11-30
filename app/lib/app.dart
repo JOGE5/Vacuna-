@@ -23,8 +23,10 @@ import 'screens/my_appointment_screen.dart';
 import 'screens/predictive_analysis_screen.dart';
 
 class VacunaPlusApp extends StatefulWidget {
-  const VacunaPlusApp({super.key, this.initialRoute = '/', this.store});
-  final String initialRoute;
+  /// Sin valor, la ruta inicial sale de la URL del navegador, así que los
+  /// enlaces directos (`#/inventory`) abren su pantalla.
+  const VacunaPlusApp({super.key, this.initialRoute, this.store});
+  final String? initialRoute;
   final AppStore? store;
   @override
   State<VacunaPlusApp> createState() => _VacunaPlusAppState();
@@ -49,17 +51,23 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
           ? ColorFiltered(colorFilter: darkColorFilter, child: child!)
           : child!,
       initialRoute: widget.initialRoute,
+      onUnknownRoute: (_) =>
+          MaterialPageRoute<void>(builder: (c) => const LoginScreen()),
       routes: {
         '/': (c) => const LoginScreen(),
         '/home': (c) => const DashboardScreen(),
         '/campaigns': (c) => const CampaignListScreen(),
         '/campaign/new': (c) => const CreateCampaignScreen(),
-        '/campaign/detail': (c) => const CampaignDetailScreen(),
+        '/campaign/detail': (c) => store.selectedCampaign == null
+            ? const CampaignListScreen()
+            : const CampaignDetailScreen(),
         '/campaign/edit': (c) => const EditCampaignScreen(),
         '/patient/new': (c) => const PatientRegistrationScreen(),
         '/patients': (c) => const PatientListScreen(),
         '/vaccination': (c) => const VaccinationRegistrationScreen(),
-        '/history': (c) => const VaccinationHistoryScreen(),
+        '/history': (c) => store.selectedPatient == null
+            ? const PatientListScreen()
+            : const VaccinationHistoryScreen(),
         '/inventory': (c) => const InventoryScreen(),
         '/centers': (c) => const CentersScreen(),
         '/reports': (c) => const ReportsScreen(),
