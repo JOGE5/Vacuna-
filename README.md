@@ -51,6 +51,9 @@ Las credenciales están en `LocalAuthService` (`app/lib/core/auth_service.dart`)
 | 15 | `profile_screen.dart` | `/profile` |
 | + | `more_screen.dart` | `/more` |
 | + | `citizen_home_screen.dart` (vista ciudadana) | `/explorar` |
+| + | `my_appointment_screen.dart` (turno del ciudadano) | `/mi-turno` |
+| + | `appointments_screen.dart` (turnos del personal) | `/turnos` |
+| + | `predictive_analysis_screen.dart` (prototipo visual) | `/predictive-analysis` |
 
 La barra inferior abre Inicio, Campañas, Pacientes y Más. El menú Más conecta Inventario, Centros, Reportes, Usuarios y Perfil. Los botones «Ver detalle» seleccionan una campaña; «Editar campaña» reutiliza un formulario compartido con datos precargados. Desde Pacientes, «Ver historial» y «Registrar vacunación» conservan el paciente seleccionado. Las flechas regresan con `Navigator.pop`; la barra inferior cambia la sección principal y limpia la pila. Entrar y cerrar sesión también limpian la pila. Debajo del inicio de sesión, «¿Buscas dónde vacunarte?» lleva a la vista ciudadana, que no tiene acceso a las pantallas del personal.
 
@@ -65,6 +68,20 @@ El mapa usa OpenStreetMap con `flutter_map`, igual que La Selva (allí con Leafl
 **Sin internet:** centros y campañas siempre se ven y los marcadores se dibujan igual. En Android, las zonas del mapa ya vistas se guardan en el teléfono y siguen vigentes 30 días; cuando una zona no carga, aparece «Sin conexión» debajo del mapa. En el navegador depende de la caché del navegador.
 
 **Condiciones de OpenStreetMap:** sus servidores son donados y aptos para uso ligero (proyecto y presentación). La app se identifica con `mapUserAgent` en `centers_map.dart`, que debe coincidir con `applicationId` en `android/app/build.gradle.kts`, y muestra «© OpenStreetMap contributors». Para uso real con muchos usuarios, cambia de proveedor sin tocar código: `flutter run --dart-define=MAP_TILE_URL=https://…/{z}/{x}/{y}.png` (MapTiler, Stadia, OpenFreeMap u otro).
+
+## Análisis predictivo (prototipo visual, datos simulados)
+
+> **Esta pantalla no contiene un modelo de predicción.** Las cifras de afluencia están escritas a mano en
+> `app/lib/core/mock_prediction_data.dart`; no salen de ningún Random Forest entrenado ni de los registros de la app.
+> No deben usarse para planificar personal, dosis ni horarios, y al presentarla hay que decirlo en voz alta.
+
+`/predictive-analysis` ilustra **cómo se vería** un análisis de afluencia por día: resumen semanal, gráfico de barras
+con el día de mayor afluencia, las variables que podrían alimentar el modelo y un diagrama de cómo un bosque
+aleatorio promedia las estimaciones de sus árboles. La pantalla lleva un aviso visible con esta misma advertencia.
+
+Solo la ven Administrador y Coordinador (`AppStore.canViewPredictiveAnalysis`); para otros roles la ruta devuelve
+«Más». Para convertirla en algo real haría falta exportar el historial de vacunaciones, entrenar y validar un modelo
+con datos propios, y recién entonces sustituir `mock_prediction_data.dart` por esa fuente.
 
 ## Base de datos local (Supabase)
 
@@ -112,7 +129,7 @@ Los errores se muestran debajo del campo; no se guarda el formulario inválido. 
 
 ## Capturas y comprobaciones
 
-`capturas/` incluye 17 PNG: las 15 pantallas, el menú Más y un formulario con errores. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
+`capturas/` incluye 19 PNG: las 15 pantallas, el menú Más, un formulario con errores, el modo oscuro y el análisis predictivo. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
 
 ```bash
 cd app
@@ -121,7 +138,7 @@ flutter test
 flutter build web
 ```
 
-Se verificaron 30 pruebas (13 en `app_test.dart` y 17 de capturas), incluida la presentación de las 17 rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación y la ruta de «Cómo llegar». El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
+Al 30/11/2026 se verificaron 56 pruebas: 37 funcionales (`app_test.dart`, `dual_experience_test.dart` y `predictive_analysis_test.dart`) y 19 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, y el acceso por rol al análisis predictivo. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
 
 ## Alcance y fidelidad visual
 
@@ -129,6 +146,6 @@ Se conservan la paleta verde y blanca, los textos principales, las tarjetas, las
 
 La entrega es una adaptación funcional; **no es una réplica idéntica píxel por píxel**. Los iconos Material, tipografía, tamaños, espaciado y adaptación al ancho tienen diferencias respecto a los mockups rasterizados. Los formularios de creación empiezan vacíos. El botón de historial «Ver comprobante» muestra el texto en un diálogo; «Compartir» lo copia al portapapeles. No se implementó descarga de un comprobante como archivo.
 
-Los datos de la app son ficticios y duran hasta recargar/cerrar la aplicación: la base local de `supabase/` está lista, pero la app todavía no se conecta a ella. No hay recuperación de contraseña por correo, cambio de contraseña real ni geolocalización del usuario. El mapa necesita internet la primera vez que se abre cada zona. Los reportes iniciales reproducen las cifras de la referencia; al filtrar consultan solamente los registros disponibles en memoria. Los enlaces de soporte, privacidad e idioma abren información local.
+Los números del análisis predictivo son simulados y no provienen de ningún modelo entrenado (ver la sección correspondiente). Los datos de la app son ficticios y duran hasta recargar/cerrar la aplicación: la base local de `supabase/` está lista, pero la app todavía no se conecta a ella. No hay recuperación de contraseña por correo, cambio de contraseña real ni geolocalización del usuario. El mapa necesita internet la primera vez que se abre cada zona. Los reportes iniciales reproducen las cifras de la referencia; al filtrar consultan solamente los registros disponibles en memoria. Los enlaces de soporte, privacidad e idioma abren información local.
 
 El proyecto Next.js del adjunto no se utiliza: esta entrega implementa las interfaces Flutter solicitadas sin depender de un servidor. La fuente Roboto conserva su licencia en `app/assets/fonts/Roboto_LICENSE.txt`.
