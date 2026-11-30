@@ -74,6 +74,10 @@ El mapa usa OpenStreetMap con `flutter_map`, igual que La Selva (allí con Leafl
 > **Esta pantalla no contiene un modelo de predicción.** Las cifras de afluencia están escritas a mano en
 > `app/lib/core/mock_prediction_data.dart`; no salen de ningún Random Forest entrenado ni de los registros de la app.
 > No deben usarse para planificar personal, dosis ni horarios, y al presentarla hay que decirlo en voz alta.
+>
+> Lo único que no es invención es **la forma de la semana**: desde el 30/11/2026 las barras siguen la proporción real
+> de la serie nacional de dosis diarias (lunes a viernes ~125 % del promedio, sábado 47 %, domingo 25 %). Las
+> magnitudes siguen siendo ilustrativas de un punto de vacunación.
 
 `/predictive-analysis` ilustra **cómo se vería** un análisis de afluencia por día: resumen semanal, gráfico de barras
 con el día de mayor afluencia, las variables que podrían alimentar el modelo y un diagrama de cómo un bosque
@@ -82,6 +86,13 @@ aleatorio promedia las estimaciones de sus árboles. La pantalla lleva un aviso 
 Solo la ven Administrador y Coordinador (`AppStore.canViewPredictiveAnalysis`); para otros roles la ruta devuelve
 «Más». Para convertirla en algo real haría falta exportar el historial de vacunaciones, entrenar y validar un modelo
 con datos propios, y recién entonces sustituir `mock_prediction_data.dart` por esa fuente.
+
+`datos/afluencia_bolivia_diaria.csv` (589 días reales de dosis diarias en Bolivia, 3/2/2021 a 7/10/2022, derivado de
+[Our World in Data](https://github.com/owid/covid-19-data/blob/master/public/data/vaccinations/vaccinations.csv))
+sirve para entrenar y validar el método mientras no haya datos del centro piloto. Medido sobre esa serie con
+partición temporal, la línea base a batir es predecir el mismo día de la semana anterior: MAE de 2.297 dosis, el
+31 % del promedio del periodo. Un bosque alimentado solo con variables de calendario no la alcanza; necesita
+variables de rezago (dosis de ayer, de hace 7 días, media móvil).
 
 ## Base de datos local (Supabase)
 

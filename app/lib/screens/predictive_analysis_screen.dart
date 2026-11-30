@@ -29,7 +29,8 @@ class PredictiveAnalysisScreen extends StatelessWidget {
         const SizedBox(height: 12),
         const Notice(
           'Prototipo visual · Todos los valores de afluencia son simulados. '
-          'No representan una predicción real ni deben usarse para planificar recursos.',
+          'No representan una predicción real ni deben usarse para planificar recursos. '
+          'La forma de la semana sigue el patrón real de vacunación en Bolivia.',
         ),
         const SizedBox(height: 14),
         const _AnalysisSectionTitle(

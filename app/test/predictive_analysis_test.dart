@@ -69,10 +69,10 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('El escenario simulado coincide con las siete barras', () {
-    expect(SimulatedPrediction.weeklyTotal, 1330);
-    expect(SimulatedPrediction.dailyAverage, 190);
-    expect(SimulatedPrediction.peakDay.name, 'Sábado');
-    expect(SimulatedPrediction.peakDay.people, 265);
+    expect(SimulatedPrediction.weeklyTotal, 1049);
+    expect(SimulatedPrediction.dailyAverage, 150);
+    expect(SimulatedPrediction.peakDay.name, 'Martes');
+    expect(SimulatedPrediction.peakDay.people, 193);
   });
 
   testWidgets('Solo Administración y Coordinación ven el acceso', (
@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.text('Análisis predictivo'));
     await tester.pumpAndSettle();
     expect(find.text('Resumen de predicción'), findsOneWidget);
-    expect(find.text('1.330'), findsOneWidget);
+    expect(find.text('1.049'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     coordinator.dispose();
   });
