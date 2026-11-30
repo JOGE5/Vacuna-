@@ -55,6 +55,7 @@ void main() {
     '15_perfil': '/profile',
     '16_menu_mas': '/more',
     '18_modo_oscuro': '/home',
+    '19_analisis_predictivo': '/predictive-analysis',
   };
   for (final entry in routes.entries) {
     testWidgets('Captura ${entry.key}', (tester) async {
@@ -70,6 +71,7 @@ void main() {
               '/patient/new': 1040.0,
               '/vaccination': 1300.0,
               '/profile': 1000.0,
+              '/predictive-analysis': 1680.0,
             }[entry.value] ??
             760.0,
       );
@@ -79,7 +81,8 @@ void main() {
       final key = GlobalKey();
       final store = AppStore();
       if (entry.key == '18_modo_oscuro') store.toggleDarkMode();
-      if (entry.value == '/users') {
+      if (entry.value == '/users' ||
+          entry.value == '/predictive-analysis') {
         await store.signIn('carlos.rojas@example.com', 'admin123');
       }
       await tester.pumpWidget(

@@ -19,6 +19,8 @@ import 'screens/profile_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/citizen_home_screen.dart';
 import 'screens/appointments_screen.dart';
+import 'screens/my_appointment_screen.dart';
+import 'screens/predictive_analysis_screen.dart';
 
 class VacunaPlusApp extends StatefulWidget {
   const VacunaPlusApp({super.key, this.initialRoute = '/', this.store});
@@ -61,12 +63,22 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
         '/inventory': (c) => const InventoryScreen(),
         '/centers': (c) => const CentersScreen(),
         '/reports': (c) => const ReportsScreen(),
+        '/predictive-analysis': (c) => store.canViewPredictiveAnalysis
+            ? const PredictiveAnalysisScreen()
+            : const MoreScreen(),
         '/users': (c) =>
             store.isAdmin ? const UsersScreen() : const MoreScreen(),
         '/profile': (c) => const ProfileScreen(),
         '/more': (c) => const MoreScreen(),
         '/explorar': (c) => const CitizenHomeScreen(),
         '/turnos': (c) => const AppointmentsScreen(),
+        '/turnos/atrasados': (c) =>
+            store.signedIn &&
+                !store.isGuest &&
+                store.currentUser.role != AppStore.citizenRole
+            ? const AppointmentsScreen(showOverdue: true)
+            : const LoginScreen(),
+        '/mi-turno': (c) => const MyAppointmentScreen(),
       },
     ),
   );

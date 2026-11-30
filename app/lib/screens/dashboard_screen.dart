@@ -90,25 +90,39 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ),
-          InkWell(
-            onTap: () => go(context, '/turnos'),
-            child: Panel(
-              child: Row(
-                children: [
-                  const CircleMark(icon: Icons.event_available_outlined),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Turnos de hoy: ${s.todayAppointments.length}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17,
-                      ),
-                    ),
+          const SectionTitle('Tu jornada', Icons.today_outlined),
+          Panel(
+            padding: 6,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const CircleMark(
+                    icon: Icons.event_available_outlined,
                   ),
-                  const Icon(Icons.chevron_right),
-                ],
-              ),
+                  title: Text('Turnos de hoy: ${s.todayAppointments.length}'),
+                  subtitle: const Text('Consulta y atiende las reservas'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => go(context, '/turnos'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const CircleMark(icon: Icons.schedule_outlined),
+                  title: Text(
+                    'Turnos atrasados: ${s.overdueAppointments.length}',
+                  ),
+                  subtitle: const Text('Sin atención registrada'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => go(context, '/turnos/atrasados'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const CircleMark(icon: Icons.inventory_2_outlined),
+                  title: Text('Alertas de inventario: $alerts'),
+                  subtitle: const Text('Stock bajo y lotes por vencer'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => go(context, '/inventory'),
+                ),
+              ],
             ),
           ),
           Row(

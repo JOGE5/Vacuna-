@@ -657,6 +657,7 @@ void main() {
     await tester.pumpWidget(VacunaPlusApp(initialRoute: '/explorar', store: s));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ChoiceChip, 'SRP'), findsNothing);
+    await tester.ensureVisible(markers().last);
     await tester.tap(markers().last);
     await tester.pumpAndSettle();
     expect(find.text('Centro Sur'), findsWidgets);

@@ -10,18 +10,19 @@ import 'supabase_config.dart';
 /// mantiene intacto para las pruebas existentes y la rama principal.
 class SupabaseAppStore extends AppStore {
   SupabaseAppStore() : super(auth: const SupabaseAuthService()) {
-    _authSubscription = VacunaSupabase.client.auth.onAuthStateChange.listen(
-      (event) {
-        if (event.event == AuthChangeEvent.signedOut) {
-          ++_request;
-          _account = null;
-          _guest = false;
-          notifyListeners();
-        } else if (event.session != null) {
-          _restore();
-        }
-      },
-    );
+    _authSubscription = VacunaSupabase.client.auth.onAuthStateChange.listen((
+      event,
+    ) {
+      if (event.event == AuthChangeEvent.signedOut) {
+        ++_request;
+        _account = null;
+        _guest = false;
+        myAppointment = null;
+        notifyListeners();
+      } else if (event.session != null) {
+        _restore();
+      }
+    });
     _restore();
   }
 
@@ -37,7 +38,8 @@ class SupabaseAppStore extends AppStore {
   bool get isGuest => _guest;
 
   @override
-  AppUser get currentUser => _account ??
+  AppUser get currentUser =>
+      _account ??
       (_guest
           ? AppUser('Invitado', '', AppStore.guestRole, true)
           : super.currentUser);
@@ -51,6 +53,7 @@ class SupabaseAppStore extends AppStore {
         await auth.signOut();
         return;
       }
+      if (_account?.id != account?.id || _guest) myAppointment = null;
       _account = account;
       _guest = false;
       notifyListeners();
@@ -65,6 +68,7 @@ class SupabaseAppStore extends AppStore {
     ++_request;
     _account = account;
     _guest = false;
+    myAppointment = null;
     notifyListeners();
   }
 
@@ -79,6 +83,7 @@ class SupabaseAppStore extends AppStore {
     ++_request;
     _account = null;
     _guest = true;
+    myAppointment = null;
     notifyListeners();
   }
 
@@ -88,6 +93,7 @@ class SupabaseAppStore extends AppStore {
     await auth.signOut();
     _account = null;
     _guest = false;
+    myAppointment = null;
     notifyListeners();
   }
 

@@ -17,6 +17,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final form = GlobalKey<FormState>();
   final email = TextEditingController(), password = TextEditingController();
+  final emailFocus = FocusNode();
   bool hidden = true, loading = false;
   String? error;
   AppStore? _observedStore;
@@ -48,11 +49,13 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushNamedAndRemoveUntil(context, route, (_) => false);
     });
   }
+
   @override
   void dispose() {
     _observedStore?.removeListener(_onAuthChanged);
     email.dispose();
     password.dispose();
+    emailFocus.dispose();
     super.dispose();
   }
 
@@ -97,13 +100,53 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 14),
           const ThemeIllustration(
             'assets/images/equipo_medico.png',
-            height: 210,
+            height: 140,
           ),
           const Text(
             'Cuidamos juntos',
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
           ),
           gap,
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Elige cómo quieres entrar',
+              style: TextStyle(
+                color: ink,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          gap,
+          Row(
+            children: [
+              Expanded(
+                child: _AccessCard(
+                  icon: Icons.badge_outlined,
+                  title: 'Personal de salud',
+                  detail: 'Gestión y campañas',
+                  onTap: () => emailFocus.requestFocus(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _AccessCard(
+                  icon: Icons.explore_outlined,
+                  title: 'Ciudadanía',
+                  detail: 'Centros y turnos',
+                  onTap: () {
+                    s.enterAsGuest();
+                    _openCitizenView();
+                  },
+                ),
+              ),
+            ],
+          ),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: SectionTitle('Acceso del personal', Icons.lock_outline),
+          ),
           Panel(
             padding: 20,
             child: Form(
@@ -114,6 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   InputField(
                     'Correo electrónico',
                     email,
+                    focusNode: emailFocus,
                     validator: Validators.email,
                     icon: Icons.mail_outline,
                     keyboard: TextInputType.emailAddress,
@@ -174,19 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          const Row(
-            children: [
-              Expanded(child: Divider()),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  '¿Buscas dónde vacunarte?',
-                  style: TextStyle(color: muted),
-                ),
-              ),
-              Expanded(child: Divider()),
-            ],
-          ),
+          const SectionTitle('Para la ciudadanía', Icons.location_on_outlined),
           gap,
           ActionButton(
             'Continuar con Google',
@@ -208,4 +240,54 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+class _AccessCard extends StatelessWidget {
+  const _AccessCard({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: 8,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: SizedBox(
+        height: 78,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: green, size: 25),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: const TextStyle(
+                color: ink,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: muted, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

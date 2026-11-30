@@ -91,6 +91,23 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
             active: campaigns.where((e) => e.status == 'Activa').length,
           ),
           const SizedBox(height: 16),
+          Panel(
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const CircleMark(icon: Icons.event_available_outlined),
+              title: const Text(
+                'Mi turno',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                s.myAppointment == null
+                    ? 'Consulta tu reserva después de elegir un centro'
+                    : '${s.myAppointment!.code} · ${shortDate(s.myAppointment!.slot)}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => go(context, '/mi-turno'),
+            ),
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,

@@ -58,6 +58,13 @@ class _BookingScreenState extends State<BookingScreen> {
                   await Clipboard.setData(ClipboardData(text: result!.summary));
                   if (context.mounted) toast(context, 'Resumen copiado');
                 }, icon: Icons.copy_outlined),
+                gap,
+                ActionButton(
+                  'Ver mi turno',
+                  () => go(context, '/mi-turno'),
+                  icon: Icons.event_available_outlined,
+                  outlined: true,
+                ),
               ],
             )
           : Form(

@@ -12,6 +12,7 @@ class InputField extends StatelessWidget {
     this.keyboard,
     this.lines = 1,
     this.obscure = false,
+    this.focusNode,
   });
   final String label;
   final TextEditingController controller;
@@ -20,6 +21,7 @@ class InputField extends StatelessWidget {
   final TextInputType? keyboard;
   final int lines;
   final bool obscure;
+  final FocusNode? focusNode;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -33,6 +35,7 @@ class InputField extends StatelessWidget {
         const SizedBox(height: 5),
         TextFormField(
           controller: controller,
+          focusNode: focusNode,
           validator: validator,
           keyboardType: keyboard,
           maxLines: lines,

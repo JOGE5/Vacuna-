@@ -15,9 +15,15 @@ class MoreScreen extends StatelessWidget {
         gap,
         ...[
           ('Inventario de vacunas', Icons.medication_outlined, '/inventory'),
-          ('Turnos de hoy', Icons.event_available_outlined, '/turnos'),
+          ('Agenda de atención', Icons.event_available_outlined, '/turnos'),
           ('Centros de vacunación', Icons.location_on_outlined, '/centers'),
           ('Reportes y estadísticas', Icons.bar_chart, '/reports'),
+          if (StoreScope.of(context).canViewPredictiveAnalysis)
+            (
+              'Análisis predictivo',
+              Icons.insights_outlined,
+              '/predictive-analysis',
+            ),
           if (StoreScope.of(context).isAdmin)
             ('Gestión de usuarios', Icons.people_outline, '/users'),
           ('Perfil / Configuración', Icons.settings_outlined, '/profile'),

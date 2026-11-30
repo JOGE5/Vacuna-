@@ -136,6 +136,7 @@ class AppStore extends ChangeNotifier {
   Patient? selectedPatient;
   Campaign? selectedCampaign;
   Appointment? selectedAppointment;
+  Appointment? myAppointment;
   bool notifications = true;
   bool darkMode = false;
   bool _themeTouched = false;
@@ -261,6 +262,10 @@ class AppStore extends ChangeNotifier {
   // Sin sesión (rutas abiertas directamente en pruebas) se muestra el primer usuario.
   AppUser get currentUser => _session ?? users.first;
   bool get isAdmin => currentUser.role == 'Administrador';
+  bool get canViewPredictiveAnalysis =>
+      signedIn &&
+      currentUser.active &&
+      (isAdmin || currentUser.role == 'Coordinador');
   bool isExpired(Stock stock) =>
       _dateOnly(stock.expiry).isBefore(_dateOnly(now()));
 
@@ -291,11 +296,13 @@ class AppStore extends ChangeNotifier {
     }
     if (existing.isEmpty) users.add(user);
     _session = existing.isEmpty ? user : existing.first;
+    myAppointment = null;
     notifyListeners();
   }
 
   void enterAsGuest() {
     _session = AppUser('Invitado', '', guestRole, true);
+    myAppointment = null;
     notifyListeners();
   }
 
@@ -303,12 +310,14 @@ class AppStore extends ChangeNotifier {
   Future<void> signInWithGoogle() async {
     final user = await auth.signInWithGoogle();
     _session = user..role = citizenRole;
+    myAppointment = null;
     notifyListeners();
   }
 
   Future<void> signOut() async {
     await auth.signOut();
     _session = null;
+    myAppointment = null;
     notifyListeners();
   }
 
@@ -426,6 +435,7 @@ class AppStore extends ChangeNotifier {
       vaccine,
     );
     appointments.add(appointment);
+    myAppointment = appointment;
     notifyListeners();
     return appointment;
   }
@@ -462,6 +472,11 @@ class AppStore extends ChangeNotifier {
 
   Iterable<Appointment> get todayAppointments =>
       appointments.where((a) => _dateOnly(a.slot) == _dateOnly(now()));
+
+  Iterable<Appointment> get overdueAppointments => appointments.where(
+    (a) =>
+        !a.attended && a.slot.add(const Duration(minutes: 30)).isBefore(now()),
+  );
 
   Patient prepareAppointment(Appointment appointment) {
     final existing = patients.where(
