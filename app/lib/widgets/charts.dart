@@ -148,3 +148,124 @@ class WeeklyBars extends StatelessWidget {
     );
   }
 }
+
+
+/// Dos series comparadas sobre las mismas categorías, en barras horizontales.
+/// Cada barra lleva su cifra al final: el color identifica la serie, pero el
+/// dato se puede leer sin distinguirlo.
+class GroupedBars extends StatelessWidget {
+  const GroupedBars({
+    super.key,
+    required this.categories,
+    required this.seriesA,
+    required this.seriesB,
+    required this.labelA,
+    required this.labelB,
+  });
+
+  /// Nombre de cada categoría, de arriba abajo.
+  final List<String> categories;
+
+  /// Valor de cada serie por categoría; misma longitud que [categories].
+  final List<int> seriesA, seriesB;
+  final String labelA, labelB;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = [
+      ...seriesA,
+      ...seriesB,
+    ].fold<int>(1, (a, b) => a > b ? a : b);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _Key(green, labelA),
+            const SizedBox(width: 14),
+            _Key(serieB, labelB),
+          ],
+        ),
+        const SizedBox(height: 12),
+        for (var i = 0; i < categories.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 62,
+                  child: Text(
+                    categories[i],
+                    style: const TextStyle(color: muted, fontSize: 12),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      _Bar(value: seriesA[i], top: top, color: green),
+                      const SizedBox(height: 2),
+                      _Bar(value: seriesB[i], top: top, color: serieB),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.value, required this.top, required this.color});
+  final int value, top;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // Se reserva sitio para la cifra; la barra nunca la tapa.
+      final track = box.maxWidth - 34;
+      return Row(
+        children: [
+          Container(
+            height: 16,
+            width: value == 0 ? 2 : (track * value / top).clamp(3.0, track),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.horizontal(
+                right: Radius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            '$value',
+            style: const TextStyle(
+              color: muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+class _Key extends StatelessWidget {
+  const _Key(this.color, this.label);
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(width: 10, height: 10, color: color),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+    ],
+  );
+}

@@ -64,7 +64,7 @@ void main() {
         {
               '/': 720.0,
               '/home': 680.0,
-              '/reports': 850.0,
+              '/reports': 1330.0,
               '/inventory': 840.0,
               '/campaign/new': 980.0,
               '/campaign/edit': 1360.0,

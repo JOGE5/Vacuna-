@@ -242,6 +242,8 @@ class AppStore extends ChangeNotifier {
           lastNames[index % lastNames.length],
           'CI ${9000000 + index}',
           DateTime(1945 + index % 20, index % 12 + 1, index % 27 + 1),
+          // Los nombres de la lista alternan mujer y hombre.
+          sex: index.isEven ? 'Femenino' : 'Masculino',
         );
         patients.add(p);
         vaccinations.insert(
