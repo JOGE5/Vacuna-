@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_application_1/core/forecasts.dart';
 import 'package:flutter_application_1/models/entities.dart';
 import 'package:flutter_application_1/widgets/centers_map.dart';
 import 'package:flutter_application_1/widgets/charts.dart';
+import 'package:flutter_application_1/widgets/common.dart';
 
 class _MapTestTileProvider extends TileProvider {
   _MapTestTileProvider({this.fail = false});
@@ -854,6 +856,49 @@ void main() {
     expect(find.text('Julia Paz'), findsOneWidget);
     expect(find.textContaining(s.appointments.single.code), findsOneWidget);
     expect(find.text('Atender'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Un segundo toque no repite la acción mientras se guarda', (
+    tester,
+  ) async {
+    var guardados = 0;
+    var espera = Completer<void>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ActionButton('Guardar', () async {
+            guardados++;
+            await espera.future;
+          }),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Guardar'));
+    await tester.pump();
+    expect(
+      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      isNull,
+      reason: 'mientras guarda, el botón queda deshabilitado',
+    );
+    await tester.tap(find.text('Guardar'), warnIfMissed: false);
+    await tester.tap(find.text('Guardar'), warnIfMissed: false);
+    await tester.pump();
+    expect(guardados, 1, reason: 'el segundo y el tercer toque se ignoran');
+
+    espera.complete();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      isNotNull,
+      reason: 'al terminar vuelve a estar disponible',
+    );
+
+    // Terminada la tarea, el botón vuelve a aceptar.
+    espera = Completer<void>()..complete();
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(guardados, 2);
     expect(tester.takeException(), isNull);
   });
 }

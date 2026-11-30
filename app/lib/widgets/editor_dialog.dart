@@ -9,6 +9,8 @@ Future<Map<String, String>?> editorDialog(
   Map<String, String> initial = const {},
 }) async {
   final key = GlobalKey<FormState>();
+  // Un segundo toque en «Guardar» cerraría también la pantalla de abajo.
+  var cerrando = false;
   final controllers = {
     for (final f in fields) f: TextEditingController(text: initial[f] ?? ''),
   };
@@ -49,10 +51,11 @@ Future<Map<String, String>?> editorDialog(
         ),
         ElevatedButton(
           onPressed: () {
-            if (key.currentState!.validate())
-              Navigator.pop(c, {
-                for (final f in fields) f: controllers[f]!.text.trim(),
-              });
+            if (cerrando || !key.currentState!.validate()) return;
+            cerrando = true;
+            Navigator.pop(c, {
+              for (final f in fields) f: controllers[f]!.text.trim(),
+            });
           },
           child: const Text('Guardar'),
         ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../core/app_store.dart';
@@ -145,7 +146,15 @@ class CircleMark extends StatelessWidget {
   );
 }
 
-class ActionButton extends StatelessWidget {
+/// Botón de acción que se bloquea mientras su tarea está en curso, para que
+/// un segundo toque no guarde el registro dos veces. Acepta tanto acciones
+/// inmediatas como asíncronas; con las inmediatas el bloqueo dura menos de un
+/// fotograma y no se llega a ver.
+///
+/// No muestra indicador de progreso a propósito: varias acciones abren un
+/// diálogo y esperan al usuario, y un indicador girando detrás del diálogo
+/// confundiría. La espera por datos se avisa en la cáscara de la app.
+class ActionButton extends StatefulWidget {
   const ActionButton(
     this.label,
     this.onTap, {
@@ -154,27 +163,49 @@ class ActionButton extends StatelessWidget {
     this.outlined = false,
   });
   final String label;
-  final VoidCallback? onTap;
+  final FutureOr<void> Function()? onTap;
   final IconData icon;
   final bool outlined;
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    child: outlined
-        ? OutlinedButton.icon(
-            onPressed: onTap,
-            icon: Icon(icon, size: 20),
-            label: Text(label),
-          )
-        : ElevatedButton.icon(
-            onPressed: onTap,
-            icon: Icon(icon, size: 20),
-            label: Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+  State<ActionButton> createState() => _ActionButtonState();
+}
+
+class _ActionButtonState extends State<ActionButton> {
+  bool _working = false;
+
+  Future<void> _run() async {
+    final action = widget.onTap;
+    if (_working || action == null) return;
+    setState(() => _working = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null && !_working;
+    final mark = Icon(widget.icon, size: 20);
+    return SizedBox(
+      width: double.infinity,
+      child: widget.outlined
+          ? OutlinedButton.icon(
+              onPressed: enabled ? _run : null,
+              icon: mark,
+              label: Text(widget.label),
+            )
+          : ElevatedButton.icon(
+              onPressed: enabled ? _run : null,
+              icon: mark,
+              label: Text(
+                widget.label,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
-          ),
-  );
+    );
+  }
 }
 
 class SearchBox extends StatelessWidget {
