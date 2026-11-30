@@ -196,7 +196,9 @@ class AppStore extends ChangeNotifier {
         'Ana Torres',
       ),
     ]);
-    // 77 dosis en los 15 días laborables de las últimas tres semanas.
+    // Dosis repartidas por los días laborables de las últimas tres semanas,
+    // incluida la jornada de hoy: si no, la pantalla de Inicio abre con un
+    // cero enorme en «Vacunaciones realizadas hoy».
     const firstNames = [
       'María',
       'Pedro',
@@ -222,10 +224,18 @@ class AppStore extends ChangeNotifier {
     final campaign = campaigns.first;
     var index = 0;
     var workingDay = 0;
-    for (var daysAgo = 21; daysAgo >= 1; daysAgo--) {
+    // La última cifra es la de hoy: la jornada está en curso, no cerrada.
+    const perDay = [4, 6, 5, 7, 3, 5, 4, 6, 7, 4, 5, 6, 3, 7, 5, 3];
+    for (var daysAgo = 21; daysAgo >= 0; daysAgo--) {
       if (!centers.first.weekdays.contains(_sampleDate(-daysAgo).weekday))
         continue;
-      final count = [4, 6, 5, 7, 3, 5, 4, 6, 7, 4, 5, 6, 3, 7, 5][workingDay++];
+      var count = perDay[workingDay++ % perDay.length];
+      if (daysAgo == 0) {
+        // La jornada de hoy está en curso: solo las dosis cuya hora ya pasó,
+        // una por hora desde las 08:00. Nada se registra en el futuro.
+        final horasCumplidas = this.now().hour - 8;
+        count = horasCumplidas <= 0 ? 0 : count.clamp(0, horasCumplidas);
+      }
       for (var n = 0; n < count; n++) {
         final p = Patient(
           firstNames[index % firstNames.length],

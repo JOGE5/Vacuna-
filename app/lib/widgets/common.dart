@@ -23,6 +23,12 @@ class ThemeIllustration extends StatelessWidget {
   }
 }
 
+/// 1023 → «1.023». Punto como separador de miles, que es como se escribe aquí.
+String numberLabel(int value) => value.toString().replaceAllMapped(
+  RegExp(r'\B(?=(\d{3})+(?!\d))'),
+  (_) => '.',
+);
+
 String dateLabel(DateTime d) =>
     '${d.day} ${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][d.month - 1]} ${d.year}';
 String shortDate(DateTime d) =>

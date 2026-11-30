@@ -89,7 +89,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           Row(
             children: [
-              _stat('$total', 'Dosis aplicadas', Icons.vaccines_outlined),
+              _stat(
+                numberLabel(total),
+                'Dosis aplicadas',
+                Icons.vaccines_outlined,
+              ),
               const SizedBox(width: 8),
               _stat(
                 '${rows.map((v) => v.patient).toSet().length}',

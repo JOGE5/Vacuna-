@@ -42,7 +42,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
             children: [
               _stat(
                 'Dosis disponibles',
-                '${s.availableStocks.fold<int>(0, (n, e) => n + e.quantity)}',
+                numberLabel(
+                  s.availableStocks.fold<int>(0, (n, e) => n + e.quantity),
+                ),
                 Icons.medication_outlined,
               ),
               const SizedBox(width: 8),

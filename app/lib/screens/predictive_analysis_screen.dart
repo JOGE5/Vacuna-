@@ -6,11 +6,6 @@ import '../widgets/forest_visualization.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/prediction_chart.dart';
 
-String _peopleLabel(int value) => value.toString().replaceAllMapped(
-  RegExp(r'\B(?=(\d{3})+(?!\d))'),
-  (_) => '.',
-);
-
 class PredictiveAnalysisScreen extends StatelessWidget {
   const PredictiveAnalysisScreen({super.key});
 
@@ -99,10 +94,20 @@ class PredictiveAnalysisScreen extends StatelessWidget {
                 'Capacidad operativa del establecimiento',
               ),
               _InputVariable(Icons.campaign_outlined, 'Tipo de campaña'),
+              _InputVariable(Icons.undo_outlined, 'Dosis del día anterior'),
+              _InputVariable(
+                Icons.replay_outlined,
+                'Dosis del mismo día de la semana pasada',
+              ),
+              _InputVariable(
+                Icons.ssid_chart_outlined,
+                'Promedio de los últimos 7 días',
+              ),
               SizedBox(height: 8),
               Text(
-                'Estas variables son una propuesta. Su utilidad estadística '
-                'debe validarse con datos históricos.',
+                'Las tres últimas miden el nivel reciente: sin ellas el bosque '
+                'no sigue la tendencia de una campaña y no supera a la línea '
+                'base. El resto son una propuesta por validar.',
                 style: TextStyle(color: muted, fontSize: 12, height: 1.4),
               ),
             ],
@@ -128,9 +133,11 @@ class PredictiveAnalysisScreen extends StatelessWidget {
             children: [
               _StatusRow('Tipo previsto', 'Random Forest Regressor'),
               _StatusRow('Estado', 'Prototipo visual'),
+              _StatusRow('Fuente de la pantalla', 'Simulación'),
+              _StatusRow('Datos para validar', '589 días reales de Bolivia'),
+              _StatusRow('Línea base a batir', 'MAE 2.297 · 31 % del promedio'),
               _StatusRow('Entrenamiento', 'Pendiente'),
               _StatusRow('Validación', 'Pendiente'),
-              _StatusRow('Fuente de datos', 'Simulación'),
               _StatusRow('MAE', 'No disponible'),
               _StatusRow('RMSE', 'No disponible'),
               _StatusRow('R²', 'No disponible', last: true),
@@ -181,7 +188,7 @@ class _PredictionSummary extends StatelessWidget {
           Expanded(
             child: _SummaryTile(
               icon: Icons.groups_outlined,
-              value: _peopleLabel(SimulatedPrediction.weeklyTotal),
+              value: numberLabel(SimulatedPrediction.weeklyTotal),
               label: 'Personas esta semana',
             ),
           ),

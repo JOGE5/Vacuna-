@@ -71,7 +71,7 @@ void main() {
               '/patient/new': 1040.0,
               '/vaccination': 1300.0,
               '/profile': 1000.0,
-              '/predictive-analysis': 1680.0,
+              '/predictive-analysis': 2160.0,
             }[entry.value] ??
             760.0,
       );

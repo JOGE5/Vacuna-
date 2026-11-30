@@ -87,6 +87,10 @@ Solo la ven Administrador y Coordinador (`AppStore.canViewPredictiveAnalysis`); 
 «Más». Para convertirla en algo real haría falta exportar el historial de vacunaciones, entrenar y validar un modelo
 con datos propios, y recién entonces sustituir `mock_prediction_data.dart` por esa fuente.
 
+La pantalla lista entre sus variables las tres de rezago (dosis del día anterior, del mismo día de la semana pasada
+y promedio de los últimos 7 días) porque sin ellas el bosque no sigue la tendencia de una campaña, y el panel
+«Estado del modelo» deja a la vista qué falta: entrenamiento, validación y las métricas.
+
 `datos/afluencia_bolivia_diaria.csv` (589 días reales de dosis diarias en Bolivia, 3/2/2021 a 7/10/2022, derivado de
 [Our World in Data](https://github.com/owid/covid-19-data/blob/master/public/data/vaccinations/vaccinations.csv))
 sirve para entrenar y validar el método mientras no haya datos del centro piloto. Medido sobre esa serie con
