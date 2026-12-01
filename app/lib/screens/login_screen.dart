@@ -161,6 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Panel(
             padding: 20,
             child: Form(
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               key: form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

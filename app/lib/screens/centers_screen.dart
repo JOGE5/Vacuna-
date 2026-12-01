@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import '../models/entities.dart';
 import '../widgets/centers_map.dart';
 import '../widgets/common.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/editor_dialog.dart';
 
@@ -164,22 +165,35 @@ class _CentersScreenState extends State<CentersScreen> {
               context,
               'Añadir centro',
               const ['Nombre', 'Dirección', 'Teléfono'],
-              keyboards: const {'Teléfono': TextInputType.phone},
-              validators: {
-                // El nombre es la clave con la que se buscan lotes, turnos y
-                // campañas: repetirlo mezclaría los datos de dos centros.
-                'Nombre': (valor) {
-                  final e = Validators.text(4)(valor);
-                  if (e != null) return e;
-                  return s.centers.any(
-                        (c) =>
-                            c.name.toLowerCase() == valor!.trim().toLowerCase(),
-                      )
-                      ? 'Ya existe un centro con este nombre'
-                      : null;
-                },
-                'Dirección': Validators.text(6),
-                'Teléfono': Validators.requiredPhone,
+              campos: {
+                'Nombre': CampoEditor(
+                  formatters: Formatos.textoLibre,
+                  maxLength: 60,
+                  capitalization: TextCapitalization.words,
+                  validator: (valor) {
+                    final e = Validators.text(4)(valor);
+                    if (e != null) return e;
+                    return s.centers.any(
+                          (c) =>
+                              c.name.toLowerCase() ==
+                              valor!.trim().toLowerCase(),
+                        )
+                        ? 'Ya existe un centro con este nombre'
+                        : null;
+                  },
+                ),
+                'Dirección': CampoEditor(
+                  formatters: Formatos.textoLibre,
+                  maxLength: 120,
+                  capitalization: TextCapitalization.words,
+                  validator: Validators.text(6),
+                ),
+                'Teléfono': CampoEditor(
+                  keyboard: TextInputType.phone,
+                  formatters: Formatos.telefono,
+                  maxLength: 20,
+                  validator: Validators.requiredPhone,
+                ),
               },
             );
             if (v == null || !context.mounted) return;
@@ -229,21 +243,35 @@ class _CentersScreenState extends State<CentersScreen> {
         'Dirección': centro.address,
         'Teléfono': centro.phone,
       },
-      keyboards: const {'Teléfono': TextInputType.phone},
-      validators: {
-        'Nombre': (valor) {
-          final e = Validators.text(4)(valor);
-          if (e != null) return e;
-          return s.centers.any(
-                (c) =>
-                    c != centro &&
-                    c.name.toLowerCase() == valor!.trim().toLowerCase(),
-              )
-              ? 'Ya existe un centro con este nombre'
-              : null;
-        },
-        'Dirección': Validators.text(6),
-        'Teléfono': Validators.requiredPhone,
+      campos: {
+        'Nombre': CampoEditor(
+          formatters: Formatos.textoLibre,
+          maxLength: 60,
+          capitalization: TextCapitalization.words,
+          validator: (valor) {
+            final e = Validators.text(4)(valor);
+            if (e != null) return e;
+            return s.centers.any(
+                  (c) =>
+                      c != centro &&
+                      c.name.toLowerCase() == valor!.trim().toLowerCase(),
+                )
+                ? 'Ya existe un centro con este nombre'
+                : null;
+          },
+        ),
+        'Dirección': CampoEditor(
+          formatters: Formatos.textoLibre,
+          maxLength: 120,
+          capitalization: TextCapitalization.words,
+          validator: Validators.text(6),
+        ),
+        'Teléfono': CampoEditor(
+          keyboard: TextInputType.phone,
+          formatters: Formatos.telefono,
+          maxLength: 20,
+          validator: Validators.requiredPhone,
+        ),
       },
     );
     if (v == null || !context.mounted) return;

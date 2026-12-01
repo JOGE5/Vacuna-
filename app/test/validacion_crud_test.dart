@@ -101,10 +101,46 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Centro Oeste');
     await tester.enterText(find.byType(TextFormField).at(1), 'Calle 5 nro 20');
+    // El filtro de tecleo no deja que las letras lleguen al campo.
     await tester.enterText(find.byType(TextFormField).at(2), 'llamar nomás');
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(2))
+          .controller!
+          .text
+          .trim(),
+      isEmpty,
+      reason: 'ninguna letra llega al campo; el espacio sí es válido',
+    );
+    // Y lo que sí son cifras todavía tiene que parecer un teléfono.
+    await tester.enterText(find.byType(TextFormField).at(2), '12');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Introduce un teléfono válido'), findsOneWidget);
+  });
+
+  testWidgets('El error aparece al escribir, no al pulsar Guardar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final s = AppStore();
+    addTearDown(s.dispose);
+    await tester.pumpWidget(VacunaPlusApp(store: s, initialRoute: '/centers'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Añadir centro'));
+    await tester.tap(find.text('Añadir centro'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Sur');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Usa al menos 4 caracteres'),
+      findsOneWidget,
+      reason: 'sin haber tocado Guardar',
+    );
   });
 
   testWidgets('La entrada de inventario rechaza un lote inexistente', (

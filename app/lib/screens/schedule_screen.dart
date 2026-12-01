@@ -146,6 +146,7 @@ Future<_DatosRegla?> _dialogoRegla(
         width: 360,
         child: SingleChildScrollView(
           child: Form(
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             key: key,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -153,6 +154,8 @@ Future<_DatosRegla?> _dialogoRegla(
                 InputField(
                   'Etiqueta',
                   etiqueta,
+                  maxLength: 30,
+                  capitalization: TextCapitalization.sentences,
                   validator: (v) => (v?.trim().isEmpty ?? true)
                       ? 'Este campo es obligatorio'
                       : null,
@@ -161,24 +164,32 @@ Future<_DatosRegla?> _dialogoRegla(
                   'Edad mínima (días)',
                   minima,
                   keyboard: TextInputType.number,
+                  formatters: Formatos.digitos,
+                  maxLength: 5,
                   validator: (v) => entero(v, obligatorio: true),
                 ),
                 InputField(
                   'Edad máxima (días, vacío = sin límite)',
                   maxima,
                   keyboard: TextInputType.number,
+                  formatters: Formatos.digitos,
+                  maxLength: 5,
                   validator: (v) => entero(v, obligatorio: false),
                 ),
                 InputField(
                   'Intervalo mínimo (días, vacío = no aplica)',
                   intervalo,
                   keyboard: TextInputType.number,
+                  formatters: Formatos.digitos,
+                  maxLength: 5,
                   validator: (v) => entero(v, obligatorio: false),
                 ),
                 InputField(
                   'Se repite cada (días, vacío = dosis única)',
                   vigencia,
                   keyboard: TextInputType.number,
+                  formatters: Formatos.digitos,
+                  maxLength: 5,
                   validator: (v) => entero(v, obligatorio: false),
                 ),
               ],

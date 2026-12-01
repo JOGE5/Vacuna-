@@ -178,19 +178,29 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     context,
                     'Registrar entrada',
                     const ['Lote', 'Cantidad'],
-                    keyboards: const {'Cantidad': TextInputType.number},
-                    validators: {
-                      'Lote': (valor) {
-                        final e = Validators.required(valor);
-                        if (e != null) return e;
-                        final lote = _buscarLote(s, valor);
-                        if (lote == null) return 'Ese lote no está registrado';
-                        if (lote.withdrawn) return 'Ese lote está retirado';
-                        return s.isExpired(lote)
-                            ? 'Ese lote está vencido'
-                            : null;
-                      },
-                      'Cantidad': Validators.quantity,
+                    campos: {
+                      'Lote': CampoEditor(
+                        formatters: Formatos.lote,
+                        maxLength: 20,
+                        capitalization: TextCapitalization.characters,
+                        validator: (valor) {
+                          final e = Validators.required(valor);
+                          if (e != null) return e;
+                          final lote = _buscarLote(s, valor);
+                          if (lote == null)
+                            return 'Ese lote no está registrado';
+                          if (lote.withdrawn) return 'Ese lote está retirado';
+                          return s.isExpired(lote)
+                              ? 'Ese lote está vencido'
+                              : null;
+                        },
+                      ),
+                      'Cantidad': CampoEditor(
+                        keyboard: TextInputType.number,
+                        formatters: Formatos.digitos,
+                        maxLength: 6,
+                        validator: Validators.quantity,
+                      ),
                     },
                   );
                   if (v == null || !context.mounted) return;

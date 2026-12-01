@@ -5,6 +5,7 @@ import '../models/entities.dart';
 import '../widgets/editor_dialog.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
 
 class PatientListScreen extends StatefulWidget {
@@ -190,26 +191,55 @@ class _PatientListScreenState extends State<PatientListScreen> {
         'Dirección': p.address,
         'Contacto de emergencia': p.emergency,
       },
-      keyboards: const {'Teléfono': TextInputType.phone},
-      validators: {
-        'Nombres': Validators.text(2),
-        'Apellidos': Validators.text(2),
-        'Documento': (valor) {
-          final e = Validators.document(valor);
-          if (e != null) return e;
-          return s.patients.any(
-                (otro) =>
-                    otro != p &&
-                    otro.document.replaceAll(' ', '').toLowerCase() ==
-                        valor!.replaceAll(' ', '').toLowerCase(),
-              )
-              ? 'Este documento ya está registrado'
-              : null;
-        },
+      campos: {
+        'Nombres': CampoEditor(
+          formatters: Formatos.nombre,
+          maxLength: 40,
+          capitalization: TextCapitalization.words,
+          validator: Validators.text(2),
+        ),
+        'Apellidos': CampoEditor(
+          formatters: Formatos.nombre,
+          maxLength: 40,
+          capitalization: TextCapitalization.words,
+          validator: Validators.text(2),
+        ),
+        'Documento': CampoEditor(
+          formatters: Formatos.documento,
+          maxLength: 25,
+          capitalization: TextCapitalization.characters,
+          validator: (valor) {
+            final e = Validators.document(valor);
+            if (e != null) return e;
+            return s.patients.any(
+                  (otro) =>
+                      otro != p &&
+                      otro.document.replaceAll(' ', '').toLowerCase() ==
+                          valor!.replaceAll(' ', '').toLowerCase(),
+                )
+                ? 'Este documento ya está registrado'
+                : null;
+          },
+        ),
         // Teléfono, dirección y contacto son opcionales, como en el alta.
-        'Teléfono': Validators.phone,
-        'Dirección': (_) => null,
-        'Contacto de emergencia': (_) => null,
+        'Teléfono': CampoEditor(
+          keyboard: TextInputType.phone,
+          formatters: Formatos.telefono,
+          maxLength: 20,
+          validator: Validators.phone,
+        ),
+        'Dirección': CampoEditor(
+          formatters: Formatos.textoLibre,
+          maxLength: 120,
+          capitalization: TextCapitalization.words,
+          validator: (_) => null,
+        ),
+        'Contacto de emergencia': CampoEditor(
+          formatters: Formatos.textoLibre,
+          maxLength: 80,
+          capitalization: TextCapitalization.words,
+          validator: (_) => null,
+        ),
       },
     );
     if (v == null || !context.mounted) return;

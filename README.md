@@ -197,6 +197,26 @@ Los controles de duplicado se hacen dentro del diálogo, no después de cerrarlo
 antes el aviso llegaba cuando el formulario ya se había cerrado y lo escrito se
 había perdido.
 
+### Lo que el campo no deja escribir
+
+La validación no espera a «Guardar». Los siete formularios usan
+`autovalidateMode: onUserInteraction`, así que el campo se marca en rojo en
+cuanto se toca, y además cada uno limita lo que se puede teclear
+(`Formatos`, en `widgets/form_fields.dart`):
+
+| Campo | Solo admite | Máximo | Teclado |
+|---|---|---|---|
+| Nombre de persona | Letras, tildes y ñ; ni cifras ni símbolos | 40–60 | Texto, con mayúscula inicial |
+| Nombre de centro, dirección | Texto con cifras; sin símbolos raros | 60–120 | Texto, con mayúscula inicial |
+| Documento | Letras, cifras, espacio y guion | 25 | Texto en mayúsculas |
+| Teléfono | Cifras, espacio, `+` y `-` | 20 | Numérico de teléfono |
+| Lote | Letras, cifras y guion | 20 | Texto en mayúsculas |
+| Cantidad, meta, días del esquema | Solo cifras | 5–6 | Numérico |
+| Descripción, observaciones | Libre, con contador a la vista | 200 | Texto |
+
+El contador «12/200» se muestra solo en los campos largos; en los cortos
+ocuparía una línea bajo cada campo sin aportar nada.
+
 ### Editar y dar de baja
 
 Centros y pacientes se editan desde su propia tarjeta, en el menú de los tres
@@ -260,7 +280,7 @@ segundo toque no repite el guardado.
 
 ## Capturas y comprobaciones
 
-`capturas/` incluye 21 PNG: las 15 pantallas, el menú Más, un formulario con errores, el modo oscuro, el análisis predictivo, el esquema de vacunación y una regla clínica bloqueando un registro. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
+`capturas/` incluye 22 PNG: las 15 pantallas, el menú Más, un formulario con errores, el modo oscuro, el análisis predictivo, el esquema de vacunación, una regla clínica bloqueando un registro y la validación en vivo de un diálogo. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
 
 ```bash
 cd app
@@ -269,7 +289,7 @@ flutter test
 flutter build web
 ```
 
-Al 30/11/2026 se verificaron 113 pruebas: 92 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart`, `validacion_crud_test.dart`, `baja_logica_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis, la validación de los formularios de alta y edición, y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
+Al 30/11/2026 se verificaron 115 pruebas: 93 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart`, `validacion_crud_test.dart`, `baja_logica_test.dart` y `reporte_pdf_test.dart`) y 22 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis, la validación de los formularios de alta y edición, y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
 
 ## Alcance y fidelidad visual
 

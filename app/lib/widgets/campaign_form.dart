@@ -69,6 +69,7 @@ class _CampaignFormState extends State<CampaignForm> {
       title: widget.edit ? 'Editar campaña' : 'Nueva campaña',
       back: true,
       child: Form(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         key: form,
         child: Column(
           children: [
@@ -79,6 +80,9 @@ class _CampaignFormState extends State<CampaignForm> {
                   InputField(
                     'Nombre de la campaña',
                     name,
+                    formatters: Formatos.textoLibre,
+                    maxLength: 60,
+                    capitalization: TextCapitalization.sentences,
                     validator: (v) {
                       final e = Validators.required(v);
                       if (e != null) return e;
@@ -91,7 +95,14 @@ class _CampaignFormState extends State<CampaignForm> {
                           : null;
                     },
                   ),
-                  InputField('Descripción', description, lines: 2),
+                  InputField(
+                    'Descripción',
+                    description,
+                    lines: 2,
+                    maxLength: 200,
+                    showCounter: true,
+                    capitalization: TextCapitalization.sentences,
+                  ),
                   _pair(
                     SelectField(
                       'Vacuna',
@@ -172,6 +183,8 @@ class _CampaignFormState extends State<CampaignForm> {
                   InputField(
                     'Meta de dosis',
                     goal,
+                    formatters: Formatos.digitos,
+                    maxLength: 6,
                     validator: (v) {
                       final e = Validators.positive(v);
                       if (e != null) return e;

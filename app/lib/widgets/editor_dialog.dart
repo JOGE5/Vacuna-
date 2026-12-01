@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import '../core/validators.dart';
 import 'form_fields.dart';
 
-/// Diálogo de alta y edición. [validators] y [keyboards] se indican por campo:
-/// antes el validador se adivinaba comparando el texto de la etiqueta, así que
-/// cualquier campo nuevo entraba con la validación mínima sin que se notara.
+/// Diálogo de alta y edición. Cada campo se configura con un [CampoEditor]:
+/// qué se puede teclear, cuánto y qué se exige al guardar. Antes el validador
+/// se adivinaba comparando el texto de la etiqueta, así que cualquier campo
+/// nuevo entraba con la validación mínima sin que nadie lo notara.
 Future<Map<String, String>?> editorDialog(
   BuildContext context,
   String title,
   List<String> fields, {
   Map<String, String> initial = const {},
-  Map<String, String? Function(String?)> validators = const {},
-  Map<String, TextInputType> keyboards = const {},
+  Map<String, CampoEditor> campos = const {},
 }) async {
   final key = GlobalKey<FormState>();
   // Un segundo toque en «Guardar» cerraría también la pantalla de abajo.
@@ -27,6 +27,7 @@ Future<Map<String, String>?> editorDialog(
         width: 360,
         child: SingleChildScrollView(
           child: Form(
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             key: key,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -35,8 +36,12 @@ Future<Map<String, String>?> editorDialog(
                     (f) => InputField(
                       f,
                       controllers[f]!,
-                      keyboard: keyboards[f],
-                      validator: validators[f] ?? Validators.required,
+                      keyboard: campos[f]?.keyboard,
+                      formatters: campos[f]?.formatters,
+                      maxLength: campos[f]?.maxLength,
+                      capitalization:
+                          campos[f]?.capitalization ?? TextCapitalization.none,
+                      validator: campos[f]?.validator ?? Validators.required,
                     ),
                   )
                   .toList(),

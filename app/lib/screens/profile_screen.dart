@@ -3,6 +3,7 @@ import '../core/validators.dart';
 import '../core/app_store.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/editor_dialog.dart';
 
@@ -30,19 +31,27 @@ class ProfileScreen extends StatelessWidget {
         'Editar perfil',
         const ['Nombre', 'Correo'],
         initial: {'Nombre': u.name, 'Correo': u.email},
-        keyboards: const {'Correo': TextInputType.emailAddress},
-        validators: {
-          'Nombre': Validators.fullName,
-          'Correo': (valor) =>
-              Validators.email(valor) ??
-              (s.users.any(
-                    (other) =>
-                        other != u &&
-                        other.email.toLowerCase() ==
-                            valor!.trim().toLowerCase(),
-                  )
-                  ? 'Este correo ya está registrado'
-                  : null),
+        campos: {
+          'Nombre': CampoEditor(
+            formatters: Formatos.nombre,
+            maxLength: 60,
+            capitalization: TextCapitalization.words,
+            validator: Validators.fullName,
+          ),
+          'Correo': CampoEditor(
+            keyboard: TextInputType.emailAddress,
+            maxLength: 80,
+            validator: (valor) =>
+                Validators.email(valor) ??
+                (s.users.any(
+                      (otro) =>
+                          otro != u &&
+                          otro.email.toLowerCase() ==
+                              valor!.trim().toLowerCase(),
+                    )
+                    ? 'Este correo ya está registrado'
+                    : null),
+          ),
         },
       );
       if (v != null && context.mounted) {

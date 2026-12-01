@@ -106,6 +106,7 @@ class _VaccinationRegistrationScreenState
       title: 'Registrar vacunación',
       back: true,
       child: Form(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         key: form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +214,15 @@ class _VaccinationRegistrationScreenState
                       danger: h.bloquea,
                     ),
                   ),
-                  InputField('Observaciones', notes, lines: 2, validator: null),
+                  InputField(
+                    'Observaciones',
+                    notes,
+                    lines: 2,
+                    validator: null,
+                    maxLength: 200,
+                    showCounter: true,
+                    capitalization: TextCapitalization.sentences,
+                  ),
                   DateField(
                     'Próxima cita (opcional)',
                     next,

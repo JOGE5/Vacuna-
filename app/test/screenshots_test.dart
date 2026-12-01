@@ -192,4 +192,40 @@ void main() {
       image.dispose();
     });
   });
+  testWidgets('Captura validación en vivo', (tester) async {
+    tester.view.physicalSize = const Size(540, 860);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final key = GlobalKey();
+    final store = AppStore(now: () => DateTime(2026, 11, 30));
+    addTearDown(store.dispose);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: VacunaPlusApp(store: store, initialRoute: '/centers'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Añadir centro'));
+    await tester.tap(find.text('Añadir centro'));
+    await tester.pumpAndSettle();
+    // Nada de esto pasa por «Guardar»: el error sale al teclear.
+    await tester.enterText(find.byType(TextFormField).at(0), 'Sur');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Calle');
+    await tester.enterText(find.byType(TextFormField).at(2), 'no soy teléfono');
+    await tester.pumpAndSettle();
+    expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      await File(
+        '../capturas/22_validacion_en_vivo.png',
+      ).writeAsBytes(bytes!.buffer.asUint8List());
+      image.dispose();
+    });
+  });
 }

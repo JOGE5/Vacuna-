@@ -38,6 +38,7 @@ class _PatientRegistrationScreenState extends State<PatientRegistrationScreen> {
       title: 'Nuevo paciente',
       back: true,
       child: Form(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         key: form,
         child: Column(
           children: [
@@ -45,12 +46,29 @@ class _PatientRegistrationScreenState extends State<PatientRegistrationScreen> {
               child: Column(
                 children: [
                   const SectionTitle('Datos personales', Icons.person_outline),
-                  InputField('Nombres*', first, icon: Icons.person_outline),
-                  InputField('Apellidos*', last, icon: Icons.people_outline),
+                  InputField(
+                    'Nombres*',
+                    first,
+                    icon: Icons.person_outline,
+                    formatters: Formatos.nombre,
+                    maxLength: 40,
+                    capitalization: TextCapitalization.words,
+                  ),
+                  InputField(
+                    'Apellidos*',
+                    last,
+                    icon: Icons.people_outline,
+                    formatters: Formatos.nombre,
+                    maxLength: 40,
+                    capitalization: TextCapitalization.words,
+                  ),
                   InputField(
                     'Documento*',
                     doc,
                     icon: Icons.badge_outlined,
+                    formatters: Formatos.documento,
+                    maxLength: 25,
+                    capitalization: TextCapitalization.characters,
                     validator: (v) {
                       final e = Validators.document(v);
                       if (e != null) return e;
@@ -93,18 +111,26 @@ class _PatientRegistrationScreenState extends State<PatientRegistrationScreen> {
                     validator: Validators.phone,
                     icon: Icons.phone_outlined,
                     keyboard: TextInputType.phone,
+                    formatters: Formatos.telefono,
+                    maxLength: 20,
                   ),
                   InputField(
                     'Dirección',
                     address,
                     validator: null,
                     icon: Icons.location_on_outlined,
+                    formatters: Formatos.textoLibre,
+                    maxLength: 120,
+                    capitalization: TextCapitalization.words,
                   ),
                   InputField(
                     'Contacto de emergencia',
                     emergency,
                     validator: null,
                     icon: Icons.person_outline,
+                    formatters: Formatos.textoLibre,
+                    maxLength: 80,
+                    capitalization: TextCapitalization.words,
                   ),
                 ],
               ),

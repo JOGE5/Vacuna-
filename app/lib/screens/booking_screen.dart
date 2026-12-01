@@ -4,6 +4,7 @@ import '../core/app_store.dart';
 import '../core/validators.dart';
 import '../models/entities.dart';
 import '../widgets/common.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
 
 class BookingScreen extends StatefulWidget {
@@ -68,6 +69,7 @@ class _BookingScreenState extends State<BookingScreen> {
               ],
             )
           : Form(
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               key: form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,8 +120,12 @@ class _BookingScreenState extends State<BookingScreen> {
                   ],
                   TextFormField(
                     controller: name,
+                    inputFormatters: Formatos.nombre,
+                    maxLength: 60,
+                    textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(
                       labelText: 'Nombre completo',
+                      counterText: '',
                     ),
                     validator: (v) {
                       if (Validators.required(v) != null)
@@ -131,7 +137,13 @@ class _BookingScreenState extends State<BookingScreen> {
                   ),
                   TextFormField(
                     controller: document,
-                    decoration: const InputDecoration(labelText: 'CI'),
+                    inputFormatters: Formatos.documento,
+                    maxLength: 25,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'CI',
+                      counterText: '',
+                    ),
                     validator: Validators.document,
                   ),
                   DropdownButtonFormField<String>(
