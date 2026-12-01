@@ -105,7 +105,11 @@ class _CentersScreenState extends State<CentersScreen> {
                         ),
                       ),
                       StatusBadge(
-                        e.isOpenAt(DateTime.now()) ? 'Abierto' : 'Cerrado',
+                        !e.active
+                            ? 'De baja'
+                            : e.isOpenAt(DateTime.now())
+                            ? 'Abierto'
+                            : 'Cerrado',
                       ),
                     ],
                   ),
@@ -129,6 +133,25 @@ class _CentersScreenState extends State<CentersScreen> {
                           label: const Text('Ver campañas'),
                         ),
                       ),
+                      if (s.isAdmin)
+                        PopupMenuButton<String>(
+                          tooltip: 'Acciones de ${e.name}',
+                          onSelected: (opcion) => opcion == 'editar'
+                              ? _editar(context, s, e)
+                              : _cambiarEstado(context, s, e),
+                          itemBuilder: (c) => [
+                            const PopupMenuItem(
+                              value: 'editar',
+                              child: Text('Editar centro'),
+                            ),
+                            PopupMenuItem(
+                              value: 'estado',
+                              child: Text(
+                                e.active ? 'Dar de baja' : 'Reactivar',
+                              ),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ],
@@ -190,6 +213,68 @@ class _CentersScreenState extends State<CentersScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _editar(
+    BuildContext context,
+    AppStore s,
+    VaccinationCenter centro,
+  ) async {
+    final v = await editorDialog(
+      context,
+      'Editar centro',
+      const ['Nombre', 'Dirección', 'Teléfono'],
+      initial: {
+        'Nombre': centro.name,
+        'Dirección': centro.address,
+        'Teléfono': centro.phone,
+      },
+      keyboards: const {'Teléfono': TextInputType.phone},
+      validators: {
+        'Nombre': (valor) {
+          final e = Validators.text(4)(valor);
+          if (e != null) return e;
+          return s.centers.any(
+                (c) =>
+                    c != centro &&
+                    c.name.toLowerCase() == valor!.trim().toLowerCase(),
+              )
+              ? 'Ya existe un centro con este nombre'
+              : null;
+        },
+        'Dirección': Validators.text(6),
+        'Teléfono': Validators.requiredPhone,
+      },
+    );
+    if (v == null || !context.mounted) return;
+    final listo = await intentar(
+      context,
+      () => s.saveCenter(
+        centro,
+        name: v['Nombre']!,
+        address: v['Dirección']!,
+        phone: v['Teléfono']!,
+      ),
+      exito: 'Centro actualizado',
+      fallo: 'No se pudo actualizar el centro',
+    );
+    if (listo && mounted) setState(() {});
+  }
+
+  Future<void> _cambiarEstado(
+    BuildContext context,
+    AppStore s,
+    VaccinationCenter centro,
+  ) async {
+    final listo = await intentar(
+      context,
+      () => s.setCenterActive(centro, !centro.active),
+      exito: centro.active
+          ? 'Centro reactivado'
+          : 'Centro dado de baja. Su inventario y su historial se conservan.',
+      fallo: 'No se pudo cambiar el estado del centro',
+    );
+    if (listo && mounted) setState(() {});
   }
 }
 

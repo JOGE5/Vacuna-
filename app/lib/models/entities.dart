@@ -38,6 +38,11 @@ class Patient {
   });
   String first, last, document, sex, phone, address, emergency;
   DateTime? birth;
+
+  /// Baja lógica. Un paciente dado de baja no aparece al registrar una dosis
+  /// ni en el recuento, pero su historial se conserva: una dosis aplicada no
+  /// se puede borrar del expediente.
+  bool active = true;
   String get name => '$first $last';
   String get initials => '${first[0]}${last[0]}';
 }
@@ -118,6 +123,11 @@ class VaccinationCenter {
   }) : assert(opensAt >= 0 && opensAt < closesAt && closesAt <= 1440);
   String name, address, hours, phone;
   Set<int> weekdays;
+
+  /// Baja lógica. Un centro dado de baja no se ofrece para campañas nuevas ni
+  /// para turnos, y desaparece del mapa ciudadano; su inventario, sus turnos
+  /// pasados y sus dosis aplicadas siguen donde estaban.
+  bool active = true;
 
   /// Minutos desde medianoche, según la hora local del centro.
   int opensAt, closesAt;

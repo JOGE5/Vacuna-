@@ -98,7 +98,7 @@ class _VaccinationRegistrationScreenState
             historial: s.vaccinations,
           );
     final bloqueado = hallazgos.any((h) => h.bloquea);
-    final matches = s.patients.where(
+    final matches = s.activePatients.where(
       (e) =>
           '${e.name} ${e.document}'.toLowerCase().contains(query.toLowerCase()),
     );

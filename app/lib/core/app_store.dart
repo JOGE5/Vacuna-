@@ -340,6 +340,123 @@ class AppStore extends ChangeNotifier {
   }
 
   void changed() => notifyListeners();
+
+  /// Centros y pacientes disponibles para algo nuevo. Los dados de baja se
+  /// siguen viendo en su listado y en los datos históricos.
+  Iterable<VaccinationCenter> get activeCenters =>
+      centers.where((c) => c.active);
+  Iterable<Patient> get activePatients => patients.where((p) => p.active);
+
+  /// Turnos futuros aún sin atender de un centro.
+  Iterable<Appointment> upcomingAt(VaccinationCenter center) =>
+      appointments.where(
+        (a) => a.center == center.name && !a.attended && a.slot.isAfter(now()),
+      );
+
+  Iterable<Appointment> upcomingFor(Patient patient) => appointments.where(
+    (a) =>
+        a.document.toLowerCase() == patient.document.toLowerCase() &&
+        !a.attended &&
+        a.slot.isAfter(now()),
+  );
+
+  void saveCenter(
+    VaccinationCenter center, {
+    required String name,
+    required String address,
+    required String phone,
+  }) {
+    final limpio = name.trim();
+    if (centers.any(
+      (c) => c != center && c.name.toLowerCase() == limpio.toLowerCase(),
+    )) {
+      throw StateError('Ya existe un centro con este nombre');
+    }
+    // El nombre es la clave con la que lotes, turnos y campañas encuentran su
+    // centro: al renombrarlo hay que arrastrar las referencias.
+    final anterior = center.name;
+    if (anterior != limpio) {
+      for (final e in stocks.where((e) => e.center == anterior)) {
+        e.center = limpio;
+      }
+      for (final c in campaigns.where((c) => c.center == anterior)) {
+        c.center = limpio;
+      }
+      for (final v in vaccinations.where((v) => v.center == anterior)) {
+        v.center = limpio;
+      }
+    }
+    center.name = limpio;
+    center.address = address.trim();
+    center.phone = phone.trim();
+    notifyListeners();
+  }
+
+  void setCenterActive(VaccinationCenter center, bool active) {
+    if (!active) {
+      final turnos = upcomingAt(center).length;
+      if (turnos > 0) {
+        throw StateError(
+          'No se puede dar de baja: el centro tiene $turnos '
+          'turno${turnos == 1 ? '' : 's'} por atender.',
+        );
+      }
+      final abiertas = campaigns
+          .where((c) => c.center == center.name && c.status != 'Finalizada')
+          .length;
+      if (abiertas > 0) {
+        throw StateError(
+          'No se puede dar de baja: hay $abiertas '
+          'campaña${abiertas == 1 ? '' : 's'} sin finalizar en este centro.',
+        );
+      }
+    }
+    center.active = active;
+    notifyListeners();
+  }
+
+  void savePatient(
+    Patient patient, {
+    required String first,
+    required String last,
+    required String document,
+    required String phone,
+    required String address,
+    required String emergency,
+  }) {
+    final doc = document.trim();
+    if (patients.any(
+      (p) =>
+          p != patient &&
+          p.document.replaceAll(' ', '').toLowerCase() ==
+              doc.replaceAll(' ', '').toLowerCase(),
+    )) {
+      throw StateError('Este documento ya está registrado');
+    }
+    patient.first = first.trim();
+    patient.last = last.trim();
+    patient.document = doc;
+    patient.phone = phone.trim();
+    patient.address = address.trim();
+    patient.emergency = emergency.trim();
+    notifyListeners();
+  }
+
+  void setPatientActive(Patient patient, bool active) {
+    if (!active) {
+      final turnos = upcomingFor(patient).length;
+      if (turnos > 0) {
+        throw StateError(
+          'No se puede dar de baja: tiene $turnos '
+          'turno${turnos == 1 ? '' : 's'} por atender.',
+        );
+      }
+    }
+    patient.active = active;
+    if (!active && selectedPatient == patient) selectedPatient = null;
+    notifyListeners();
+  }
+
   void addPatient(Patient p) {
     patients.add(p);
     selectedPatient = p;

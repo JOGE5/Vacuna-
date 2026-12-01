@@ -35,7 +35,7 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
   Widget build(BuildContext context) {
     final s = StoreScope.of(context);
     final available = s.availableStocks.map((e) => e.vaccine).toSet();
-    final centers = s.centers
+    final centers = s.activeCenters
         .where(
           (c) =>
               vaccine == 'Todas' ||
@@ -91,7 +91,7 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
             s.isGuest || !s.signedIn
                 ? 'Hola, invitado'
                 : 'Hola, ${s.currentUser.name.split(' ').first}',
-            open: s.centers.where((c) => c.isOpenAt(s.now())).length,
+            open: s.activeCenters.where((c) => c.isOpenAt(s.now())).length,
             active: campaigns.where((e) => e.status == 'Activa').length,
           ),
           const SizedBox(height: 16),

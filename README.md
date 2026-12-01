@@ -197,12 +197,38 @@ Los controles de duplicado se hacen dentro del diálogo, no después de cerrarlo
 antes el aviso llegaba cuando el formulario ya se había cerrado y lo escrito se
 había perdido.
 
+### Editar y dar de baja
+
+Centros y pacientes se editan desde su propia tarjeta, en el menú de los tres
+puntos. **No se borra nada:** la baja es lógica, porque una dosis aplicada no
+se puede quitar de un expediente y un centro con inventario y turnos pasados
+tiene que seguir existiendo para que esos datos signifiquen algo.
+
+| Entidad | Alta | Edición | Baja |
+|---|---|---|---|
+| Centro | Sí | Sí (Administrador) | Lógica, con condiciones |
+| Paciente | Sí | Sí | Lógica, con condiciones |
+| Usuario | Sí | Sí | Lógica (activar/desactivar) |
+| Campaña | Sí | Sí, desde el detalle | Pendiente |
+
+Qué cambia al dar de baja:
+
+- **Centro**: deja de ofrecerse al crear campañas y desaparece del mapa
+  ciudadano. Su inventario, sus turnos pasados y sus dosis siguen intactos.
+  No se puede dar de baja si tiene turnos por atender o campañas sin
+  finalizar, y el aviso dice cuántos son.
+- **Paciente**: deja de aparecer al buscar a quién vacunar y sale del recuento
+  de personas en atención. Su historial se conserva entero. No se puede dar de
+  baja si tiene un turno por atender.
+
+Renombrar un centro arrastra las referencias de lotes, campañas y dosis: el
+nombre es la clave con la que se encuentran, así que cambiarlo sin más dejaría
+el inventario huérfano.
+
 ### Lo que sigue faltando en el CRUD
 
-- **Nada se da de baja.** Ni centros, ni campañas, ni pacientes. En usuarios la
-  baja lógica (activar/desactivar) existe y es lo correcto; en el resto no hay
-  nada decidido todavía sobre qué pasa con los datos asociados.
-- **Un centro no se puede editar**, solo añadir; un paciente tampoco.
+- **Las campañas no se dan de baja.** Una campaña cancelada hoy solo se puede
+  dejar vencer por fecha.
 - **Un usuario creado no puede entrar**: `LocalAuthService` tiene las
   credenciales fijas de la maqueta, así que el alta no crea acceso.
 - **El rol queda fijo en «Personal de salud»** al crear, de modo que
@@ -243,7 +269,7 @@ flutter test
 flutter build web
 ```
 
-Al 30/11/2026 se verificaron 102 pruebas: 81 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart`, `validacion_crud_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis, la validación de los formularios de alta y edición, y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
+Al 30/11/2026 se verificaron 113 pruebas: 92 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart`, `validacion_crud_test.dart`, `baja_logica_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis, la validación de los formularios de alta y edición, y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
 
 ## Alcance y fidelidad visual
 

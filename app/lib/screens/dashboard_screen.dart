@@ -134,7 +134,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _stat(
-                '${s.patients.length}',
+                '${s.activePatients.length}',
                 'pacientes\nregistrados',
                 Icons.people_outline,
               ),

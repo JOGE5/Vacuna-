@@ -155,7 +155,7 @@ class _CampaignFormState extends State<CampaignForm> {
                   _pair(
                     SelectField(
                       'Centro',
-                      s.centers.map((e) => e.name).toList(),
+                      s.activeCenters.map((e) => e.name).toList(),
                       center,
                       (v) => setState(() => center = v),
                     ),

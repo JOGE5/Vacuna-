@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
+import '../core/validators.dart';
+import '../models/entities.dart';
+import '../widgets/editor_dialog.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
@@ -38,7 +41,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
               const CircleMark(icon: Icons.people_outline),
               const SizedBox(width: 10),
               Text(
-                '${s.patients.length}',
+                '${s.activePatients.length}',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
@@ -84,6 +87,23 @@ class _PatientListScreenState extends State<PatientListScreen> {
                           ],
                         ),
                       ),
+                      if (!p.active) const StatusBadge('De baja'),
+                      PopupMenuButton<String>(
+                        tooltip: 'Acciones de ${p.name}',
+                        onSelected: (opcion) => opcion == 'editar'
+                            ? _editar(context, s, p)
+                            : _cambiarEstado(context, s, p),
+                        itemBuilder: (c) => [
+                          const PopupMenuItem(
+                            value: 'editar',
+                            child: Text('Editar datos'),
+                          ),
+                          PopupMenuItem(
+                            value: 'estado',
+                            child: Text(p.active ? 'Dar de baja' : 'Reactivar'),
+                          ),
+                        ],
+                      ),
                     ],
                   );
                   final history = ActionButton(
@@ -95,10 +115,16 @@ class _PatientListScreenState extends State<PatientListScreen> {
                     outlined: true,
                     icon: Icons.description_outlined,
                   );
-                  final register = ActionButton('Registrar vacunación', () {
-                    s.selectedPatient = p;
-                    go(context, '/vaccination');
-                  }, icon: Icons.health_and_safety_outlined);
+                  final register = ActionButton(
+                    'Registrar vacunación',
+                    p.active
+                        ? () {
+                            s.selectedPatient = p;
+                            go(context, '/vaccination');
+                          }
+                        : null,
+                    icon: Icons.health_and_safety_outlined,
+                  );
                   if (constraints.maxWidth > 440)
                     return Row(
                       children: [
@@ -142,5 +168,81 @@ class _PatientListScreenState extends State<PatientListScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _editar(BuildContext context, AppStore s, Patient p) async {
+    final v = await editorDialog(
+      context,
+      'Editar paciente',
+      const [
+        'Nombres',
+        'Apellidos',
+        'Documento',
+        'Teléfono',
+        'Dirección',
+        'Contacto de emergencia',
+      ],
+      initial: {
+        'Nombres': p.first,
+        'Apellidos': p.last,
+        'Documento': p.document,
+        'Teléfono': p.phone,
+        'Dirección': p.address,
+        'Contacto de emergencia': p.emergency,
+      },
+      keyboards: const {'Teléfono': TextInputType.phone},
+      validators: {
+        'Nombres': Validators.text(2),
+        'Apellidos': Validators.text(2),
+        'Documento': (valor) {
+          final e = Validators.document(valor);
+          if (e != null) return e;
+          return s.patients.any(
+                (otro) =>
+                    otro != p &&
+                    otro.document.replaceAll(' ', '').toLowerCase() ==
+                        valor!.replaceAll(' ', '').toLowerCase(),
+              )
+              ? 'Este documento ya está registrado'
+              : null;
+        },
+        // Teléfono, dirección y contacto son opcionales, como en el alta.
+        'Teléfono': Validators.phone,
+        'Dirección': (_) => null,
+        'Contacto de emergencia': (_) => null,
+      },
+    );
+    if (v == null || !context.mounted) return;
+    final listo = await intentar(
+      context,
+      () => s.savePatient(
+        p,
+        first: v['Nombres']!,
+        last: v['Apellidos']!,
+        document: v['Documento']!,
+        phone: v['Teléfono']!,
+        address: v['Dirección']!,
+        emergency: v['Contacto de emergencia']!,
+      ),
+      exito: 'Paciente actualizado',
+      fallo: 'No se pudo actualizar el paciente',
+    );
+    if (listo && mounted) setState(() {});
+  }
+
+  Future<void> _cambiarEstado(
+    BuildContext context,
+    AppStore s,
+    Patient p,
+  ) async {
+    final listo = await intentar(
+      context,
+      () => s.setPatientActive(p, !p.active),
+      exito: p.active
+          ? 'Paciente dado de baja. Su historial de vacunación se conserva.'
+          : 'Paciente reactivado',
+      fallo: 'No se pudo cambiar el estado del paciente',
+    );
+    if (listo && mounted) setState(() {});
   }
 }
