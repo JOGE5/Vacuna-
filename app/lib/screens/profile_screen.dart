@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/validators.dart';
 import '../core/app_store.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
@@ -29,16 +30,22 @@ class ProfileScreen extends StatelessWidget {
         'Editar perfil',
         const ['Nombre', 'Correo'],
         initial: {'Nombre': u.name, 'Correo': u.email},
+        keyboards: const {'Correo': TextInputType.emailAddress},
+        validators: {
+          'Nombre': Validators.fullName,
+          'Correo': (valor) =>
+              Validators.email(valor) ??
+              (s.users.any(
+                    (other) =>
+                        other != u &&
+                        other.email.toLowerCase() ==
+                            valor!.trim().toLowerCase(),
+                  )
+                  ? 'Este correo ya está registrado'
+                  : null),
+        },
       );
       if (v != null && context.mounted) {
-        if (s.users.any(
-          (other) =>
-              other != u &&
-              other.email.toLowerCase() == v['Correo']!.toLowerCase(),
-        )) {
-          toast(context, 'Este correo ya está registrado');
-          return;
-        }
         u.name = v['Nombre']!;
         u.email = v['Correo']!;
         s.changed();

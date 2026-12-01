@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
 import '../core/theme.dart';
+import '../core/validators.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/editor_dialog.dart';
 import '../models/entities.dart';
+
+/// Busca un lote sin que un espacio o una minúscula lo den por inexistente.
+Stock? _buscarLote(AppStore s, String? lote) {
+  final buscado = lote?.trim().toLowerCase();
+  if (buscado == null || buscado.isEmpty) return null;
+  return s.stocks
+      .where((e) => e.lot.trim().toLowerCase() == buscado)
+      .firstOrNull;
+}
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -168,20 +178,28 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     context,
                     'Registrar entrada',
                     const ['Lote', 'Cantidad'],
+                    keyboards: const {'Cantidad': TextInputType.number},
+                    validators: {
+                      'Lote': (valor) {
+                        final e = Validators.required(valor);
+                        if (e != null) return e;
+                        final lote = _buscarLote(s, valor);
+                        if (lote == null) return 'Ese lote no está registrado';
+                        if (lote.withdrawn) return 'Ese lote está retirado';
+                        return s.isExpired(lote)
+                            ? 'Ese lote está vencido'
+                            : null;
+                      },
+                      'Cantidad': Validators.quantity,
+                    },
                   );
                   if (v == null || !context.mounted) return;
-                  final found = s.stocks.where((e) => e.lot == v['Lote']);
-                  if (found.isEmpty) {
-                    toast(
-                      context,
-                      'El lote no existe. Usa INF-2601, COV-2603 o SRP-2602.',
-                    );
-                    return;
-                  }
+                  final lote = _buscarLote(s, v['Lote']);
+                  if (lote == null) return;
                   await intentar(
                     context,
                     () {
-                      found.first.quantity += int.parse(v['Cantidad']!);
+                      lote.quantity += int.parse(v['Cantidad']!);
                       s.movements.insert(
                         0,
                         'Entrada: ${v['Cantidad']} dosis · ${v['Lote']}',

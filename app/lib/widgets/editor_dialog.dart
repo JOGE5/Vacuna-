@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import '../core/validators.dart';
 import 'form_fields.dart';
 
+/// Diálogo de alta y edición. [validators] y [keyboards] se indican por campo:
+/// antes el validador se adivinaba comparando el texto de la etiqueta, así que
+/// cualquier campo nuevo entraba con la validación mínima sin que se notara.
 Future<Map<String, String>?> editorDialog(
   BuildContext context,
   String title,
   List<String> fields, {
   Map<String, String> initial = const {},
+  Map<String, String? Function(String?)> validators = const {},
+  Map<String, TextInputType> keyboards = const {},
 }) async {
   final key = GlobalKey<FormState>();
   // Un segundo toque en «Guardar» cerraría también la pantalla de abajo.
@@ -30,13 +35,8 @@ Future<Map<String, String>?> editorDialog(
                     (f) => InputField(
                       f,
                       controllers[f]!,
-                      validator: f == 'Correo'
-                          ? Validators.email
-                          : f == 'Cantidad'
-                          ? Validators.positive
-                          : f == 'Contraseña'
-                          ? Validators.password
-                          : Validators.required,
+                      keyboard: keyboards[f],
+                      validator: validators[f] ?? Validators.required,
                     ),
                   )
                   .toList(),

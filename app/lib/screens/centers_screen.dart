@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../core/validators.dart';
 import '../core/app_store.dart';
 import '../core/theme.dart';
 import '../models/entities.dart';
@@ -136,11 +137,28 @@ class _CentersScreenState extends State<CentersScreen> {
           ),
           if (list.isEmpty) const Notice('No se encontraron centros'),
           ActionButton('Añadir centro', () async {
-            final v = await editorDialog(context, 'Añadir centro', const [
-              'Nombre',
-              'Dirección',
-              'Teléfono',
-            ]);
+            final v = await editorDialog(
+              context,
+              'Añadir centro',
+              const ['Nombre', 'Dirección', 'Teléfono'],
+              keyboards: const {'Teléfono': TextInputType.phone},
+              validators: {
+                // El nombre es la clave con la que se buscan lotes, turnos y
+                // campañas: repetirlo mezclaría los datos de dos centros.
+                'Nombre': (valor) {
+                  final e = Validators.text(4)(valor);
+                  if (e != null) return e;
+                  return s.centers.any(
+                        (c) =>
+                            c.name.toLowerCase() == valor!.trim().toLowerCase(),
+                      )
+                      ? 'Ya existe un centro con este nombre'
+                      : null;
+                },
+                'Dirección': Validators.text(6),
+                'Teléfono': Validators.requiredPhone,
+              },
+            );
             if (v == null || !context.mounted) return;
             final schedule = await _chooseSchedule(context);
             if (schedule == null || !context.mounted) return;

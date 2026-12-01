@@ -172,6 +172,42 @@ por carta al SEDES La Paz. Las fuentes y su estado de verificación están en
 otro que no, más la comprobación de que un bloqueo no guarda el registro ni
 descuenta inventario.
 
+## Validación de los formularios
+
+`editorDialog` recibe el validador de cada campo. Antes lo adivinaba comparando
+el texto de la etiqueta contra `'Correo'`, `'Cantidad'` y `'Contraseña'`, así
+que cualquier otro campo —nombre de centro, teléfono, lote— entraba solo con
+«no vacío».
+
+| Campo | Qué exige ahora |
+|---|---|
+| Nombre de usuario | Nombre y apellido, cada parte de 2 letras o más |
+| Correo | Formato y que no esté ya registrado |
+| Nombre de centro | 4 caracteres y **que no exista otro con el mismo nombre** |
+| Dirección | 6 caracteres |
+| Teléfono de centro | Obligatorio y con formato (en el paciente sigue siendo opcional) |
+| Lote de entrada | Que exista, que no esté retirado y que no esté vencido |
+| Cantidad | Entero positivo con tope de 100.000 |
+
+El nombre de centro duplicado era un fallo de datos, no de forma: el nombre es
+la clave con la que se buscan lotes, turnos y campañas (`stock.center ==
+center.name`), así que dos centros homónimos mezclaban su inventario.
+
+Los controles de duplicado se hacen dentro del diálogo, no después de cerrarlo:
+antes el aviso llegaba cuando el formulario ya se había cerrado y lo escrito se
+había perdido.
+
+### Lo que sigue faltando en el CRUD
+
+- **Nada se da de baja.** Ni centros, ni campañas, ni pacientes. En usuarios la
+  baja lógica (activar/desactivar) existe y es lo correcto; en el resto no hay
+  nada decidido todavía sobre qué pasa con los datos asociados.
+- **Un centro no se puede editar**, solo añadir; un paciente tampoco.
+- **Un usuario creado no puede entrar**: `LocalAuthService` tiene las
+  credenciales fijas de la maqueta, así que el alta no crea acceso.
+- **El rol queda fijo en «Personal de salud»** al crear, de modo que
+  «Coordinador» no se puede asignar desde la interfaz.
+
 ## Cuando algo falla
 
 Una acción que falla nunca deja la pantalla muda. `intentar()`
@@ -207,7 +243,7 @@ flutter test
 flutter build web
 ```
 
-Al 30/11/2026 se verificaron 86 pruebas: 65 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
+Al 30/11/2026 se verificaron 102 pruebas: 81 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart`, `validacion_crud_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis, la validación de los formularios de alta y edición, y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
 
 ## Alcance y fidelidad visual
 

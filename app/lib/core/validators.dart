@@ -18,4 +18,38 @@ class Validators {
       RegExp(r'^[\w\s-]{5,25}$').hasMatch(v?.trim() ?? '')
       ? null
       : 'Introduce un documento válido (5–25 caracteres)';
+
+  /// Nombre de persona: nombre y apellido. El mismo criterio que ya exigía la
+  /// reserva de turno, que antes no se aplicaba al crear usuarios.
+  static String? fullName(String? v) {
+    final e = required(v);
+    if (e != null) return e;
+    final partes = v!.trim().split(RegExp(r'\s+'));
+    if (partes.length < 2) return 'Introduce nombre y apellido';
+    return partes.any((p) => p.length < 2)
+        ? 'Cada parte del nombre necesita al menos 2 letras'
+        : null;
+  }
+
+  /// Texto libre con un mínimo razonable: evita guardar « a » como nombre de
+  /// un centro, que luego es la clave con la que se buscan lotes y turnos.
+  static String? Function(String?) text(int minimo) => (v) {
+    final e = required(v);
+    if (e != null) return e;
+    return v!.trim().length < minimo ? 'Usa al menos $minimo caracteres' : null;
+  };
+
+  /// Teléfono obligatorio y con formato. [phone] acepta vacío porque en el
+  /// registro de pacientes es opcional; aquí no lo es.
+  static String? requiredPhone(String? v) => required(v) ?? phone(v);
+
+  /// Cantidad de dosis: entera, positiva y con tope, para que un cero de más
+  /// no deje el inventario en una cifra imposible.
+  static String? quantity(String? v, {int maximo = 100000}) {
+    final e = positive(v);
+    if (e != null) return e;
+    return int.parse(v!.trim()) > maximo
+        ? 'Como máximo $maximo dosis por entrada'
+        : null;
+  }
 }
