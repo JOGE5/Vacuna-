@@ -256,30 +256,60 @@ class SectionTitle extends StatelessWidget {
 }
 
 class Notice extends StatelessWidget {
-  const Notice(this.text, {super.key, this.warning = false});
+  const Notice(
+    this.text, {
+    super.key,
+    this.warning = false,
+    this.danger = false,
+  });
   final String text;
   final bool warning;
+
+  /// Impedimento, no advertencia: algo que no se puede guardar así.
+  final bool danger;
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(10),
     margin: const EdgeInsets.only(bottom: 8),
     decoration: BoxDecoration(
-      color: warning ? const Color(0xFFFFF3DF) : mint,
+      color: danger
+          ? const Color(0xFFFCE9E7)
+          : warning
+          ? const Color(0xFFFFF3DF)
+          : mint,
       borderRadius: BorderRadius.circular(8),
+      border: danger ? Border.all(color: const Color(0xFFE3A49C)) : null,
     ),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
-          warning ? Icons.warning_amber : Icons.info_outline,
+          danger
+              ? Icons.block
+              : warning
+              ? Icons.warning_amber
+              : Icons.info_outline,
           size: 20,
-          color: warning ? Colors.orange : green,
+          color: danger
+              ? const Color(0xFFA3271A)
+              : warning
+              ? Colors.orange
+              : green,
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: TextStyle(fontSize: 12, color: warning ? Colors.brown : ink),
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: danger
+                  ? const Color(0xFF7A1F15)
+                  : warning
+                  ? Colors.brown
+                  : ink,
+            ),
           ),
         ),
       ],

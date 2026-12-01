@@ -30,9 +30,7 @@ class _VaccinationHistoryScreenState extends State<VaccinationHistoryScreen> {
         s.vaccinations
             .where(
               (v) =>
-                  v.patient == p &&
-                  v.next != null &&
-                  !v.next!.isBefore(today),
+                  v.patient == p && v.next != null && !v.next!.isBefore(today),
             )
             .toList()
           ..sort((a, b) => a.next!.compareTo(b.next!));
@@ -115,6 +113,14 @@ class _VaccinationHistoryScreenState extends State<VaccinationHistoryScreen> {
                                 'Lote ${v.lot}',
                               ),
                               _detail(Icons.location_on_outlined, v.center),
+                              // Lo que se advirtió al registrar queda a la
+                              // vista de quien revise la dosis después.
+                              ...v.avisos.map(
+                                (a) => Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Notice(a, warning: true),
+                                ),
+                              ),
                             ],
                           ),
                         ),

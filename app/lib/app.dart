@@ -14,6 +14,7 @@ import 'screens/vaccination_history_screen.dart';
 import 'screens/inventory_screen.dart';
 import 'screens/centers_screen.dart';
 import 'screens/reports_screen.dart';
+import 'screens/schedule_screen.dart';
 import 'screens/users_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/more_screen.dart';
@@ -76,6 +77,8 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
             : const MoreScreen(),
         '/users': (c) =>
             store.isAdmin ? const UsersScreen() : const MoreScreen(),
+        '/esquema': (c) =>
+            store.isAdmin ? const ScheduleScreen() : const MoreScreen(),
         '/profile': (c) => const ProfileScreen(),
         '/more': (c) => const MoreScreen(),
         '/explorar': (c) => const CitizenHomeScreen(),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
+import '../core/esquema_vacunacion.dart';
 import '../models/entities.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
@@ -16,7 +17,8 @@ class _VaccinationRegistrationScreenState
     extends State<VaccinationRegistrationScreen> {
   final form = GlobalKey<FormState>();
   final notes = TextEditingController();
-  String? campaign, dose, lot;
+  String? campaign, lot;
+  int? doseNumber;
   DateTime? next;
   String query = '';
   AppStore? store;
@@ -65,6 +67,37 @@ class _VaccinationRegistrationScreenState
                     )
                     .toList()
           ..sort((a, b) => a.expiry.compareTo(b.expiry));
+    final reglas = targetVaccine == null
+        ? <ReglaDosis>[]
+        : s.esquema.para(targetVaccine);
+    // Si la vacuna no está en el esquema se ofrecen etiquetas libres y el
+    // motor lo señala como aviso, en vez de dejar al personal sin opciones.
+    final opcionesDosis = reglas.isNotEmpty
+        ? reglas.map((e) => (e.numero, e.etiqueta)).toList()
+        : const [(1, 'Dosis 1'), (2, 'Dosis 2'), (3, 'Refuerzo')];
+    final sugerida = p == null || targetVaccine == null
+        ? null
+        : s.esquema.siguienteDosis(
+            p,
+            targetVaccine,
+            s.vaccinations,
+            fecha: s.now(),
+          );
+    final numero = doseNumber ?? sugerida?.numero;
+    final etiquetaDosis = opcionesDosis
+        .where((e) => e.$1 == numero)
+        .map((e) => e.$2)
+        .firstOrNull;
+    final hallazgos = p == null || targetVaccine == null || numero == null
+        ? const <Hallazgo>[]
+        : s.esquema.evaluar(
+            paciente: p,
+            vacuna: targetVaccine,
+            numero: numero,
+            fecha: s.now(),
+            historial: s.vaccinations,
+          );
+    final bloqueado = hallazgos.any((h) => h.bloquea);
     final matches = s.patients.where(
       (e) =>
           '${e.name} ${e.document}'.toLowerCase().contains(query.toLowerCase()),
@@ -139,9 +172,15 @@ class _VaccinationRegistrationScreenState
                     ),
                   SelectField(
                     'Dosis',
-                    const ['Dosis 1', 'Dosis 2', 'Dosis de refuerzo'],
-                    dose,
-                    (v) => setState(() => dose = v),
+                    opcionesDosis.map((e) => e.$2).toList(),
+                    etiquetaDosis,
+                    (v) => setState(
+                      () => doseNumber = opcionesDosis
+                          .where((e) => e.$2 == v)
+                          .map((e) => e.$1)
+                          .firstOrNull,
+                    ),
+                    key: ValueKey('dosis-$targetVaccine'),
                   ),
                   SelectField(
                     'Lote (vence primero)',
@@ -153,13 +192,27 @@ class _VaccinationRegistrationScreenState
                         .toList(),
                     lot,
                     (v) => setState(() => lot = v),
-                    key: ValueKey(c?.name),
+                    key: ValueKey('lote-${c?.name}'),
                   ),
                   if (targetVaccine != null && lots.isEmpty)
                     const Notice(
                       'No hay lotes válidos de esta vacuna en el centro de la campaña.',
                       warning: true,
                     ),
+                  if (sugerida != null &&
+                      numero == sugerida.numero &&
+                      hallazgos.isEmpty)
+                    Notice(
+                      'Según el esquema le corresponde '
+                      '${sugerida.etiqueta.toLowerCase()} de $targetVaccine.',
+                    ),
+                  ...hallazgos.map(
+                    (h) => Notice(
+                      h.mensaje,
+                      warning: !h.bloquea,
+                      danger: h.bloquea,
+                    ),
+                  ),
                   InputField('Observaciones', notes, lines: 2, validator: null),
                   DateField(
                     'Próxima cita (opcional)',
@@ -172,46 +225,67 @@ class _VaccinationRegistrationScreenState
                 ],
               ),
             ),
-            ActionButton('Guardar vacunación', () {
-              if (!form.currentState!.validate()) return;
-              if (p == null ||
-                  (c == null && selectedAppointment == null) ||
-                  lot == null) {
-                toast(context, 'Selecciona paciente, campaña y lote');
-                return;
-              }
-              if (c != null && c.status != 'Activa') {
-                toast(context, 'La campaña ya no está activa');
-                return;
-              }
-              final stock = lots.firstWhere(
-                (e) => lot!.startsWith('${e.lot} ·'),
-              );
-              if (stock.quantity <= 0 ||
-                  s.isExpired(stock) ||
-                  stock.withdrawn) {
-                toast(context, 'El lote ya no está disponible');
-                return;
-              }
-              s.addVaccination(
-                Vaccination(
-                  p,
-                  targetVaccine!,
-                  dose!,
-                  stock.lot,
-                  s.now(),
-                  targetCenter!,
-                  s.currentUser.name,
-                  campaign: c,
-                  next: next,
-                  notes: notes.text.trim(),
-                ),
-                stock,
-                c,
-              );
-              toast(context, 'Vacunación registrada');
-              Navigator.pop(context);
-            }, icon: Icons.save_outlined),
+            ActionButton(
+              'Guardar vacunación',
+              bloqueado
+                  ? null
+                  : () {
+                      if (!form.currentState!.validate()) return;
+                      if (p == null ||
+                          (c == null && selectedAppointment == null) ||
+                          lot == null ||
+                          numero == null) {
+                        toast(
+                          context,
+                          'Selecciona paciente, campaña, dosis y lote',
+                        );
+                        return;
+                      }
+                      if (c != null && c.status != 'Activa') {
+                        toast(context, 'La campaña ya no está activa');
+                        return;
+                      }
+                      final stock = lots.firstWhere(
+                        (e) => lot!.startsWith('${e.lot} ·'),
+                      );
+                      if (stock.quantity <= 0 ||
+                          s.isExpired(stock) ||
+                          stock.withdrawn) {
+                        toast(context, 'El lote ya no está disponible');
+                        return;
+                      }
+                      final registro = Vaccination(
+                        p,
+                        targetVaccine!,
+                        etiquetaDosis ?? 'Dosis $numero',
+                        stock.lot,
+                        s.now(),
+                        targetCenter!,
+                        s.currentUser.name,
+                        campaign: c,
+                        next: next,
+                        notes: notes.text.trim(),
+                        numero: numero,
+                      );
+                      try {
+                        s.addVaccination(registro, stock, c);
+                      } on StateError catch (e) {
+                        // El store revalida: si algo cambió mientras se llenaba el
+                        // formulario, el motivo se dice en pantalla y no se guarda.
+                        toast(context, e.message);
+                        return;
+                      }
+                      toast(
+                        context,
+                        registro.avisos.isEmpty
+                            ? 'Vacunación registrada'
+                            : 'Registrada con ${registro.avisos.length} '
+                                  'observación${registro.avisos.length == 1 ? '' : 'es'}',
+                      );
+                      Navigator.pop(context);
+                    },
+              icon: Icons.save_outlined,
+            ),
           ],
         ),
       ),

@@ -56,6 +56,7 @@ void main() {
     '16_menu_mas': '/more',
     '18_modo_oscuro': '/home',
     '19_analisis_predictivo': '/predictive-analysis',
+    '20_esquema_vacunacion': '/esquema',
   };
   for (final entry in routes.entries) {
     testWidgets('Captura ${entry.key}', (tester) async {
@@ -72,6 +73,7 @@ void main() {
               '/vaccination': 1300.0,
               '/profile': 1000.0,
               '/predictive-analysis': 2160.0,
+              '/esquema': 1260.0,
             }[entry.value] ??
             760.0,
       );
@@ -82,7 +84,8 @@ void main() {
       final store = AppStore();
       if (entry.key == '18_modo_oscuro') store.toggleDarkMode();
       if (entry.value == '/users' ||
-          entry.value == '/predictive-analysis') {
+          entry.value == '/predictive-analysis' ||
+          entry.value == '/esquema') {
         await store.signIn('carlos.rojas@example.com', 'admin123');
       }
       await tester.pumpWidget(
@@ -147,6 +150,44 @@ void main() {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       await File(
         '../capturas/17_validaciones.png',
+      ).writeAsBytes(bytes!.buffer.asUint8List());
+      image.dispose();
+    });
+  });
+  testWidgets('Captura reglas clínicas', (tester) async {
+    tester.view.physicalSize = const Size(540, 1030);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final key = GlobalKey();
+    final store = AppStore(now: () => DateTime(2026, 11, 30));
+    addTearDown(store.dispose);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: VacunaPlusApp(store: store, initialRoute: '/vaccination'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>).at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Campaña Influenza 2026').last);
+    await tester.pumpAndSettle();
+    // La segunda dosis de influenza es pediátrica: en una paciente adulta el
+    // motor la bloquea y la pantalla dice por qué.
+    await tester.tap(find.byType(DropdownButtonFormField<String>).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dosis 2').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('se aplica hasta'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      await File(
+        '../capturas/21_reglas_clinicas.png',
       ).writeAsBytes(bytes!.buffer.asUint8List());
       image.dispose();
     });

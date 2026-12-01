@@ -12,7 +12,7 @@ flutter pub get
 flutter run -d chrome
 ```
 
-Para Android, inicia un emulador o conecta un dispositivo y ejecuta `flutter run`. Se comprobaron la compilación web y un APK de depuración (`flutter build apk --debug`). En el teléfono la app se llama «VacunaPlus» (`com.vacunaplus.app`).
+Para Android, inicia un emulador o conecta un dispositivo y ejecuta `flutter run`. Se comprobaron la compilación web y un APK de depuración (`flutter build apk --debug`). En el teléfono la app se llama «VacunaPlus» (`com.vacunaplus.app`). `minSdk` está fijado en 26 (Android 8), que es lo que compromete el informe; el valor que trae Flutter es 24 y aceptaría Android 7.
 
 Credenciales de demostración (locales, sin base de datos):
 
@@ -54,8 +54,9 @@ Las credenciales están en `LocalAuthService` (`app/lib/core/auth_service.dart`)
 | + | `my_appointment_screen.dart` (turno del ciudadano) | `/mi-turno` |
 | + | `appointments_screen.dart` (turnos del personal) | `/turnos` |
 | + | `predictive_analysis_screen.dart` (prototipo visual) | `/predictive-analysis` |
+| + | `schedule_screen.dart` (esquema de vacunación, Administrador) | `/esquema` |
 
-La barra inferior abre Inicio, Campañas, Pacientes y Más. El menú Más conecta Inventario, Centros, Reportes, Usuarios y Perfil. Los botones «Ver detalle» seleccionan una campaña; «Editar campaña» reutiliza un formulario compartido con datos precargados. Desde Pacientes, «Ver historial» y «Registrar vacunación» conservan el paciente seleccionado. Las flechas regresan con `Navigator.pop`; la barra inferior cambia la sección principal y limpia la pila. Entrar y cerrar sesión también limpian la pila. Debajo del inicio de sesión, «¿Buscas dónde vacunarte?» lleva a la vista ciudadana, que no tiene acceso a las pantallas del personal.
+La barra inferior abre Inicio, Campañas, Pacientes y Más. El menú Más conecta Inventario, Centros, Reportes, Esquema de vacunación, Usuarios y Perfil. Los botones «Ver detalle» seleccionan una campaña; «Editar campaña» reutiliza un formulario compartido con datos precargados. Desde Pacientes, «Ver historial» y «Registrar vacunación» conservan el paciente seleccionado. Las flechas regresan con `Navigator.pop`; la barra inferior cambia la sección principal y limpia la pila. Entrar y cerrar sesión también limpian la pila. Debajo del inicio de sesión, «¿Buscas dónde vacunarte?» lleva a la vista ciudadana, que no tiene acceso a las pantallas del personal.
 
 `widgets/` contiene tarjetas, botones, búsquedas, pestañas, campos, selector de fechas, gráficos, diálogo de edición, formulario de campaña compartido y el mapa (`centers_map.dart`). `core/` contiene el tema, los validadores, la autenticación y el estado observable. `models/` contiene las entidades.
 
@@ -142,9 +143,38 @@ Los errores se muestran debajo del campo; no se guarda el formulario inválido. 
 6. Usa búsquedas y filtros, edita una campaña, crea un usuario y cambia el interruptor de notificaciones.
 7. Cierra sesión y pulsa «Entrar como invitado»: filtra por vacuna, toca un marcador y prueba «Cómo llegar». Con el modo avión activado, los centros y campañas siguen visibles.
 
+## Reglas clínicas y esquema de vacunación
+
+El registro de una dosis no comprueba solo el lote. `app/lib/core/esquema_vacunacion.dart`
+evalúa cada aplicación contra un esquema editable y devuelve hallazgos de dos
+gravedades: **bloqueo**, que impide guardar, y **aviso**, que deja guardar y
+queda escrito en el registro y visible en el historial.
+
+| Regla | Gravedad | Por qué |
+|---|---|---|
+| Lote vencido, retirado o sin existencias | Bloqueo | Ley 3300: uso eficiente y cadena de frío |
+| Dosis ya registrada | Bloqueo | Evita la revacunación que el RNVe busca reducir |
+| Revacunación antes de que venza la dosis anterior | Bloqueo | Las vacunas estacionales se repiten por campaña, no a demanda |
+| Intervalo menor al mínimo desde la dosis previa | Bloqueo | Esquema de vacunación |
+| Edad menor a la mínima o mayor a la máxima | Bloqueo | Esquema de vacunación |
+| Falta la dosis previa | Aviso | Puede constar en el RNVe y no aquí: bloquear dejaría sin atender a quien sí la tiene |
+| Persona sin fecha de nacimiento | Aviso | No se puede comprobar la edad |
+| Vacuna fuera del esquema | Aviso | Se registra y queda señalada para revisión |
+
+El esquema es **dato, no código**: `/esquema` lo edita sin recompilar. Los
+valores que trae son **provisionales de maqueta** y la pantalla lo advierte: la
+última versión publicada de «Normas y Procedimientos del PAI» que se pudo
+rastrear es de 2014 y el esquema vigente no está en línea, así que está pedido
+por carta al SEDES La Paz. Las fuentes y su estado de verificación están en
+[`FUENTES.md`](FUENTES.md).
+
+`test/reglas_clinicas_test.dart` cubre cada regla con un caso que la dispara y
+otro que no, más la comprobación de que un bloqueo no guarda el registro ni
+descuenta inventario.
+
 ## Capturas y comprobaciones
 
-`capturas/` incluye 19 PNG: las 15 pantallas, el menú Más, un formulario con errores, el modo oscuro y el análisis predictivo. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
+`capturas/` incluye 21 PNG: las 15 pantallas, el menú Más, un formulario con errores, el modo oscuro, el análisis predictivo, el esquema de vacunación y una regla clínica bloqueando un registro. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
 
 ```bash
 cd app
@@ -153,7 +183,7 @@ flutter test
 flutter build web
 ```
 
-Al 30/11/2026 se verificaron 56 pruebas: 37 funcionales (`app_test.dart`, `dual_experience_test.dart` y `predictive_analysis_test.dart`) y 19 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, y el acceso por rol al análisis predictivo. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
+Al 30/11/2026 se verificaron 80 pruebas: 59 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo y las reglas clínicas del registro de dosis. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
 
 ## Alcance y fidelidad visual
 

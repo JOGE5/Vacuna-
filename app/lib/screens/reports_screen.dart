@@ -358,7 +358,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     } else {
       await Clipboard.setData(ClipboardData(text: texto));
       if (context.mounted)
-        toast(context, 'Sin descarga en esta plataforma: copiado al portapapeles');
+        toast(
+          context,
+          'Sin descarga en esta plataforma: copiado al portapapeles',
+        );
     }
   }
 

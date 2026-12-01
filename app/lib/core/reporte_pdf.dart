@@ -38,11 +38,7 @@ class ReportePdf {
         .whereType<String>()
         .toSet()
         .length;
-    final tope = [
-      ...mujeres,
-      ...hombres,
-      1,
-    ].reduce((a, b) => a > b ? a : b);
+    final tope = [...mujeres, ...hombres, 1].reduce((a, b) => a > b ? a : b);
 
     doc.addPage(
       pw.MultiPage(

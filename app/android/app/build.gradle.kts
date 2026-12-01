@@ -18,9 +18,11 @@ android {
         // También identifica la app ante el servidor de mapas (mapUserAgent en
         // lib/widgets/centers_map.dart); si se cambia, cambiar ambos.
         applicationId = "com.vacunaplus.app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // El informe compromete Android 8 o superior. El valor que trae
+        // Flutter es 24 (Android 7), así que se fija a mano: si no, el build
+        // aceptaría teléfonos por debajo de lo declarado.
+        minSdk = 26
+        // 36 es el nivel que Google Play exige para publicar o actualizar.
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

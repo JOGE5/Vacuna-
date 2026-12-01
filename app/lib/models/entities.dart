@@ -54,12 +54,26 @@ class Vaccination {
     this.next,
     this.notes = '',
     this.campaign,
-  });
+    int? numero,
+  }) : doseNumber = numero ?? _numeroDe(dose);
   Patient patient;
   String vaccine, dose, lot, center, responsible, notes;
   DateTime date;
   DateTime? next;
   Campaign? campaign;
+
+  /// Número de dosis dentro del esquema, que es lo que miran las reglas
+  /// clínicas. La etiqueta [dose] es el texto que se muestra.
+  final int doseNumber;
+
+  /// Hallazgos no bloqueantes con los que se guardó el registro. Lo que se
+  /// advierte queda escrito: así la dosis se puede revisar después.
+  final avisos = <String>[];
+
+  /// Respaldo para los registros creados sin número: «Dosis 2» → 2. Si la
+  /// etiqueta no trae cifra se asume la primera dosis.
+  static int _numeroDe(String etiqueta) =>
+      int.tryParse(RegExp(r'\d+').firstMatch(etiqueta)?.group(0) ?? '') ?? 1;
 }
 
 class Stock {

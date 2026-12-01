@@ -25,6 +25,8 @@ class MoreScreen extends StatelessWidget {
               '/predictive-analysis',
             ),
           if (StoreScope.of(context).isAdmin)
+            ('Esquema de vacunación', Icons.rule_outlined, '/esquema'),
+          if (StoreScope.of(context).isAdmin)
             ('Gestión de usuarios', Icons.people_outline, '/users'),
           ('Perfil / Configuración', Icons.settings_outlined, '/profile'),
         ].map(

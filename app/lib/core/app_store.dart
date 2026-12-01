@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/entities.dart';
+import 'esquema_vacunacion.dart';
 import 'auth_service.dart';
 import 'forecasts.dart';
 import 'validators.dart';
@@ -133,6 +134,10 @@ class AppStore extends ChangeNotifier {
   final vaccinations = <Vaccination>[];
   final appointments = <Appointment>[];
   final movements = <String>[];
+
+  /// Esquema de vacunación editable. Arranca con los valores provisionales de
+  /// maqueta; el Administrador lo ajusta desde «Esquema de vacunación».
+  final esquema = EsquemaVacunacion.provisional();
   Patient? selectedPatient;
   Campaign? selectedCampaign;
   Appointment? selectedAppointment;
@@ -182,18 +187,19 @@ class AppStore extends ChangeNotifier {
         'Influenza estacional',
         'Dosis 1',
         'INF-2501',
-        DateTime(2026, 4, 15),
+        DateTime(2025, 4, 15),
         'Centro San Martín',
         'Ana Torres',
       ),
       Vaccination(
         patients.first,
         'COVID-19',
-        'Dosis de refuerzo',
+        'Refuerzo',
         'COV-2511',
         DateTime(2025, 11, 8),
         'Centro Norte',
         'Ana Torres',
+        numero: 3,
       ),
     ]);
     // Dosis repartidas por los días laborables de las últimas tres semanas,
@@ -350,10 +356,46 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Cambia una fila del esquema. Es lo que convierte el esquema en dato
+  /// configurable: el Administrador lo ajusta y el motor usa el valor nuevo.
+  void actualizarRegla(
+    ReglaDosis regla, {
+    String? etiqueta,
+    int? edadMinimaDias,
+    int? edadMaximaDias,
+    int? intervaloMinimoDias,
+    int? vigenciaDias,
+  }) {
+    if (etiqueta != null && etiqueta.isNotEmpty) regla.etiqueta = etiqueta;
+    if (edadMinimaDias != null) regla.edadMinimaDias = edadMinimaDias;
+    // Nulo es un valor válido aquí: significa «sin límite» y «no aplica».
+    regla.edadMaximaDias = edadMaximaDias;
+    regla.intervaloMinimoDias = intervaloMinimoDias;
+    regla.vigenciaDias = vigenciaDias;
+    notifyListeners();
+  }
+
+  /// Reglas clínicas de una aplicación antes de guardarla. La pantalla las
+  /// consulta mientras se llena el formulario; [addVaccination] las vuelve a
+  /// comprobar para que ninguna ruta de código se las salte.
+  List<Hallazgo> evaluarDosis(Vaccination v) => esquema.evaluar(
+    paciente: v.patient,
+    vacuna: v.vaccine,
+    numero: v.doseNumber,
+    fecha: v.date,
+    historial: vaccinations,
+  );
+
   void addVaccination(Vaccination v, Stock stock, Campaign? c) {
     if (stock.withdrawn || isExpired(stock) || stock.quantity <= 0) {
       throw StateError('El lote no está disponible');
     }
+    final hallazgos = evaluarDosis(v);
+    final bloqueo = hallazgos.where((h) => h.bloquea).firstOrNull;
+    if (bloqueo != null) throw StateError(bloqueo.mensaje);
+    v.avisos
+      ..clear()
+      ..addAll(hallazgos.map((h) => h.mensaje));
     vaccinations.insert(0, v);
     stock.quantity--;
     c?.applied++;

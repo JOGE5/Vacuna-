@@ -24,7 +24,8 @@ class SupabaseAuthService implements AuthService {
         .maybeSingle();
     final role = profile?['rol'] as String? ?? 'Ciudadano';
     final active = profile?['activo'] as bool? ?? true;
-    final name = (profile?['nombre'] as String?) ??
+    final name =
+        (profile?['nombre'] as String?) ??
         (user.userMetadata?['full_name'] as String?) ??
         user.email?.split('@').first ??
         'Ciudadano';
@@ -76,10 +77,14 @@ class SupabaseAuthService implements AuthService {
     try {
       final started = await _client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: kIsWeb ? Uri.base.origin : 'io.supabase.vacunaplus://login-callback/',
+        redirectTo: kIsWeb
+            ? Uri.base.origin
+            : 'io.supabase.vacunaplus://login-callback/',
       );
       if (!started) {
-        throw const AuthException('No se pudo abrir el inicio de sesión con Google.');
+        throw const AuthException(
+          'No se pudo abrir el inicio de sesión con Google.',
+        );
       }
       // OAuth web regresa de forma asíncrona; la sesión se procesa al volver.
       return AppUser('Iniciando sesión', '', 'Ciudadano', true);

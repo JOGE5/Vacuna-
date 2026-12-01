@@ -149,7 +149,6 @@ class WeeklyBars extends StatelessWidget {
   }
 }
 
-
 /// Dos series comparadas sobre las mismas categorías, en barras horizontales.
 /// Cada barra lleva su cifra al final: el color identifica la serie, pero el
 /// dato se puede leer sin distinguirlo.
@@ -172,10 +171,7 @@ class GroupedBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top = [
-      ...seriesA,
-      ...seriesB,
-    ].fold<int>(1, (a, b) => a > b ? a : b);
+    final top = [...seriesA, ...seriesB].fold<int>(1, (a, b) => a > b ? a : b);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
