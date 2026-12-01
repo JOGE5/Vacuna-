@@ -173,8 +173,12 @@ class ProfileScreen extends StatelessWidget {
           Panel(
             child: TextButton.icon(
               onPressed: () async {
-                await s.signOut();
-                if (context.mounted) {
+                final listo = await intentar(
+                  context,
+                  s.signOut,
+                  fallo: 'No se pudo cerrar la sesión. Vuelve a intentarlo.',
+                );
+                if (listo && context.mounted) {
                   Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
                 }
               },

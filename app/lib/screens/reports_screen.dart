@@ -347,22 +347,25 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final texto = lineas.join('\r\n');
     // Marca de orden de bytes: sin ella Excel se come los acentos.
     final bytes = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(texto)]);
-    final listo = await descargarArchivo(
-      'vacunaplus-reporte.csv',
-      bytes,
-      'text/csv',
-    );
-    if (!context.mounted) return;
-    if (listo) {
-      toast(context, 'CSV descargado con ${rows.length} dosis');
-    } else {
+    await intentar(context, () async {
+      final listo = await descargarArchivo(
+        'vacunaplus-reporte.csv',
+        bytes,
+        'text/csv',
+      );
+      if (!context.mounted) return;
+      if (listo) {
+        toast(context, 'CSV descargado con ${rows.length} dosis');
+        return;
+      }
       await Clipboard.setData(ClipboardData(text: texto));
-      if (context.mounted)
+      if (context.mounted) {
         toast(
           context,
           'Sin descarga en esta plataforma: copiado al portapapeles',
         );
-    }
+      }
+    }, fallo: 'No se pudo exportar el CSV. Vuelve a intentarlo.');
   }
 
   Future<void> _exportarPdf(
@@ -373,26 +376,28 @@ class _ReportsScreenState extends State<ReportsScreen> {
     List<int> men,
     List<int> shown,
   ) async {
-    final bytes = await ReportePdf(
-      rows: rows,
-      filtros: _filtros,
-      emitido: DateTime.now(),
-      bandas: [for (final i in shown) bands[i]],
-      mujeres: [for (final i in shown) women[i]],
-      hombres: [for (final i in shown) men[i]],
-    ).construir();
-    final listo = await descargarArchivo(
-      'vacunaplus-reporte.pdf',
-      bytes,
-      'application/pdf',
-    );
-    if (!context.mounted) return;
-    toast(
-      context,
-      listo
-          ? 'PDF descargado: ábrelo e imprime con Ctrl+P'
-          : 'La descarga de archivos solo está disponible en la versión web',
-    );
+    await intentar(context, () async {
+      final bytes = await ReportePdf(
+        rows: rows,
+        filtros: _filtros,
+        emitido: DateTime.now(),
+        bandas: [for (final i in shown) bands[i]],
+        mujeres: [for (final i in shown) women[i]],
+        hombres: [for (final i in shown) men[i]],
+      ).construir();
+      final listo = await descargarArchivo(
+        'vacunaplus-reporte.pdf',
+        bytes,
+        'application/pdf',
+      );
+      if (!context.mounted) return;
+      toast(
+        context,
+        listo
+            ? 'PDF descargado: ábrelo e imprime con Ctrl+P'
+            : 'La descarga de archivos solo está disponible en la versión web',
+      );
+    }, fallo: 'No se pudo generar el PDF. Vuelve a intentarlo.');
   }
 
   Widget _stat(String n, String label, IconData icon) => Expanded(

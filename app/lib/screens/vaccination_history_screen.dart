@@ -163,11 +163,12 @@ class _VaccinationHistoryScreenState extends State<VaccinationHistoryScreen> {
               Expanded(
                 child: ActionButton(
                   'Compartir',
-                  () async {
-                    await Clipboard.setData(ClipboardData(text: text));
-                    if (context.mounted)
-                      toast(context, 'Comprobante copiado para compartir');
-                  },
+                  () => intentar(
+                    context,
+                    () => Clipboard.setData(ClipboardData(text: text)),
+                    exito: 'Comprobante copiado para compartir',
+                    fallo: 'No se pudo copiar el comprobante',
+                  ),
                   outlined: true,
                   icon: Icons.share_outlined,
                 ),

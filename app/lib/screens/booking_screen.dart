@@ -151,8 +151,9 @@ class _BookingScreenState extends State<BookingScreen> {
                       toast(context, 'Selecciona una franja disponible');
                       return;
                     }
-                    try {
-                      setState(
+                    intentar(
+                      context,
+                      () => setState(
                         () => result = s.reserve(
                           widget.center,
                           slot!,
@@ -160,10 +161,8 @@ class _BookingScreenState extends State<BookingScreen> {
                           document.text,
                           vaccine!,
                         ),
-                      );
-                    } on StateError {
-                      toast(context, 'La franja ya no está disponible');
-                    }
+                      ),
+                    );
                   }, icon: Icons.check),
                 ],
               ),

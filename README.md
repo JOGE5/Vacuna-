@@ -172,6 +172,30 @@ por carta al SEDES La Paz. Las fuentes y su estado de verificación están en
 otro que no, más la comprobación de que un bloqueo no guarda el registro ni
 descuenta inventario.
 
+## Cuando algo falla
+
+Una acción que falla nunca deja la pantalla muda. `intentar()`
+(`app/lib/widgets/common.dart`) ejecuta la acción, traduce el fallo y devuelve
+si salió bien; las pantallas solo navegan o cierran si devolvió `true`.
+
+| Qué falló | Qué se muestra |
+|---|---|
+| Regla de negocio (`StateError`) | El mensaje de la regla, tal cual |
+| Autenticación (`AuthException`) | El mensaje del servicio |
+| Dato inválido (`ArgumentError`) | El motivo |
+| Cualquier otra cosa: red, almacenamiento, plataforma | Un texto propio de cada acción, sin detalle técnico |
+
+Está centralizado a propósito: repartir `try`/`catch` por veinte pantallas
+termina en que unas avisan y otras se quedan calladas, que es el peor resultado
+para quien está atendiendo y no sabe si el registro se guardó. Cubre el
+registro de dosis y de pacientes, campañas, centros, inventario (entrada y
+retiro de lote), turnos, exportación de CSV y PDF, copiado al portapapeles y
+cierre de sesión. El inicio de sesión mantiene su propio manejo porque muestra
+el error dentro del formulario, no como aviso flotante.
+
+Mientras una acción está en curso, `ActionButton` se deshabilita, así que un
+segundo toque no repite el guardado.
+
 ## Capturas y comprobaciones
 
 `capturas/` incluye 21 PNG: las 15 pantallas, el menú Más, un formulario con errores, el modo oscuro, el análisis predictivo, el esquema de vacunación y una regla clínica bloqueando un registro. No incluyen la vista ciudadana ni el mapa: el motor de pruebas no tiene internet para cargar los mosaicos. Son renders del código Flutter ejecutado con el motor de pruebas de widgets, no imágenes copiadas del PDF ni capturas de un emulador Android. Las alturas varían para mostrar los formularios completos.
@@ -183,7 +207,7 @@ flutter test
 flutter build web
 ```
 
-Al 30/11/2026 se verificaron 80 pruebas: 59 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo y las reglas clínicas del registro de dosis. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
+Al 30/11/2026 se verificaron 86 pruebas: 65 funcionales (`app_test.dart`, `dual_experience_test.dart`, `predictive_analysis_test.dart`, `reglas_clinicas_test.dart`, `errores_test.dart` y `reporte_pdf_test.dart`) y 21 de capturas. Cubren la presentación de las rutas con un ancho móvil de 390 px, credenciales, navegación, búsqueda, documento duplicado, inventario, la vista ciudadana sin internet, el alta de un centro con ubicación, la ruta de «Cómo llegar», la separación entre la vista del ciudadano y la del personal, el acceso por rol al análisis predictivo, las reglas clínicas del registro de dosis y el aviso en pantalla cuando una acción falla. El analizador terminó sin incidencias y la compilación web pasó. `test/screenshots_test.dart` regenera las capturas; necesita `FLUTTER_ROOT` apuntando al SDK para cargar la fuente de iconos en el motor de pruebas.
 
 ## Alcance y fidelidad visual
 

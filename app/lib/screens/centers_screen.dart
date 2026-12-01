@@ -146,21 +146,28 @@ class _CentersScreenState extends State<CentersScreen> {
             if (schedule == null || !context.mounted) return;
             final point = await pickLocation(context);
             if (point == null || !context.mounted) return;
-            s.centers.add(
-              VaccinationCenter(
-                v['Nombre']!,
-                v['Dirección']!,
-                schedule.label,
-                weekdays: schedule.weekdays,
-                opensAt: schedule.opensAt,
-                closesAt: schedule.closesAt,
-                phone: v['Teléfono']!,
-                lat: point.latitude,
-                lng: point.longitude,
-              ),
+            await intentar(
+              context,
+              () {
+                // El constructor exige que la apertura sea anterior al cierre.
+                s.centers.add(
+                  VaccinationCenter(
+                    v['Nombre']!,
+                    v['Dirección']!,
+                    schedule.label,
+                    weekdays: schedule.weekdays,
+                    opensAt: schedule.opensAt,
+                    closesAt: schedule.closesAt,
+                    phone: v['Teléfono']!,
+                    lat: point.latitude,
+                    lng: point.longitude,
+                  ),
+                );
+                s.changed();
+              },
+              exito: 'Centro añadido',
+              fallo: 'No se pudo añadir el centro. Revisa el horario.',
             );
-            s.changed();
-            toast(context, 'Centro añadido');
           }, icon: Icons.add_circle_outline),
         ],
       ),

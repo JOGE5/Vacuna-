@@ -73,6 +73,15 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } on AuthException catch (e) {
       if (mounted) setState(() => error = e.message);
+    } catch (_) {
+      // Un fallo de red o del servidor no es AuthException y antes se perdía.
+      if (mounted) {
+        setState(
+          () => error =
+              'No se pudo conectar. Revisa tu conexión e inténtalo '
+              'de nuevo.',
+        );
+      }
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -87,6 +96,8 @@ class _LoginScreenState extends State<LoginScreen> {
       // Supabase OAuth vuelve por redirect; AppStore detecta la sesión.
     } on AuthException catch (e) {
       if (mounted) toast(context, e.message);
+    } catch (_) {
+      if (mounted) toast(context, 'No se pudo iniciar sesión con Google.');
     }
   }
 

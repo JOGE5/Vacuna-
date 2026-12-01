@@ -112,12 +112,18 @@ class MyAppointmentScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                ActionButton('Copiar comprobante', () async {
-                  await Clipboard.setData(
-                    ClipboardData(text: appointment.summary),
-                  );
-                  if (context.mounted) toast(context, 'Comprobante copiado');
-                }, icon: Icons.copy_outlined),
+                ActionButton(
+                  'Copiar comprobante',
+                  () => intentar(
+                    context,
+                    () => Clipboard.setData(
+                      ClipboardData(text: appointment.summary),
+                    ),
+                    exito: 'Comprobante copiado',
+                    fallo: 'No se pudo copiar el comprobante',
+                  ),
+                  icon: Icons.copy_outlined,
+                ),
                 gap,
                 ActionButton(
                   'Ver punto de vacunación',

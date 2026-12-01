@@ -194,28 +194,29 @@ class _CampaignFormState extends State<CampaignForm> {
             gap,
             ActionButton(
               widget.edit ? 'Guardar cambios' : 'Crear campaña',
-              () {
+              () async {
                 if (!form.currentState!.validate()) return;
-                s.saveCampaign(
-                  Campaign(
-                    name: name.text.trim(),
-                    description: description.text.trim(),
-                    vaccine: vaccine!,
-                    target: target!,
-                    center: center!,
-                    responsible: responsible!,
-                    start: start!,
-                    end: end!,
-                    goal: int.parse(goal.text),
-                    applied: original?.applied ?? 0,
-                  ),
-                  original,
-                );
-                toast(
+                final listo = await intentar(
                   context,
-                  widget.edit ? 'Campaña actualizada' : 'Campaña creada',
+                  () => s.saveCampaign(
+                    Campaign(
+                      name: name.text.trim(),
+                      description: description.text.trim(),
+                      vaccine: vaccine!,
+                      target: target!,
+                      center: center!,
+                      responsible: responsible!,
+                      start: start!,
+                      end: end!,
+                      goal: int.parse(goal.text),
+                      applied: original?.applied ?? 0,
+                    ),
+                    original,
+                  ),
+                  exito: widget.edit ? 'Campaña actualizada' : 'Campaña creada',
+                  fallo: 'No se pudo guardar la campaña',
                 );
-                Navigator.pop(context);
+                if (listo && context.mounted) Navigator.pop(context);
               },
               icon: Icons.save_outlined,
             ),

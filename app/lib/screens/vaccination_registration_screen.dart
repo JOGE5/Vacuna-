@@ -229,7 +229,7 @@ class _VaccinationRegistrationScreenState
               'Guardar vacunación',
               bloqueado
                   ? null
-                  : () {
+                  : () async {
                       if (!form.currentState!.validate()) return;
                       if (p == null ||
                           (c == null && selectedAppointment == null) ||
@@ -267,14 +267,15 @@ class _VaccinationRegistrationScreenState
                         notes: notes.text.trim(),
                         numero: numero,
                       );
-                      try {
-                        s.addVaccination(registro, stock, c);
-                      } on StateError catch (e) {
-                        // El store revalida: si algo cambió mientras se llenaba el
-                        // formulario, el motivo se dice en pantalla y no se guarda.
-                        toast(context, e.message);
-                        return;
-                      }
+                      // El store revalida: si algo cambió mientras se
+                      // llenaba el formulario, el motivo se dice en pantalla
+                      // y no se guarda.
+                      final listo = await intentar(
+                        context,
+                        () => s.addVaccination(registro, stock, c),
+                        fallo: 'No se pudo guardar la vacunación',
+                      );
+                      if (!listo || !context.mounted) return;
                       toast(
                         context,
                         registro.avisos.isEmpty

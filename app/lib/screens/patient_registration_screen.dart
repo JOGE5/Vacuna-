@@ -112,22 +112,26 @@ class _PatientRegistrationScreenState extends State<PatientRegistrationScreen> {
             const Notice(
               'Usa los datos solo para la atención y seguimiento de vacunación',
             ),
-            ActionButton('Guardar paciente', () {
+            ActionButton('Guardar paciente', () async {
               if (!form.currentState!.validate()) return;
-              s.addPatient(
-                Patient(
-                  first.text.trim(),
-                  last.text.trim(),
-                  doc.text.trim(),
-                  birth!,
-                  sex: sex!,
-                  phone: phone.text.trim(),
-                  address: address.text.trim(),
-                  emergency: emergency.text.trim(),
+              final listo = await intentar(
+                context,
+                () => s.addPatient(
+                  Patient(
+                    first.text.trim(),
+                    last.text.trim(),
+                    doc.text.trim(),
+                    birth!,
+                    sex: sex!,
+                    phone: phone.text.trim(),
+                    address: address.text.trim(),
+                    emergency: emergency.text.trim(),
+                  ),
                 ),
+                exito: 'Paciente registrado',
+                fallo: 'No se pudo guardar el paciente',
               );
-              toast(context, 'Paciente registrado');
-              Navigator.pop(context);
+              if (listo && context.mounted) Navigator.pop(context);
             }, icon: Icons.save_outlined),
           ],
         ),

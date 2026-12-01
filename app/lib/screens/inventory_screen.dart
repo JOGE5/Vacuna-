@@ -178,13 +178,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     );
                     return;
                   }
-                  found.first.quantity += int.parse(v['Cantidad']!);
-                  s.movements.insert(
-                    0,
-                    'Entrada: ${v['Cantidad']} dosis · ${v['Lote']}',
+                  await intentar(
+                    context,
+                    () {
+                      found.first.quantity += int.parse(v['Cantidad']!);
+                      s.movements.insert(
+                        0,
+                        'Entrada: ${v['Cantidad']} dosis · ${v['Lote']}',
+                      );
+                      s.changed();
+                    },
+                    exito: 'Entrada registrada',
+                    fallo: 'No se pudo registrar la entrada',
                   );
-                  s.changed();
-                  toast(context, 'Entrada registrada');
                 }, icon: Icons.add_circle_outline),
               ),
               const SizedBox(width: 8),
@@ -289,9 +295,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       ],
                     ),
                   );
-                  if (confirmed == true) {
-                    s.withdrawStock(stock, reason);
-                    refresh(() {});
+                  if (confirmed == true && context.mounted) {
+                    final listo = await intentar(
+                      context,
+                      () => s.withdrawStock(stock, reason),
+                      exito: 'Lote retirado',
+                      fallo: 'No se pudo retirar el lote',
+                    );
+                    if (listo) refresh(() {});
                   }
                 },
                 child: const Text('Retirar lote'),
