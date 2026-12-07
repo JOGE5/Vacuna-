@@ -115,8 +115,7 @@ port = 54324
 # sender_name = "Admin"
 
 [storage]
-# Sin archivos subidos por ahora.
-enabled = false
+enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
 
