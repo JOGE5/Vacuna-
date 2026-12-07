@@ -14,12 +14,13 @@ SURVEY_POPULATION = {
 }
 
 
-def prepare(frame, product):
-    dose = PRODUCTS[product]
+def prepare(frame, product, *, age="<1", first_year=2015, dose=None):
+    if product in PRODUCTS:
+        dose = PRODUCTS[product]
     subset = frame.loc[
         frame.municipio_codigo.isin(MUNICIPALITIES)
-        & frame.gestion.between(2015, 2025)
-        & frame.edad_grupo.eq("<1")
+        & frame.gestion.between(first_year, 2025)
+        & frame.edad_grupo.eq(age)
     ].copy()
     if dose is not None:
         subset = subset.loc[subset.dosis.eq(dose)].copy()

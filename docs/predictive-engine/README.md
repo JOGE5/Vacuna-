@@ -2,6 +2,8 @@
 
 Rama `feature/predictive-engine`, árbol de trabajo independiente, base `d1d549e5fe78f615daf7bcde126cfbc9919101e9` de `origin/main`. La evidencia de esta revisión cubre dosis registradas de COVID a nivel nacional y dosis del PAI por municipio. La planificación por sede requiere el piloto agregado descrito en el [contrato propuesto](contrato-v1.md). El [piloto sintético, replay por fecha de disponibilidad y preflight de PostgreSQL](validacion-sede.md) permiten probar ese flujo.
 
+La [fase exploratoria de cambio de nivel](experiments/README.md) amplía las fuentes bolivianas y registra las comparaciones ETS/RF, los intervalos y el control explícito de aprobación.
+
 ## Reproducir
 
 Desde la raíz del repositorio, con Python 3.14, en CPU. Se usaron Python 3.14.10, scikit-learn 1.8.0, pandas 3.0.0 y semilla 42. La instalación fija todas las dependencias y el cálculo de modelos utiliza un hilo.

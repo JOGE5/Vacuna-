@@ -1,0 +1,955 @@
+{
+  "protocol_revision": "phase2-corrected",
+  "kind": "retrospective",
+  "scope": "srp_020101",
+  "unit": "doses",
+  "period": "M",
+  "delay_assumption": 0,
+  "dataset": {
+    "sha256": "5a00d76831ba248c04fb51c267ab06c63ad8aafac78c36681b5d63c2abe917ea",
+    "start": "2018-01",
+    "end": "2025-12",
+    "calendar_periods": 96,
+    "observed": 96,
+    "missing_periods": [],
+    "zeros": 0,
+    "min_doses": 379,
+    "median_doses": 769.0,
+    "max_doses": 1442
+  },
+  "test_start": "2024-01",
+  "horizons": {
+    "1": {
+      "chosen_from_selection": "rf_recent_weight",
+      "selection_mae": {
+        "seasonal_naive": 246.125,
+        "seasonal_profile": 159.79779261691974,
+        "rf_original": 134.9297824571261,
+        "rf_normalized": 133.98561702443877,
+        "rf_recent_window": 132.074437046605,
+        "rf_recent_weight": 126.37228594954162,
+        "rf_seasonal_residual": 158.74727946224814,
+        "ets_additive": 131.04509862026032,
+        "holt_winters_damped": 154.55410009159885
+      },
+      "windows": {
+        "selection_1": {
+          "start": "2021-01",
+          "end": "2021-08",
+          "fit_cutoff": "2020-12",
+          "observed": 8,
+          "comparable": 8,
+          "fit_n": 36,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 309.625,
+              "rmse": 344.96104852577196,
+              "bias": -131.625,
+              "wape": 0.3576895306859206
+            },
+            "seasonal_profile": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 130.37494322840877,
+              "rmse": 172.27337205510727,
+              "bias": 32.59481329678914,
+              "wape": 0.15061365282704262
+            },
+            "rf_original": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 116.7939222322815,
+              "rmse": 136.2244019451089,
+              "bias": 49.029959077381065,
+              "wape": 0.13492438669433243
+            },
+            "rf_normalized": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 104.38872334998793,
+              "rmse": 129.0264180023159,
+              "bias": 72.61134112513251,
+              "wape": 0.1205934710180366
+            },
+            "rf_recent_window": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 116.7939222322815,
+              "rmse": 136.2244019451089,
+              "bias": 49.029959077381065,
+              "wape": 0.13492438669433243
+            },
+            "rf_recent_weight": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 120.26744413462731,
+              "rmse": 136.16807409876867,
+              "bias": 68.87982348052248,
+              "wape": 0.1389371195779088
+            },
+            "rf_seasonal_residual": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 118.75159565321322,
+              "rmse": 156.46107310759643,
+              "bias": 71.79515277954202,
+              "wape": 0.13718595887735824
+            },
+            "ets_additive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 181.00800438188753,
+              "rmse": 224.33139011847362,
+              "bias": -10.856311826536682,
+              "wape": 0.2091067198635524
+            },
+            "holt_winters_damped": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 166.27650920890846,
+              "rmse": 195.7645305642313,
+              "bias": -56.756348245242904,
+              "wape": 0.19208838608971374
+            }
+          }
+        },
+        "selection_2": {
+          "start": "2021-09",
+          "end": "2022-04",
+          "fit_cutoff": "2021-08",
+          "observed": 8,
+          "comparable": 8,
+          "fit_n": 44,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 211.0,
+              "rmse": 237.09122716794056,
+              "bias": 211.0,
+              "wape": 0.27681206953099374
+            },
+            "seasonal_profile": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 204.06075866282535,
+              "rmse": 232.34999413555573,
+              "bias": 204.06075866282535,
+              "wape": 0.2677084403579211
+            },
+            "rf_original": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 178.4358809853341,
+              "rmse": 198.45906472953493,
+              "bias": 154.8440554627663,
+              "wape": 0.2340910212992248
+            },
+            "rf_normalized": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 217.5866821721499,
+              "rmse": 238.835184121578,
+              "bias": 201.88014841188044,
+              "wape": 0.2854531743813052
+            },
+            "rf_recent_window": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 178.4358809853341,
+              "rmse": 198.45906472953493,
+              "bias": 154.8440554627663,
+              "wape": 0.2340910212992248
+            },
+            "rf_recent_weight": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 167.92681414365836,
+              "rmse": 184.39577366607034,
+              "bias": 146.80763521804698,
+              "wape": 0.22030411825996504
+            },
+            "rf_seasonal_residual": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 246.09513518555366,
+              "rmse": 269.25006897377045,
+              "bias": 246.09513518555366,
+              "wape": 0.3228535719062691
+            },
+            "ets_additive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 127.33960664113891,
+              "rmse": 169.86834296297184,
+              "bias": 123.40394692845129,
+              "wape": 0.1670575357705988
+            },
+            "holt_winters_damped": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 150.97254425266902,
+              "rmse": 179.77561420561685,
+              "bias": 150.97254425266902,
+              "wape": 0.1980617176158334
+            }
+          }
+        },
+        "selection_3": {
+          "start": "2022-05",
+          "end": "2022-12",
+          "fit_cutoff": "2022-04",
+          "observed": 8,
+          "comparable": 8,
+          "fit_n": 52,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 217.75,
+              "rmse": 253.57543256396113,
+              "bias": 217.75,
+              "wape": 0.30572130572130574
+            },
+            "seasonal_profile": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 144.95767595952506,
+              "rmse": 175.42892435762863,
+              "bias": 134.45444391271934,
+              "wape": 0.20352078056795375
+            },
+            "rf_original": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 109.55954415376274,
+              "rmse": 122.81124944481114,
+              "bias": 91.94852266873733,
+              "wape": 0.15382175381363672
+            },
+            "rf_normalized": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 79.9814455511785,
+              "rmse": 101.52187741693554,
+              "bias": -23.441181292495315,
+              "wape": 0.11229406184791646
+            },
+            "rf_recent_window": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 100.99350792219938,
+              "rmse": 113.37464829250744,
+              "bias": 80.56373716778022,
+              "wape": 0.14179502691779486
+            },
+            "rf_recent_weight": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 90.92259957033916,
+              "rmse": 98.97597662367573,
+              "bias": 48.14517732571677,
+              "wape": 0.12765545745221363
+            },
+            "rf_seasonal_residual": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 111.39510754797759,
+              "rmse": 126.14323696654648,
+              "bias": 69.9964490405229,
+              "wape": 0.15639888739624794
+            },
+            "ets_additive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 84.7876848377545,
+              "rmse": 108.64718930525179,
+              "bias": 27.666272049815987,
+              "wape": 0.11904202855423587
+            },
+            "holt_winters_damped": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 146.41324681321908,
+              "rmse": 172.98254273289137,
+              "bias": 146.41324681321908,
+              "wape": 0.20556440409016366
+            }
+          }
+        },
+        "calibration": {
+          "start": "2023-01",
+          "end": "2023-12",
+          "fit_cutoff": "2022-12",
+          "observed": 12,
+          "comparable": 12,
+          "fit_n": 60,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 64.83333333333333,
+              "rmse": 95.05174029618466,
+              "bias": -7.0,
+              "wape": 0.09349837759884629
+            },
+            "seasonal_profile": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 100.03747755893141,
+              "rmse": 121.25706325239209,
+              "bias": 43.4570754277504,
+              "wape": 0.14426748356053082
+            },
+            "rf_original": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 76.63941396999992,
+              "rmse": 94.58387480396992,
+              "bias": 37.41614275481458,
+              "wape": 0.11052433212834983
+            },
+            "rf_normalized": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 73.89007536534281,
+              "rmse": 98.3198159066546,
+              "bias": -16.997871234194502,
+              "wape": 0.10655941646245809
+            },
+            "rf_recent_window": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 78.5197946714744,
+              "rmse": 96.20519050521925,
+              "bias": 40.72153827798354,
+              "wape": 0.11323609374566672
+            },
+            "rf_recent_weight": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 65.88620279778496,
+              "rmse": 81.43729558354785,
+              "bias": 27.69025356133555,
+              "wape": 0.09501675682891714
+            },
+            "rf_seasonal_residual": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 102.13515810913312,
+              "rmse": 123.51014900613819,
+              "bias": -34.26088140622755,
+              "wape": 0.14729262075587038
+            },
+            "ets_additive": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 86.34148663853314,
+              "rmse": 105.24653400812659,
+              "bias": 13.378261380073269,
+              "wape": 0.12451602447571178
+            },
+            "holt_winters_damped": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 79.77049584703643,
+              "rmse": 103.91218881209699,
+              "bias": 36.7432286187554,
+              "wape": 0.11503977288360018
+            }
+          }
+        },
+        "holdout": {
+          "start": "2024-01",
+          "end": "2025-12",
+          "fit_cutoff": "2023-12",
+          "observed": 24,
+          "comparable": 24,
+          "fit_n": 72,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 87.5,
+              "rmse": 121.33115840541538,
+              "bias": 5.333333333333333,
+              "wape": 0.12757426644796793
+            },
+            "seasonal_profile": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 127.48486424594023,
+              "rmse": 154.73389589552949,
+              "bias": -6.4229262522375405,
+              "wape": 0.18587186330736682
+            },
+            "rf_original": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 116.84281422859546,
+              "rmse": 145.2417926796807,
+              "bias": 57.155621366480794,
+              "wape": 0.17035584359919148
+            },
+            "rf_normalized": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 111.14585619898166,
+              "rmse": 141.07584398027262,
+              "bias": 14.854063175125134,
+              "wape": 0.16204972655218758
+            },
+            "rf_recent_window": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 123.58013452174528,
+              "rmse": 151.87365948788027,
+              "bias": 64.06580979444048,
+              "wape": 0.18017880010460402
+            },
+            "rf_recent_weight": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 109.92115055687066,
+              "rmse": 138.10675801422005,
+              "bias": 47.85131387292009,
+              "wape": 0.16026411599325047
+            },
+            "rf_seasonal_residual": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 124.81794961128246,
+              "rmse": 156.97453833413115,
+              "bias": 8.577217378284436,
+              "wape": 0.18198352412798607
+            },
+            "ets_additive": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 137.47700364139519,
+              "rmse": 166.34122206875543,
+              "bias": 11.337443805648968,
+              "wape": 0.2004403187773212
+            },
+            "holt_winters_damped": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 119.23875651128265,
+              "rmse": 155.70621409886982,
+              "bias": -20.872258277114835,
+              "wape": 0.17384910736108278
+            }
+          }
+        }
+      },
+      "interval_and_stock_stress": {
+        "nominal": 0.8,
+        "calibration_n": 12,
+        "radius": 122.96419893672658,
+        "change_alerts": [
+          {
+            "target": "2025-07",
+            "signal": "underforecast"
+          },
+          {
+            "target": "2025-10",
+            "signal": "overforecast"
+          },
+          {
+            "target": "2025-12",
+            "signal": "overforecast"
+          }
+        ],
+        "change_scale": 67.60230903321474,
+        "test_n": 24,
+        "coverage": 0.625,
+        "mean_width": 245.92839787345315,
+        "interval_score": 530.8724210489203,
+        "hypothetical_reserve": {
+          "limit_doses_per_period": null,
+          "point": {
+            "planned_doses": 17620,
+            "unmet_doses": 743,
+            "unspent_doses": 1902
+          },
+          "upper": {
+            "planned_doses": 20572,
+            "unmet_doses": 228,
+            "unspent_doses": 4339
+          }
+        }
+      }
+    },
+    "3": {
+      "chosen_from_selection": "rf_recent_weight",
+      "selection_mae": {
+        "seasonal_naive": 262.2916666666667,
+        "seasonal_profile": 208.49935403709335,
+        "rf_original": 178.42279663060174,
+        "rf_normalized": 226.1373558006159,
+        "rf_recent_window": 178.42279663060174,
+        "rf_recent_weight": 176.08771857514935,
+        "rf_seasonal_residual": 230.4338388787712,
+        "ets_additive": 248.82676248668827,
+        "holt_winters_damped": 203.70661728491382
+      },
+      "windows": {
+        "selection_1": {
+          "start": "2020-09",
+          "end": "2021-04",
+          "fit_cutoff": "2020-06",
+          "observed": 8,
+          "comparable": 8,
+          "fit_n": 30,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 274.125,
+              "rmse": 305.15508352311616,
+              "bias": -121.125,
+              "wape": 0.2816593886462882
+            },
+            "seasonal_profile": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 256.595662721009,
+              "rmse": 289.56107699268966,
+              "bias": -95.75385753781295,
+              "wape": 0.2636482535021926
+            },
+            "rf_original": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 204.72130353370585,
+              "rmse": 259.1761784078987,
+              "bias": -128.36934479799677,
+              "wape": 0.21034811562672062
+            },
+            "rf_normalized": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 251.23164660145807,
+              "rmse": 319.89108918313843,
+              "bias": -246.37177746289606,
+              "wape": 0.25813680616640955
+            },
+            "rf_recent_window": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 204.72130353370585,
+              "rmse": 259.1761784078987,
+              "bias": -128.36934479799677,
+              "wape": 0.21034811562672062
+            },
+            "rf_recent_weight": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 207.9919897310877,
+              "rmse": 265.7622458006485,
+              "bias": -133.61626292619638,
+              "wape": 0.21370869738616768
+            },
+            "rf_seasonal_residual": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 273.56914486640653,
+              "rmse": 322.82073699628864,
+              "bias": -220.84797159849467,
+              "wape": 0.28108825570655693
+            },
+            "ets_additive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 425.4975358070278,
+              "rmse": 459.36774851885684,
+              "bias": -36.21019718756391,
+              "wape": 0.43719243340049097
+            },
+            "holt_winters_damped": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 281.13846593524784,
+              "rmse": 324.2091815459007,
+              "bias": -233.47559644671108,
+              "wape": 0.2888656213051609
+            }
+          }
+        },
+        "selection_2": {
+          "start": "2021-05",
+          "end": "2021-12",
+          "fit_cutoff": "2021-02",
+          "observed": 8,
+          "comparable": 8,
+          "fit_n": 38,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 301.75,
+              "rmse": 333.40928301413567,
+              "bias": 19.0,
+              "wape": 0.32446236559139785
+            },
+            "seasonal_profile": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 136.5727179262729,
+              "rmse": 153.2673691556453,
+              "bias": 20.3713719108479,
+              "wape": 0.14685238486696012
+            },
+            "rf_original": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 52.148409816541786,
+              "rmse": 62.773631152289994,
+              "bias": -16.746782082296548,
+              "wape": 0.05607355894251805
+            },
+            "rf_normalized": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 95.59705600360263,
+              "rmse": 108.8160150218524,
+              "bias": -12.416183121215255,
+              "wape": 0.10279253333720713
+            },
+            "rf_recent_window": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 52.148409816541786,
+              "rmse": 62.773631152289994,
+              "bias": -16.746782082296548,
+              "wape": 0.05607355894251805
+            },
+            "rf_recent_weight": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 56.15437144983322,
+              "rmse": 63.74305799568259,
+              "bias": -19.41762481565293,
+              "wape": 0.06038104456971314
+            },
+            "rf_seasonal_residual": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 113.78347319531414,
+              "rmse": 140.34373642319758,
+              "bias": -25.5748494814234,
+              "wape": 0.12234782064012274
+            },
+            "ets_additive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 193.53229099394048,
+              "rmse": 213.08889891274814,
+              "bias": -3.584704432090618,
+              "wape": 0.20809923762789298
+            },
+            "holt_winters_damped": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 153.09424726106604,
+              "rmse": 189.86707196154092,
+              "bias": -94.95103058582521,
+              "wape": 0.16461747017318928
+            }
+          }
+        },
+        "selection_3": {
+          "start": "2022-01",
+          "end": "2022-08",
+          "fit_cutoff": "2021-10",
+          "observed": 8,
+          "comparable": 8,
+          "fit_n": 46,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 211.0,
+              "rmse": 235.36779728756437,
+              "bias": 211.0,
+              "wape": 0.32232194004200876
+            },
+            "seasonal_profile": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 232.3296814639982,
+              "rmse": 268.47958591892365,
+              "bias": 232.3296814639982,
+              "wape": 0.3549049936436864
+            },
+            "rf_original": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 278.39867654155756,
+              "rmse": 283.100341087033,
+              "bias": 278.39867654155756,
+              "wape": 0.42527962809479863
+            },
+            "rf_normalized": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 331.58336479678695,
+              "rmse": 335.7093483862199,
+              "bias": 331.58336479678695,
+              "wape": 0.5065241394642535
+            },
+            "rf_recent_window": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 278.39867654155756,
+              "rmse": 283.100341087033,
+              "bias": 278.39867654155756,
+              "wape": 0.42527962809479863
+            },
+            "rf_recent_weight": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 264.1167945445271,
+              "rmse": 267.658206205439,
+              "bias": 264.1167945445271,
+              "wape": 0.40346273751312145
+            },
+            "rf_seasonal_residual": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 303.94889857459293,
+              "rmse": 315.74524434054126,
+              "bias": 303.94889857459293,
+              "wape": 0.4643099462663249
+            },
+            "ets_additive": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 127.45046065909656,
+              "rmse": 185.62527113923736,
+              "bias": 99.32572831911443,
+              "wape": 0.19469232103738257
+            },
+            "holt_winters_damped": {
+              "n": 8,
+              "coverage_of_observed": 1.0,
+              "mae": 176.8871386584276,
+              "rmse": 195.9629985488985,
+              "bias": 176.8871386584276,
+              "wape": 0.27021140142589667
+            }
+          }
+        },
+        "calibration": {
+          "start": "2022-11",
+          "end": "2023-10",
+          "fit_cutoff": "2022-08",
+          "observed": 12,
+          "comparable": 12,
+          "fit_n": 56,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 66.83333333333333,
+              "rmse": 97.43886972524534,
+              "bias": -5.0,
+              "wape": 0.0950349567484299
+            },
+            "seasonal_profile": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 94.61320034151477,
+              "rmse": 114.91501238771846,
+              "bias": 27.84221732772474,
+              "wape": 0.13453707833844974
+            },
+            "rf_original": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 113.64508940643616,
+              "rmse": 127.388556131682,
+              "bias": 108.168732458453,
+              "wape": 0.1615998427393333
+            },
+            "rf_normalized": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 67.28467911026344,
+              "rmse": 79.01000526852094,
+              "bias": 33.93168726146436,
+              "wape": 0.09567675664452675
+            },
+            "rf_recent_window": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 102.10675714042911,
+              "rmse": 120.1050235029629,
+              "bias": 86.49562067562077,
+              "wape": 0.14519268701091945
+            },
+            "rf_recent_weight": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 71.84391143443865,
+              "rmse": 80.31449558641802,
+              "bias": 53.24587515580106,
+              "wape": 0.10215984562309086
+            },
+            "rf_seasonal_residual": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 113.51573965058886,
+              "rmse": 136.54937767019686,
+              "bias": 9.26542265052466,
+              "wape": 0.16141591134104352
+            },
+            "ets_additive": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 93.80070935421516,
+              "rmse": 116.53925601410545,
+              "bias": 11.603132749547049,
+              "wape": 0.1333817409942626
+            },
+            "holt_winters_damped": {
+              "n": 12,
+              "coverage_of_observed": 1.0,
+              "mae": 105.91031567564346,
+              "rmse": 135.16150745753865,
+              "bias": 84.08432702498264,
+              "wape": 0.15060123096429925
+            }
+          }
+        },
+        "holdout": {
+          "start": "2024-01",
+          "end": "2025-12",
+          "fit_cutoff": "2023-10",
+          "observed": 24,
+          "comparable": 24,
+          "fit_n": 70,
+          "fit_warnings": {},
+          "scores": {
+            "seasonal_naive": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 87.5,
+              "rmse": 121.33115840541538,
+              "bias": 5.333333333333333,
+              "wape": 0.12757426644796793
+            },
+            "seasonal_profile": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 127.88037342241773,
+              "rmse": 158.00863640866865,
+              "bias": -13.654233333286584,
+              "wape": 0.18644851237093893
+            },
+            "rf_original": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 118.66305896713413,
+              "rmse": 152.47362411760355,
+              "bias": 49.06251928720451,
+              "wape": 0.17300974516804685
+            },
+            "rf_normalized": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 106.11418520778663,
+              "rmse": 142.66219174533458,
+              "bias": 6.736490692547458,
+              "wape": 0.15471359242979643
+            },
+            "rf_recent_window": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 116.51677182481863,
+              "rmse": 149.06726579098034,
+              "bias": 44.111685890787335,
+              "wape": 0.16988047650784563
+            },
+            "rf_recent_weight": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 110.50429941755145,
+              "rmse": 142.71736056030554,
+              "bias": 38.33512215166799,
+              "wape": 0.16111434214332268
+            },
+            "rf_seasonal_residual": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 119.65628449229729,
+              "rmse": 151.97677846441823,
+              "bias": -8.379536469518465,
+              "wape": 0.17445785965707641
+            },
+            "ets_additive": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 151.4355600184723,
+              "rmse": 189.7663063425599,
+              "bias": 14.873346283561625,
+              "wape": 0.22079177695421512
+            },
+            "holt_winters_damped": {
+              "n": 24,
+              "coverage_of_observed": 1.0,
+              "mae": 123.90645411050048,
+              "rmse": 157.58856687894155,
+              "bias": -1.4445419746845356,
+              "wape": 0.18065457132932455
+            }
+          }
+        }
+      },
+      "interval_and_stock_stress": {
+        "nominal": 0.8,
+        "calibration_n": 12,
+        "radius": 113.7045709768463,
+        "change_alerts": [
+          {
+            "target": "2025-07",
+            "signal": "underforecast"
+          },
+          {
+            "target": "2025-11",
+            "signal": "overforecast"
+          }
+        ],
+        "change_scale": 72.43148973846007,
+        "test_n": 24,
+        "coverage": 0.5833333333333334,
+        "mean_width": 227.4091419536926,
+        "interval_score": 553.4702193565785,
+        "hypothetical_reserve": {
+          "limit_doses_per_period": null,
+          "point": {
+            "planned_doses": 17392,
+            "unmet_doses": 862,
+            "unspent_doses": 1793
+          },
+          "upper": {
+            "planned_doses": 20123,
+            "unmet_doses": 352,
+            "unspent_doses": 4014
+          }
+        }
+      }
+    }
+  }
+}

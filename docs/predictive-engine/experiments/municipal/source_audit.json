@@ -1,0 +1,180 @@
+{
+  "rotavirus_020101": {
+    "scope": "municipality",
+    "frequency": "M",
+    "municipality": "LA PAZ",
+    "municipality_snis": "020101",
+    "definition": {
+      "age": "<1",
+      "first_year": 2015,
+      "dose": "2"
+    },
+    "raw_rows": 333382,
+    "months": 132,
+    "incomplete_components": 7,
+    "first_period": "2015-01",
+    "last_period": "2025-12",
+    "missing_periods": [],
+    "source_sha256": "e3f9b4bb27164b1f7cc18490f44ccbd0b1e41cd5760192e1f2d1e3e265247e8b",
+    "dictionary_sha256": "0df47b227c7dba8237c1c35ba4df34bcdc76e8619e44fc4976e1cd49d77e5edb",
+    "normalized_sha256": "9b395d1fa6a5c4bfeb0f8317aeafd98181bf9994ae39dc0fddb862522b1546d7",
+    "licences_declared": null,
+    "sources": [
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2014_2.aspx"
+      },
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301a",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2025.aspx"
+      }
+    ]
+  },
+  "rotavirus_020105": {
+    "scope": "municipality",
+    "frequency": "M",
+    "municipality": "EL ALTO",
+    "municipality_snis": "020105",
+    "definition": {
+      "age": "<1",
+      "first_year": 2015,
+      "dose": "2"
+    },
+    "raw_rows": 333382,
+    "months": 132,
+    "incomplete_components": 0,
+    "first_period": "2015-01",
+    "last_period": "2025-12",
+    "missing_periods": [],
+    "source_sha256": "e3f9b4bb27164b1f7cc18490f44ccbd0b1e41cd5760192e1f2d1e3e265247e8b",
+    "dictionary_sha256": "0df47b227c7dba8237c1c35ba4df34bcdc76e8619e44fc4976e1cd49d77e5edb",
+    "normalized_sha256": "509737bc9fce455a11758700462bb79817affb12a50c95afd5eb6972fb1c7371",
+    "licences_declared": null,
+    "sources": [
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2014_2.aspx"
+      },
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301a",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2025.aspx"
+      }
+    ]
+  },
+  "srp_020101": {
+    "scope": "municipality",
+    "frequency": "M",
+    "municipality": "LA PAZ",
+    "municipality_snis": "020101",
+    "definition": {
+      "age": "1",
+      "first_year": 2018,
+      "dose": "1"
+    },
+    "raw_rows": 271232,
+    "months": 96,
+    "incomplete_components": 1,
+    "first_period": "2018-01",
+    "last_period": "2025-12",
+    "missing_periods": [],
+    "source_sha256": "8a170fc9eccc7e3d6bd086f16aff9e85d9bd3231b15551b2fc860944f24a9ef1",
+    "dictionary_sha256": "77394714fb1150c42c67f82a0ddc4fbf1d6bc78c756a1150a4912129ca77f5bd",
+    "normalized_sha256": "5a00d76831ba248c04fb51c267ab06c63ad8aafac78c36681b5d63c2abe917ea",
+    "licences_declared": null,
+    "sources": [
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301a",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2025.aspx"
+      }
+    ]
+  },
+  "srp_020105": {
+    "scope": "municipality",
+    "frequency": "M",
+    "municipality": "EL ALTO",
+    "municipality_snis": "020105",
+    "definition": {
+      "age": "1",
+      "first_year": 2018,
+      "dose": "1"
+    },
+    "raw_rows": 271232,
+    "months": 96,
+    "incomplete_components": 0,
+    "first_period": "2018-01",
+    "last_period": "2025-12",
+    "missing_periods": [],
+    "source_sha256": "8a170fc9eccc7e3d6bd086f16aff9e85d9bd3231b15551b2fc860944f24a9ef1",
+    "dictionary_sha256": "77394714fb1150c42c67f82a0ddc4fbf1d6bc78c756a1150a4912129ca77f5bd",
+    "normalized_sha256": "28703bc68dbc84168a0aae4bdffe9a3ef802c574199dd4deb31ec32b0800daf9",
+    "licences_declared": null,
+    "sources": [
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301a",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2025.aspx"
+      }
+    ]
+  },
+  "neumococo_020101": {
+    "scope": "municipality",
+    "frequency": "M",
+    "municipality": "LA PAZ",
+    "municipality_snis": "020101",
+    "definition": {
+      "age": "<1",
+      "first_year": 2015,
+      "dose": "3"
+    },
+    "raw_rows": 414987,
+    "months": 132,
+    "incomplete_components": 10,
+    "first_period": "2015-01",
+    "last_period": "2025-12",
+    "missing_periods": [],
+    "source_sha256": "249d1b36d9038c90d2fa137f7cc19d93515abb6f134eded2bdd53c30c1a8d873",
+    "dictionary_sha256": "76635aff83822345d2e4eeee6cf8c5b6f5deec6ac94164ed3a821a406ca47dfd",
+    "normalized_sha256": "34b4af8561d06d39b1d3cb11573ac63b2d3196bd1fdfa21c98d7cd23fab0add9",
+    "licences_declared": null,
+    "sources": [
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2014_2.aspx"
+      },
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301a",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2025.aspx"
+      }
+    ]
+  },
+  "neumococo_020105": {
+    "scope": "municipality",
+    "frequency": "M",
+    "municipality": "EL ALTO",
+    "municipality_snis": "020105",
+    "definition": {
+      "age": "<1",
+      "first_year": 2015,
+      "dose": "3"
+    },
+    "raw_rows": 414987,
+    "months": 132,
+    "incomplete_components": 0,
+    "first_period": "2015-01",
+    "last_period": "2025-12",
+    "missing_periods": [],
+    "source_sha256": "249d1b36d9038c90d2fa137f7cc19d93515abb6f134eded2bdd53c30c1a8d873",
+    "dictionary_sha256": "76635aff83822345d2e4eeee6cf8c5b6f5deec6ac94164ed3a821a406ca47dfd",
+    "normalized_sha256": "ab3e7cb1dd8011c482379e8905f1854fba7aa6a4402d872ae38af2f6bdcb2d81",
+    "licences_declared": null,
+    "sources": [
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2014_2.aspx"
+      },
+      {
+        "title": "SNIS, Ministerio de Salud y Deportes de Bolivia, formulario 301a",
+        "path": "https://estadisticas.minsalud.gob.bo/Reportes/Form_301_2025.aspx"
+      }
+    ]
+  }
+}
