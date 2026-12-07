@@ -1,6 +1,6 @@
 # Propuesta de contrato v1 para revisión de integración
 
-El borrador toma como base [SAL-07 en la revisión sanitaria `84b22a4`](https://github.com/JOGE5/Vacuna-/blob/84b22a492207d46ef982de7370a6c9c613e54bed/docs/healthcare-operations/entrega-revision.md). El piloto tiene asignaciones de sede y atención presencial persistente. Los cupos, compromisos y el enlace con solicitudes y citas siguen pendientes. Las asignaciones y códigos que vea Flutter se resolverán desde un backend autorizado. Los IDs bigint de sedes se representan como cadenas decimales en JSON para conservar precisión también en web.
+El borrador toma como base [SAL-07 en la revisión sanitaria `84b22a4`](https://github.com/JOGE5/Vacuna-/blob/84b22a492207d46ef982de7370a6c9c613e54bed/docs/healthcare-operations/entrega-revision.md). El piloto tiene asignaciones de sede y atención presencial persistente. Los cupos, compromisos y el enlace con solicitudes y citas siguen pendientes. La revisión cruzada con ciudadanía, operación y ADM-12 de coordinación conserva la autorización conjunta por rol y sede y la distinción entre dosis, personas y disponibilidad. Para validar la entrega de agregados, usar el [replay por disponibilidad](validacion-sede.md). Las asignaciones y códigos que vea Flutter se resolverán desde un backend autorizado. Los IDs bigint de sedes se representan como cadenas decimales en JSON para conservar precisión también en web.
 
 ## Agregado diario de entrada
 
