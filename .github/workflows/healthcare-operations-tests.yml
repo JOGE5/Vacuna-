@@ -28,6 +28,7 @@ jobs:
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/operacion_vacunacion_candidata.sql
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/piloto_interfaz.sql
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/logistica_protocolos_candidata.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/panel_logistico.sql
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/pruebas_operacion.sql
       - name: Two PostgreSQL connections
         run: python3 docs/healthcare-operations/sql/pruebas_concurrencia.py
