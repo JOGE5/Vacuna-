@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'tokens.dart';
 
 const vpFontFamily = 'VacunaSans';
@@ -283,6 +284,12 @@ ThemeData vpTheme(Brightness brightness) {
       ),
     ),
     focusColor: c.brand.withValues(alpha: .16),
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final p in TargetPlatform.values)
+          p: const VpPageTransitionsBuilder(),
+      },
+    ),
   );
 }
 

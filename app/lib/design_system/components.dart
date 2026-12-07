@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'tokens.dart';
 
 class Brand extends StatelessWidget {
@@ -14,10 +17,11 @@ class Brand extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.health_and_safety_outlined,
-            color: c.brand,
-            size: large ? 48 : 28,
+          VpFloat(
+            amplitude: large ? 5 : 0,
+            turn: large ? .55 : .3,
+            period: Duration(milliseconds: large ? 3600 : 5200),
+            child: _BrandMark(size: large ? 48 : 28),
           ),
           const SizedBox(width: VpSpace.xxs),
           Text.rich(
@@ -37,6 +41,36 @@ class Brand extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _BrandMark extends StatelessWidget {
+  const _BrandMark({required this.size});
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.vp;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: c.brand.withValues(alpha: .35),
+            blurRadius: size * .5,
+            spreadRadius: -size * .15,
+          ),
+        ],
+      ),
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (r) => LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.brand, Color.lerp(c.brand, c.info.icon, .55)!],
+        ).createShader(r),
+        child: Icon(Icons.health_and_safety_outlined, size: size),
       ),
     );
   }
@@ -71,21 +105,54 @@ class Panel extends StatelessWidget {
             )
           : MergeSemantics(child: Semantics(button: true, child: content));
     }
-    return Container(
-      margin: const EdgeInsets.only(bottom: VpSpace.sm),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: shape,
-        border: Border.all(color: c.border),
-        boxShadow: [
-          BoxShadow(
-            color: c.shadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+    final body = Material(type: MaterialType.transparency, child: content);
+    return VpReveal(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: VpSpace.sm),
+        child: VpTilt(
+          enabled: onTap != null,
+          builder: (context, pointer, hovered) => AnimatedContainer(
+            duration: VpMotion.medium,
+            curve: VpMotion.curve,
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: shape,
+              border: Border.all(
+                color: hovered ? c.brand.withValues(alpha: .55) : c.border,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: c.shadow,
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: c.brand.withValues(alpha: hovered ? .22 : 0),
+                  blurRadius: 28,
+                  spreadRadius: -6,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            foregroundDecoration: pointer == null
+                ? null
+                : BoxDecoration(
+                    borderRadius: shape,
+                    gradient: RadialGradient(
+                      center: pointer,
+                      radius: 1.1,
+                      colors: [
+                        Colors.white.withValues(
+                          alpha: context.isDark ? .06 : .22,
+                        ),
+                        Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+            child: body,
           ),
-        ],
+        ),
       ),
-      child: Material(type: MaterialType.transparency, child: content),
     );
   }
 }
@@ -147,9 +214,28 @@ class CircleMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.vp;
     return ExcludeSemantics(
-      child: CircleAvatar(
-        radius: size / 2,
-        backgroundColor: c.brandSubtle,
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(c.brandSubtle, c.surface, .4)!,
+              Color.lerp(c.brandSubtle, c.brand, .22)!,
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: c.brand.withValues(alpha: .18),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         child: icon != null
             ? Icon(icon, color: c.brand, size: size * .5)
             : Text(
@@ -188,6 +274,7 @@ class ActionButton extends StatefulWidget {
 
 class _ActionButtonState extends State<ActionButton> {
   bool _working = false;
+  bool _hover = false;
 
   Future<void> _run() async {
     final action = widget.onTap;
@@ -213,33 +300,125 @@ class _ActionButtonState extends State<ActionButton> {
         : Icon(widget.icon, size: VpSize.icon);
     final label = Text(busy ? widget.busyLabel! : widget.label);
     final danger = widget.destructive ? c.danger.icon : null;
-    return SizedBox(
-      width: double.infinity,
-      child: widget.outlined
-          ? OutlinedButton.icon(
-              onPressed: enabled ? _run : null,
-              style: danger == null
-                  ? null
-                  : OutlinedButton.styleFrom(
-                      foregroundColor: danger,
-                      side: BorderSide(color: danger),
-                    ),
-              icon: mark,
-              label: label,
-            )
-          : ElevatedButton.icon(
-              onPressed: enabled ? _run : null,
-              style: danger == null
-                  ? null
-                  : ElevatedButton.styleFrom(
-                      backgroundColor: danger,
-                      foregroundColor: c.surface,
-                    ),
-              icon: mark,
-              label: label,
+    final glossy = enabled && !widget.outlined && danger == null;
+    final radius = BorderRadius.circular(VpRadius.md);
+    Widget button = widget.outlined
+        ? OutlinedButton.icon(
+            onPressed: enabled ? _run : null,
+            style: danger == null
+                ? null
+                : OutlinedButton.styleFrom(
+                    foregroundColor: danger,
+                    side: BorderSide(color: danger),
+                  ),
+            icon: mark,
+            label: label,
+          )
+        : ElevatedButton.icon(
+            onPressed: enabled ? _run : null,
+            style: danger != null
+                ? ElevatedButton.styleFrom(
+                    backgroundColor: danger,
+                    foregroundColor: c.surface,
+                  )
+                : glossy
+                ? ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: c.onBrand,
+                  )
+                : null,
+            icon: mark,
+            label: label,
+          );
+    if (glossy) {
+      button = AnimatedContainer(
+        duration: VpMotion.medium,
+        curve: VpMotion.curve,
+        transform: Matrix4.translationValues(0, _hover ? -2 : 0, 0),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(c.brand, c.info.icon, .18)!,
+              c.brand,
+              Color.lerp(c.brand, c.onBrandSubtle, context.isDark ? 0 : .45)!,
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: c.brand.withValues(alpha: _hover ? .45 : .28),
+              blurRadius: _hover ? 22 : 12,
+              offset: Offset(0, _hover ? 10 : 5),
             ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            children: [
+              button,
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: VpLoop(
+                    period: const Duration(milliseconds: 3800),
+                    builder: (context, t, _) =>
+                        CustomPaint(painter: _SheenPainter(t, Colors.white)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: VpPressable(
+        enabled: enabled,
+        child: SizedBox(width: double.infinity, child: button),
+      ),
     );
   }
+}
+
+class _SheenPainter extends CustomPainter {
+  _SheenPainter(this.t, this.color);
+  final double t;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = (t / .45).clamp(0.0, 1.0);
+    if (p <= 0 || p >= 1) return;
+    final band = size.height * 1.6;
+    final x = -band + (size.width + band * 2) * Curves.easeInOut.transform(p);
+    final rect = Rect.fromLTWH(x - band, 0, band * 2, size.height);
+    canvas.save();
+    canvas.transform(
+      (Matrix4.identity()
+            ..translateByDouble(x, size.height / 2, 0, 1)
+            ..rotateZ(-math.pi / 9)
+            ..translateByDouble(-x, -size.height / 2, 0, 1))
+          .storage,
+    );
+    canvas.drawRect(
+      rect.inflate(size.height),
+      Paint()
+        ..shader = LinearGradient(
+          colors: [
+            color.withValues(alpha: 0),
+            color.withValues(alpha: .28),
+            color.withValues(alpha: 0),
+          ],
+        ).createShader(rect),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SheenPainter old) => old.t != t;
 }
 
 class SearchBox extends StatelessWidget {
@@ -323,6 +502,10 @@ class Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = _tone;
     final k = context.vp.tone(t);
+    return VpReveal(delay: Duration.zero, child: _noticeBody(t, k));
+  }
+
+  Widget _noticeBody(VpTone t, VpToneColors k) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(VpSpace.sm),
@@ -380,55 +563,119 @@ class Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.vp;
+    final index = math.max(0, items.indexOf(selected));
     return Padding(
       padding: const EdgeInsets.only(bottom: VpSpace.sm),
-      child: Row(
-        children: [
-          for (final e in items)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Semantics(
-                  selected: e == selected,
-                  button: true,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(VpRadius.xl),
-                    onTap: () => onSelect(e),
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minHeight: VpSize.touch,
-                      ),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: VpSpace.xxs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: e == selected ? c.brandSubtle : c.surface,
-                        border: Border.all(
-                          color: e == selected ? c.brand : c.border,
-                        ),
+      child: Container(
+        padding: const EdgeInsets.all(VpSpace.xxs),
+        decoration: BoxDecoration(
+          color: c.surfaceSubtle,
+          borderRadius: BorderRadius.circular(VpRadius.xl),
+          border: Border.all(color: c.border),
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: _SlidingPill(
+                count: items.length,
+                index: index,
+                color: c.surface,
+                border: c.brand,
+                glow: c.brand.withValues(alpha: .18),
+              ),
+            ),
+            Row(
+              children: [
+                for (final e in items)
+                  Expanded(
+                    child: Semantics(
+                      selected: e == selected,
+                      button: true,
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(VpRadius.xl),
-                      ),
-                      child: Text(
-                        e,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: e == selected ? c.onBrandSubtle : c.text,
-                          fontWeight: e == selected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
+                        onTap: () => onSelect(e),
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minHeight: VpSize.touch,
+                          ),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: VpSpace.xxs,
+                          ),
+                          child: AnimatedDefaultTextStyle(
+                            duration: VpMotion.medium,
+                            style: TextStyle(
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
+                              fontSize: 12,
+                              color: e == selected ? c.onBrandSubtle : c.text,
+                              fontWeight: e == selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                            child: Text(e, textAlign: TextAlign.center),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
+              ],
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _SlidingPill extends StatelessWidget {
+  const _SlidingPill({
+    required this.count,
+    required this.index,
+    required this.color,
+    this.border,
+    this.glow,
+  });
+  final int count, index;
+  final Color color;
+  final Color? border, glow;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth / math.max(1, count);
+      return Stack(
+        children: [
+          AnimatedPositioned(
+            duration: VpMotion.slow,
+            curve: Curves.easeOutBack,
+            left: w * index,
+            width: w,
+            top: 0,
+            bottom: 0,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(VpRadius.xl),
+                  border: border == null ? null : Border.all(color: border!),
+                  boxShadow: [
+                    if (glow != null)
+                      BoxShadow(
+                        color: glow!,
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 enum VpStateKind { loading, empty, error, offline }
@@ -510,7 +757,11 @@ class VpStateView extends StatelessWidget {
                 child: CircularProgressIndicator(),
               )
             else
-              Icon(icon, size: 44, color: color),
+              VpFloat(
+                amplitude: 5,
+                turn: .4,
+                child: Icon(icon, size: 44, color: color),
+              ),
             const SizedBox(height: VpSpace.sm),
             Text(
               title,
@@ -572,17 +823,35 @@ class VpSkeleton extends StatelessWidget {
   final double height;
   final double? width;
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      height: height,
-      width: width,
-      margin: const EdgeInsets.only(bottom: VpSpace.xs),
-      decoration: BoxDecoration(
-        color: context.vp.surfaceSubtle,
-        borderRadius: BorderRadius.circular(VpRadius.sm),
+  Widget build(BuildContext context) {
+    final c = context.vp;
+    return ExcludeSemantics(
+      child: Container(
+        height: height,
+        width: width,
+        margin: const EdgeInsets.only(bottom: VpSpace.xs),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(VpRadius.sm),
+          child: VpLoop(
+            period: const Duration(milliseconds: 1500),
+            builder: (context, t, _) => DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment(-1 + t * 4 - 1.5, 0),
+                  end: Alignment(t * 4 - 1.5, 0),
+                  colors: [
+                    c.surfaceSubtle,
+                    Color.lerp(c.surfaceSubtle, c.brand, .12)!,
+                    c.surfaceSubtle,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class VpListRow extends StatelessWidget {
@@ -773,62 +1042,191 @@ class VpNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.vp;
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.border)),
+    final radius = BorderRadius.circular(VpRadius.xl + VpSpace.xxs);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        VpSpace.sm,
+        VpSpace.xxs,
+        VpSpace.sm,
+        VpSpace.sm,
       ),
-      padding: const EdgeInsets.symmetric(
-        vertical: VpSpace.xs,
-        horizontal: VpSpace.sm,
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: i == selected,
-                button: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(VpRadius.xl),
-                  onTap: () => onSelect(i),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: VpSize.touch),
-                    padding: const EdgeInsets.symmetric(vertical: VpSpace.xxs),
-                    decoration: BoxDecoration(
-                      color: i == selected ? c.brandSubtle : null,
-                      borderRadius: BorderRadius.circular(VpRadius.xl),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: c.brand.withValues(alpha: context.isDark ? .18 : .14),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
+              decoration: BoxDecoration(
+                color: c.surface.withValues(alpha: .88),
+                borderRadius: radius,
+                border: Border.all(color: c.border),
+              ),
+              padding: const EdgeInsets.all(VpSpace.xxs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Stack(
                       children: [
-                        Icon(
-                          i == selected ? items[i].selectedIcon : items[i].icon,
-                          color: i == selected ? c.brand : c.textMuted,
-                        ),
-                        Text(
-                          items[i].label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: i == selected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: i == selected
-                                ? c.onBrandSubtle
-                                : c.textMuted,
+                        Positioned.fill(
+                          child: _SlidingPill(
+                            count: items.length,
+                            index: selected.clamp(0, items.length - 1),
+                            color: c.brandSubtle,
+                            glow: c.brand.withValues(alpha: .20),
                           ),
+                        ),
+                        Row(
+                          children: [
+                            for (var i = 0; i < items.length; i++)
+                              Expanded(child: _navButton(context, i)),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ),
+                  ?trailing,
+                ],
               ),
             ),
-          ?trailing,
-        ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navButton(BuildContext context, int i) {
+    final c = context.vp;
+    final on = i == selected;
+    return Semantics(
+      selected: on,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(VpRadius.xl),
+        onTap: () => onSelect(i),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: VpSize.touch),
+          padding: const EdgeInsets.symmetric(vertical: VpSpace.xxs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedScale(
+                scale: on ? 1.18 : 1,
+                duration: VpMotion.slow,
+                curve: Curves.elasticOut,
+                child: AnimatedSlide(
+                  offset: Offset(0, on ? -.08 : 0),
+                  duration: VpMotion.medium,
+                  curve: VpMotion.curve,
+                  child: Icon(
+                    on ? items[i].selectedIcon : items[i].icon,
+                    color: on ? c.brand : c.textMuted,
+                  ),
+                ),
+              ),
+              Text(
+                items[i].label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: on ? FontWeight.bold : FontWeight.normal,
+                  color: on ? c.onBrandSubtle : c.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class VpHero extends StatelessWidget {
+  const VpHero({super.key, required this.child, this.orbSize = 190});
+  final Widget child;
+  final double orbSize;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.vp;
+    final dark = context.isDark;
+    final colors = [
+      c.brand,
+      Color.lerp(c.brand, c.info.icon, dark ? .25 : .45)!,
+      dark ? Color.lerp(c.brand, c.info.icon, .4)! : c.onBrandSubtle,
+    ];
+    final radius = BorderRadius.circular(VpRadius.xl + VpSpace.xxs);
+    return VpReveal(
+      delay: Duration.zero,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: VpSpace.md),
+        child: VpLoop(
+          period: const Duration(seconds: 14),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                right: -orbSize * .18,
+                top: -orbSize * .12,
+                child: VpFloat(
+                  amplitude: 6,
+                  turn: .15,
+                  period: const Duration(milliseconds: 5200),
+                  child: VpOrb3D(
+                    size: orbSize,
+                    color: c.onBrand,
+                    accent: VpColors.dark.warning.icon,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  VpSpace.lg,
+                  VpSpace.lg,
+                  orbSize * .45,
+                  VpSpace.lg,
+                ),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: c.onBrand),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: c.onBrand),
+                    child: child,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          builder: (context, t, child) => DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors,
+                transform: GradientRotation(math.sin(t * 2 * math.pi) * .6),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: c.brand.withValues(alpha: dark ? .25 : .35),
+                  blurRadius: 32,
+                  spreadRadius: -8,
+                  offset: const Offset(0, 18),
+                ),
+              ],
+            ),
+            child: ClipRRect(borderRadius: radius, child: child),
+          ),
+        ),
       ),
     );
   }

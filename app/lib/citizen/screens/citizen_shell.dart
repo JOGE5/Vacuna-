@@ -135,30 +135,38 @@ class _HomeTab extends StatelessWidget {
             ThemeToggle(),
           ],
         ),
-        const SizedBox(height: VpSpace.lg),
-        Text(
-          name == null ? 'Hola' : 'Hola, $name',
-          style: context.vpText.bodyLarge?.copyWith(
-            color: context.vp.textMuted,
-          ),
-        ),
-        Semantics(
-          header: true,
-          child: Text(
-            'Encuentra dónde vacunarte',
-            style: context.vpText.headlineSmall,
-          ),
-        ),
         const SizedBox(height: VpSpace.md),
-        TextField(
-          textInputAction: TextInputAction.search,
-          onSubmitted: onSearch,
-          decoration: const InputDecoration(
-            hintText: 'Vacuna, centro o zona',
-            prefixIcon: Icon(VpIcons.search),
+        VpHero(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name == null ? 'Hola' : 'Hola, $name',
+                style: context.vpText.bodyLarge?.copyWith(
+                  color: context.vp.onBrand,
+                ),
+              ),
+              Semantics(
+                header: true,
+                child: Text(
+                  'Encuentra dónde vacunarte',
+                  style: context.vpText.headlineSmall?.copyWith(
+                    color: context.vp.onBrand,
+                  ),
+                ),
+              ),
+              const SizedBox(height: VpSpace.md),
+              TextField(
+                textInputAction: TextInputAction.search,
+                onSubmitted: onSearch,
+                decoration: const InputDecoration(
+                  hintText: 'Vacuna, centro o zona',
+                  prefixIcon: Icon(VpIcons.search),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: VpSpace.sm),
         ActionButton(
           'Buscar dónde vacunarme',
           () => onTab(1),

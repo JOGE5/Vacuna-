@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design_system/components.dart';
+import '../design_system/motion.dart';
 import '../design_system/tokens.dart';
 import '../core/app_store.dart';
 
@@ -11,8 +12,17 @@ class ThemeToggle extends StatelessWidget {
     return IconButton(
       tooltip: store.darkMode ? 'Activar modo claro' : 'Activar modo oscuro',
       onPressed: store.toggleDarkMode,
-      icon: Icon(
-        store.darkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      icon: AnimatedSwitcher(
+        duration: VpMotion.slow,
+        switchInCurve: Curves.elasticOut,
+        transitionBuilder: (child, a) => RotationTransition(
+          turns: Tween(begin: -.5, end: 0.0).animate(a),
+          child: ScaleTransition(scale: a, child: child),
+        ),
+        child: Icon(
+          store.darkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          key: ValueKey(store.darkMode),
+        ),
       ),
     );
   }
@@ -40,58 +50,81 @@ class PageShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final nav = bottomBar ?? (navIndex == null ? null : _StaffNav(navIndex!));
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Column(
-              children: [
-                if (title != null || nav == null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      VpSpace.md,
-                      VpSpace.sm,
-                      VpSpace.md,
-                      VpSpace.xxs,
-                    ),
-                    child: Row(
-                      children: [
-                        if (back)
-                          IconButton(
-                            tooltip: 'Volver',
-                            onPressed: () => Navigator.maybePop(context),
-                            icon: Icon(
-                              Icons.arrow_back,
-                              color: context.vp.brand,
-                            ),
-                          ),
-                        Expanded(
-                          child: title == null
-                              ? const SizedBox.shrink()
-                              : Semantics(
-                                  header: true,
-                                  child: Text(
-                                    title!,
-                                    style: context.vpText.headlineSmall,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: VpAmbientBackground()),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Column(
+                  children: [
+                    if (title != null || nav == null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          VpSpace.md,
+                          VpSpace.sm,
+                          VpSpace.md,
+                          VpSpace.xxs,
+                        ),
+                        child: Row(
+                          children: [
+                            if (back)
+                              IconButton(
+                                tooltip: 'Volver',
+                                onPressed: () => Navigator.maybePop(context),
+                                icon: Icon(
+                                  Icons.arrow_back,
+                                  color: context.vp.brand,
+                                ),
+                              ),
+                            Expanded(
+                              child: AnimatedSwitcher(
+                                duration: VpMotion.medium,
+                                layoutBuilder: (current, previous) => Stack(
+                                  alignment: Alignment.centerLeft,
+                                  children: [...previous, ?current],
+                                ),
+                                transitionBuilder: (child, a) => FadeTransition(
+                                  opacity: a,
+                                  child: SlideTransition(
+                                    position: Tween(
+                                      begin: const Offset(0, .35),
+                                      end: Offset.zero,
+                                    ).animate(a),
+                                    child: child,
                                   ),
                                 ),
+                                child: title == null
+                                    ? const SizedBox.shrink()
+                                    : Semantics(
+                                        key: ValueKey(title),
+                                        header: true,
+                                        child: Text(
+                                          title!,
+                                          style: context.vpText.headlineSmall,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            ...actions,
+                            if (nav == null) const ThemeToggle(),
+                          ],
                         ),
-                        ...actions,
-                        if (nav == null) const ThemeToggle(),
-                      ],
+                      ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(VpSpace.md),
+                        child: child,
+                      ),
                     ),
-                  ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(VpSpace.md),
-                    child: child,
-                  ),
+                    ?nav,
+                  ],
                 ),
-                ?nav,
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
