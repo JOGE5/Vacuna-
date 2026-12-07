@@ -19,7 +19,8 @@ class _OperationalVaccinationScreenState
   final document = TextEditingController();
   List<Map<String, dynamic>> campaigns = [];
   List<Map<String, dynamic>> lots = [];
-  Map<String, dynamic>? campaign, patient, lot, draft;
+  List<Map<String, dynamic>> products = [];
+  Map<String, dynamic>? campaign, patient, lot, draft, product;
   String? dose;
   bool busy = true, ready = false, identity = false;
   String? error;
@@ -80,8 +81,9 @@ class _OperationalVaccinationScreenState
     setState(() {
       draft = current;
       campaigns = available;
-      campaign = patient = lot = null;
+      campaign = patient = lot = product = null;
       lots = [];
+      products = [];
       dose = null;
       document.clear();
       identity = false;
@@ -92,15 +94,28 @@ class _OperationalVaccinationScreenState
   Future<void> _selectCampaign(Map<String, dynamic>? value) async {
     setState(() {
       campaign = value;
-      patient = lot = null;
+      patient = lot = product = null;
       identity = false;
       lots = [];
+      products = [];
     });
     if (value == null) return;
     await _run(() async {
-      final data = await widget.rpc('lotes_fefo_operativos', {
+      final data = await widget.rpc('sal_productos_operativos', {
         'p_centro_id': value['centro_id'],
         'p_vacuna_id': value['vacuna_id'],
+      });
+      if (mounted) setState(() => products = _rows(data));
+    });
+  }
+
+  Future<void> _selectProduct(Map<String, dynamic>? value) async {
+    setState(() { product = value; lot = null; lots = []; });
+    if (value == null || campaign == null) return;
+    await _run(() async {
+      final data = await widget.rpc('sal_lotes_producto', {
+        'p_centro_id': campaign!['centro_id'],
+        'p_producto_id': value['id'],
       });
       if (mounted) setState(() => lots = _rows(data));
     });
@@ -194,6 +209,7 @@ class _OperationalVaccinationScreenState
               Text('Paciente: ${d['paciente']}'),
               Text('Campaña: ${d['campana']}'),
               Text('Lote: ${d['lote']}'),
+              if (d['producto'] != null) Text('${d['producto']} · ${d['presentacion']}'),
               Text('Etiqueta registrada: ${d['dosis']}'),
               Text('Fecha: ${d['fecha']}'),
               if (d['estado'] == 'confirmado') ...[
@@ -258,7 +274,18 @@ class _OperationalVaccinationScreenState
                     value: identity,
                     onChanged: busy ? null : (v) => setState(() => identity = v ?? false),
                   ),
-                if (lots.isEmpty) const Text('No hay lotes habilitados disponibles.'),
+                if (products.isEmpty) const Text('No hay productos aprobados para esta vacuna.'),
+                DropdownButton<Map<String, dynamic>>(
+                  isExpanded: true,
+                  value: product,
+                  hint: const Text('Producto y presentación'),
+                  items: products.map((p) => DropdownMenuItem(
+                    value: p,
+                    child: Text('${p['nombre']} · ${p['presentacion']}', overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: busy ? null : _selectProduct,
+                ),
+                if (product != null && lots.isEmpty) const Text('No hay lotes habilitados disponibles.'),
                 DropdownButton<Map<String, dynamic>>(
                   isExpanded: true,
                   value: lot,

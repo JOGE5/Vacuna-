@@ -96,7 +96,8 @@ begin
      end if;
      select * into v_l from public.lotes where id=p_lote;
      if not found or v_l.centro_id<>v_c.centro_id or v_l.vacuna_id<>v_c.vacuna_id
-        or v_l.cantidad<1 or v_l.vence<v_hoy or v_l.estado_operativo<>'Habilitado' then
+        or v_l.cantidad<1 or v_l.vence<v_hoy or v_l.estado_operativo<>'Habilitado'
+        or not operaciones_privadas.producto_aprobado(v_l.producto_id) then
        raise exception 'Lote no disponible';
      end if;
      insert into operaciones_privadas.borradores_vacunacion(id,actor_id,centro_id,paciente_id,campana_id,lote_id,dosis,fecha)
@@ -124,9 +125,10 @@ begin
  end if;
  return (select jsonb_build_object('id',v_b.id,'estado',v_b.estado,'fecha',v_b.fecha,
    'paciente',p.nombres||' '||p.apellidos,'campana',c.nombre,'lote',l.codigo,
-   'dosis',v_b.dosis,'respuesta',v_b.respuesta)
-   from public.pacientes p,public.campanas c,public.lotes l
-   where p.id=v_b.paciente_id and c.id=v_b.campana_id and l.id=v_b.lote_id);
+   'dosis',v_b.dosis,'respuesta',v_b.respuesta,
+   'producto',pr.nombre_comercial,'presentacion',pr.presentacion)
+   from public.pacientes p,public.campanas c,public.lotes l,operaciones_privadas.productos pr
+   where p.id=v_b.paciente_id and c.id=v_b.campana_id and l.id=v_b.lote_id and pr.id=l.producto_id);
 end $$;
 create function public.sal_piloto_borrador(
  p_accion text,p_id uuid default null,p_paciente bigint default null,

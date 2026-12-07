@@ -11,6 +11,10 @@ update public.perfiles set rol='Personal de salud' where id in
  ('ac000000-0000-4000-8000-000000000001','ac000000-0000-4000-8000-000000000002');
 with x as (insert into public.vacunas(nombre) values ('TEST SAL - no clínico') returning id)
  insert into fixture select 'vacuna',id from x;
+with x as (insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
+ values((select id from fixture where fixture.k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
+ 'ac000000-0000-4000-8000-000000000001',now()) returning id)
+ insert into fixture select 'producto',id from x;
 with x as (insert into public.centros(nombre,direccion,horario,lat,lng)
  values ('TEST SAL sede A','Sintética','Prueba',0,0) returning id)
  insert into fixture select 'a',id from x;
@@ -30,17 +34,17 @@ with x as (insert into public.campanas(nombre,vacuna_id,poblacion_objetivo,centr
  values ('TEST SAL campaña', (select id from fixture where fixture.k='vacuna'),'Prueba',
  (select id from fixture where fixture.k='a'),'Activa',current_date-2,current_date+2,20) returning id)
  insert into fixture select 'campana',id from x;
-with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en)
+with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en,producto_id)
  select 'TEST-SAL-'||f.k,(select id from fixture where fixture.k='vacuna'),f.id,1,current_date+10,'Habilitado',
- 'ac000000-0000-4000-8000-000000000001',now() from fixture f where f.k in ('a','b')
+ 'ac000000-0000-4000-8000-000000000001',now(),(select id from fixture where fixture.k='producto') from fixture f where f.k in ('a','b')
  returning id,codigo)
  insert into fixture select codigo,id from x;
 with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo)
  values ('TEST-SAL-ret',(select id from fixture where fixture.k='vacuna'),(select id from fixture where fixture.k='a'),5,current_date+1,'Retenido') returning id)
  insert into fixture select 'retenido',id from x;
-with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en)
+with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en,producto_id)
  values ('TEST-SAL-tie',(select id from fixture where fixture.k='vacuna'),(select id from fixture where fixture.k='a'),1,current_date+10,'Habilitado',
- 'ac000000-0000-4000-8000-000000000001',now()) returning id)
+ 'ac000000-0000-4000-8000-000000000001',now(),(select id from fixture where fixture.k='producto')) returning id)
  insert into fixture select 'empate',id from x;
 
 -- Trigger temporal de fallo controlado: verifica rollback después de descontar.
@@ -76,6 +80,8 @@ declare
 begin
  select array_agg(id order by vence,id) into orden from public.lotes_fefo_operativos(a,v);
  if orden is distinct from array[l,empate] then raise exception 'CP-S06 FEFO incorrecto: %',orden; end if;
+ select array_agg(id order by vence,id) into orden from public.sal_lotes_producto(a,(select id from fixture where fixture.k='producto'));
+ if orden is distinct from array[l,empate] then raise exception 'CP-S06 FEFO por presentación incorrecto'; end if;
  if exists(select 1 from public.lotes where id=otro) then raise exception 'CP-S09 acceso cruzado'; end if;
  begin
    perform public.abrir_atencion_operativa(att,p,b);
@@ -208,15 +214,9 @@ begin
 end $$;
 -- SAL-05/06: catálogo ficticio y reposición externa parcial.
 select set_config('request.jwt.claim.sub','',true);
-with x as (insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
- values((select id from fixture where fixture.k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
- 'ac000000-0000-4000-8000-000000000001',now()) returning id)
- insert into fixture select 'producto',id from x;
 insert into operaciones_privadas.protocolos(producto_id,version,titulo,fuente,fecha_documento,estado,revisor_id,revisado_en)
  values((select id from fixture where fixture.k='producto'),'TEST-v1','TEST documento de prueba','TEST no clínico',current_date,'Aprobado','ac000000-0000-4000-8000-000000000001',now()),
  ((select id from fixture where fixture.k='producto'),'TEST-v2','TEST borrador oculto','TEST no clínico',current_date,'Borrador',null,null);
-update public.lotes set producto_id=(select id from fixture where fixture.k='producto')
- where id=(select id from fixture where fixture.k='empate');
 update public.perfiles set rol='Administrador' where id='ac000000-0000-4000-8000-000000000002';
 insert into operaciones_privadas.personal_sede values('ac000000-0000-4000-8000-000000000002',(select id from fixture where fixture.k='a'));
 set local role authenticated;

@@ -44,7 +44,9 @@ campaigns = rpc("sal_piloto_contexto", {}, staff)
 campaign = next(c for c in campaigns if c["nombre"] == "TEST PILOTO - CAMPAÑA")
 center = campaign["centro_id"]
 patient = rpc("sal_piloto_contexto", {"p_documento":"TEST-PILOTO-001","p_centro":center}, staff)
-lots = rpc("lotes_fefo_operativos", {"p_centro_id":center,"p_vacuna_id":campaign["vacuna_id"]}, staff)
+products = rpc("sal_productos_operativos", {"p_centro_id":center,"p_vacuna_id":campaign["vacuna_id"]}, staff)
+assert products[0]["presentacion"] == "TEST PRESENTACIÓN"
+lots = rpc("sal_lotes_producto", {"p_centro_id":center,"p_producto_id":products[0]["id"]}, staff)
 lot = lots[0]
 before = lot["cantidad"]
 key = str(uuid.uuid4())

@@ -1,20 +1,6 @@
 -- SAL-05/06: candidato local. Requiere los candidatos anteriores.
 -- No ejecutar en producción. Catálogo y revisión deben acordarse con responsables.
 begin;
-create table operaciones_privadas.productos (
- id bigint generated always as identity primary key,
- vacuna_id bigint not null references public.vacunas(id),
- nombre_comercial text not null check(btrim(nombre_comercial)<>''),
- fabricante text not null check(btrim(fabricante)<>''),
- presentacion text not null check(btrim(presentacion)<>''),
- fuente text not null check(btrim(fuente)<>''),
- estado text not null default 'Borrador' check(estado in ('Borrador','Aprobado','Retirado')),
- revisor_id uuid references public.perfiles(id),
- revisado_en timestamptz,
- unique(id,vacuna_id),
- unique(vacuna_id,nombre_comercial,fabricante,presentacion),
- check(estado<>'Aprobado' or (revisor_id is not null and revisado_en is not null))
-);
 create table operaciones_privadas.protocolos (
  id bigint generated always as identity primary key,
  producto_id bigint not null references operaciones_privadas.productos(id),
@@ -28,9 +14,6 @@ create table operaciones_privadas.protocolos (
  unique(producto_id,version),
  check(estado<>'Aprobado' or (revisor_id is not null and revisado_en is not null))
 );
-alter table public.lotes add column producto_id bigint;
-alter table public.lotes add constraint lote_producto_vacuna_fk
- foreign key(producto_id,vacuna_id) references operaciones_privadas.productos(id,vacuna_id);
 
 create table operaciones_privadas.solicitudes_reposicion (
  id uuid primary key,
@@ -66,7 +49,6 @@ create table operaciones_privadas.recepciones (
  check((retenidas=0 and rechazadas=0) or btrim(motivo)<>'')
 );
 alter table public.movimientos add column recepcion_id uuid unique references operaciones_privadas.recepciones(id);
-alter table operaciones_privadas.productos enable row level security;
 alter table operaciones_privadas.protocolos enable row level security;
 alter table operaciones_privadas.solicitudes_reposicion enable row level security;
 alter table operaciones_privadas.recepciones enable row level security;

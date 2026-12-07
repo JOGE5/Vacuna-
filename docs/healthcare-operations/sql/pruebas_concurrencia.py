@@ -39,10 +39,13 @@ insert into public.campanas(nombre,vacuna_id,poblacion_objetivo,centro_id,estado
 select 'TEST CONC {tag}',v.id,'Prueba',c.id,'Activa',current_date-2,current_date+2,10
 from public.vacunas v,public.centros c
 where v.nombre='TEST CONC {tag}' and c.nombre='TEST CONC {tag}';
-insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en)
-select 'TEST-CONC-{tag}',v.id,c.id,1,current_date+10,'Habilitado','{actor}',now()
-from public.vacunas v,public.centros c
-where v.nombre='TEST CONC {tag}' and c.nombre='TEST CONC {tag}';
+insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
+select id,'TEST CONC {tag}','TEST','TEST','TEST','Aprobado','{actor}',now()
+from public.vacunas where nombre='TEST CONC {tag}';
+insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en,producto_id)
+select 'TEST-CONC-{tag}',v.id,c.id,1,current_date+10,'Habilitado','{actor}',now(),p.id
+from public.vacunas v,public.centros c,operaciones_privadas.productos p
+where v.nombre='TEST CONC {tag}' and c.nombre='TEST CONC {tag}' and p.vacuna_id=v.id;
 insert into operaciones_privadas.atenciones(id,paciente_id,centro_id,actor_id)
 select '{att1}',p.id,c.id,'{actor}' from public.pacientes p,public.centros c
 where p.documento='TA-{tag}' and c.nombre='TEST CONC {tag}';

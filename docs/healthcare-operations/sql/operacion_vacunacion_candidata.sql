@@ -18,6 +18,20 @@ create table operaciones_privadas.paciente_sede (
   centro_id bigint not null references public.centros(id),
   primary key (paciente_id, centro_id)
 );
+create table operaciones_privadas.productos (
+ id bigint generated always as identity primary key,
+ vacuna_id bigint not null references public.vacunas(id),
+ nombre_comercial text not null check(btrim(nombre_comercial)<>''),
+ fabricante text not null check(btrim(fabricante)<>''),
+ presentacion text not null check(btrim(presentacion)<>''),
+ fuente text not null check(btrim(fuente)<>''),
+ estado text not null default 'Borrador' check(estado in ('Borrador','Aprobado','Retirado')),
+ revisor_id uuid references public.perfiles(id),
+ revisado_en timestamptz,
+ unique(id,vacuna_id),
+ unique(vacuna_id,nombre_comercial,fabricante,presentacion),
+ check(estado<>'Aprobado' or (revisor_id is not null and revisado_en is not null))
+);
 create table operaciones_privadas.atenciones (
   id uuid primary key,
   paciente_id bigint not null references public.pacientes(id),
@@ -40,6 +54,7 @@ create table operaciones_privadas.operaciones_vacunacion (
 );
 alter table operaciones_privadas.personal_sede enable row level security;
 alter table operaciones_privadas.paciente_sede enable row level security;
+alter table operaciones_privadas.productos enable row level security;
 alter table operaciones_privadas.atenciones enable row level security;
 alter table operaciones_privadas.operaciones_vacunacion enable row level security;
 revoke all on all tables in schema operaciones_privadas from public, anon, authenticated;
@@ -52,6 +67,14 @@ alter table public.lotes add column habilitado_por uuid references public.perfil
 alter table public.lotes add column habilitado_en timestamptz;
 alter table public.lotes add constraint lotes_habilitacion_documentada
   check (estado_operativo <> 'Habilitado' or (habilitado_por is not null and habilitado_en is not null));
+alter table public.lotes add column producto_id bigint;
+alter table public.lotes add constraint lote_producto_vacuna_fk
+ foreign key(producto_id,vacuna_id) references operaciones_privadas.productos(id,vacuna_id);
+alter table public.lotes add constraint lote_habilitado_producto
+ check(estado_operativo <> 'Habilitado' or producto_id is not null);
+alter table public.vacunaciones add column producto_id bigint;
+alter table public.vacunaciones add constraint vacunacion_producto_vacuna_fk
+ foreign key(producto_id,vacuna_id) references operaciones_privadas.productos(id,vacuna_id);
 alter table public.movimientos add column vacunacion_id bigint unique references public.vacunaciones(id);
 alter table public.movimientos add column responsable_id uuid references public.perfiles(id);
 alter table public.movimientos add column unidad text not null default 'dosis' check (unidad = 'dosis');
@@ -80,6 +103,12 @@ $$;
 revoke all on function operaciones_privadas.paciente_autorizado(bigint,bigint) from public,anon,authenticated;
 grant execute on function operaciones_privadas.paciente_autorizado(bigint,bigint) to authenticated;
 
+create function operaciones_privadas.producto_aprobado(p_producto bigint)
+returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from operaciones_privadas.productos where id=p_producto and estado='Aprobado')
+$$;
+revoke all on function operaciones_privadas.producto_aprobado(bigint) from public,anon,authenticated;
+grant execute on function operaciones_privadas.producto_aprobado(bigint) to authenticated;
 -- Cerrar las vías de mutación directa del inventario y registros sensibles.
 -- IMPORTANTE: la entrada antigua se deshabilita hasta implementar recepción segura.
 revoke insert, update, delete, truncate on public.lotes, public.vacunaciones, public.movimientos, public.pacientes, public.campanas
@@ -191,6 +220,7 @@ begin
   select * into v_lote from public.lotes where id = p_lote_id for update;
   if not found or v_lote.centro_id <> v_atencion.centro_id
      or v_lote.vacuna_id <> v_campana.vacuna_id
+     or not operaciones_privadas.producto_aprobado(v_lote.producto_id)
      or v_lote.estado_operativo <> 'Habilitado'
      or v_lote.vence < v_hoy or v_lote.cantidad < 1 then
     raise exception 'Lote no utilizable en esta operación';
@@ -198,9 +228,9 @@ begin
   update public.lotes set cantidad = cantidad - 1
     where id = p_lote_id and cantidad > 0 returning cantidad into v_saldo;
   if not found then raise exception 'No hay dosis disponibles'; end if;
-  insert into public.vacunaciones(paciente_id,campana_id,vacuna_id,dosis,lote_codigo,lote_id,
+  insert into public.vacunaciones(paciente_id,campana_id,vacuna_id,producto_id,dosis,lote_codigo,lote_id,
     centro_id,responsable_id,fecha,proxima_cita,observaciones)
-    values (v_atencion.paciente_id,v_campana.id,v_lote.vacuna_id,p_dosis,v_lote.codigo,v_lote.id,
+    values (v_atencion.paciente_id,v_campana.id,v_lote.vacuna_id,v_lote.producto_id,p_dosis,v_lote.codigo,v_lote.id,
       v_atencion.centro_id,v_actor,p_fecha,p_proxima_cita,coalesce(p_observaciones,''))
     returning id into v_evento;
   insert into public.movimientos(lote_id,tipo,cantidad,detalle,vacunacion_id,responsable_id,unidad)
@@ -222,7 +252,7 @@ create function public.registrar_vacunacion_operativa(
   select operaciones_privadas.registrar(p_clave,p_atencion_id,p_campana_id,p_lote_id,p_dosis,p_fecha,p_proxima_cita,p_observaciones)
 $$;
 
--- FEFO preliminar por vacuna: presentación/producto y compromisos aún no modelados.
+-- Consulta de compatibilidad por vacuna. Para selección operativa usar FEFO por producto/presentación.
 create function public.lotes_fefo_operativos(p_centro_id bigint,p_vacuna_id bigint)
 returns table(id bigint,codigo text,vence date,cantidad integer)
 language sql stable security invoker set search_path = '' as $$
@@ -230,9 +260,39 @@ language sql stable security invoker set search_path = '' as $$
   where operaciones_privadas.autorizado(p_centro_id)
     and l.centro_id = p_centro_id and l.vacuna_id = p_vacuna_id
     and l.estado_operativo = 'Habilitado' and l.cantidad > 0
+    and operaciones_privadas.producto_aprobado(l.producto_id)
     and l.vence >= (now() at time zone 'America/La_Paz')::date
   order by l.vence,l.id
 $$;
+
+create function operaciones_privadas.productos_operativos(p_centro_id bigint,p_vacuna_id bigint)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not operaciones_privadas.autorizado(p_centro_id) then
+  raise exception 'Sede no autorizada' using errcode='42501'; end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'nombre',p.nombre_comercial,
+  'fabricante',p.fabricante,'presentacion',p.presentacion) order by p.nombre_comercial,p.id)
+  from operaciones_privadas.productos p where p.vacuna_id=p_vacuna_id and p.estado='Aprobado'),'[]'::jsonb);
+end $$;
+create function public.sal_productos_operativos(p_centro_id bigint,p_vacuna_id bigint)
+returns jsonb language sql stable security invoker set search_path='' as $$
+ select operaciones_privadas.productos_operativos(p_centro_id,p_vacuna_id)
+$$;
+create function public.sal_lotes_producto(p_centro_id bigint,p_producto_id bigint)
+returns table(id bigint,codigo text,vence date,cantidad integer)
+language sql stable security invoker set search_path='' as $$
+ select l.id,l.codigo,l.vence,l.cantidad from public.lotes l
+ where l.centro_id=p_centro_id and l.producto_id=p_producto_id
+ and operaciones_privadas.autorizado(p_centro_id)
+ and operaciones_privadas.producto_aprobado(p_producto_id)
+ and l.estado_operativo='Habilitado' and l.cantidad>0
+ and l.vence >= (now() at time zone 'America/La_Paz')::date
+ order by l.vence,l.id
+$$;
+revoke all on function operaciones_privadas.productos_operativos(bigint,bigint),
+ public.sal_productos_operativos(bigint,bigint),public.sal_lotes_producto(bigint,bigint) from public,anon,authenticated;
+grant execute on function operaciones_privadas.productos_operativos(bigint,bigint),
+ public.sal_productos_operativos(bigint,bigint),public.sal_lotes_producto(bigint,bigint) to authenticated;
 
 -- Compatibilidad de proyección pública: no exponer cantidades ni lotes pendientes.
 -- NO representa stock comprometido/cupos; contrato SAL-07 pendiente.
@@ -242,6 +302,7 @@ language sql stable security definer set search_path = '' as $$
   select distinct l.centro_id,v.nombre from public.lotes l
   join public.vacunas v on v.id = l.vacuna_id
   where l.estado_operativo = 'Habilitado' and l.cantidad > 0
+    and operaciones_privadas.producto_aprobado(l.producto_id)
     and l.vence >= (now() at time zone 'America/La_Paz')::date
   order by 1,2
 $$;
