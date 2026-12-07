@@ -4,6 +4,8 @@ Rama `feature/predictive-engine`, árbol de trabajo independiente, base `d1d549e
 
 La [fase exploratoria de cambio de nivel](experiments/README.md) amplía las fuentes bolivianas y registra las comparaciones ETS/RF, los intervalos y el control explícito de aprobación.
 
+La [fase de selección adaptativa e integración](phase3/README.md) incorpora la política congelada, el estudio logístico y el registro persistente.
+
 ## Reproducir
 
 Desde la raíz del repositorio, con Python 3.14, en CPU. Se usaron Python 3.14.10, scikit-learn 1.8.0, pandas 3.0.0 y semilla 42. La instalación fija todas las dependencias y el cálculo de modelos utiliza un hilo.

@@ -1,0 +1,142 @@
+{
+  "kind": "synthetic",
+  "unit": "doses",
+  "site": "sim-sede-sur",
+  "vaccine": "sim-bcg",
+  "csv_sha256": "524a49ddf5c136f57643bdec67f1d93203f99178d497f2c42c2abc996afac680",
+  "reference_sha256": "f66ed3aaf60e2a3055d65a7381fc874088d623e762aea2603355036c93f70b3a",
+  "scenario_start_dates": {
+    "regular": "2026-10-05",
+    "campaign_a": "2026-09-14",
+    "campaign_b": "2026-09-21"
+  },
+  "demands": {
+    "regular": [
+      5,
+      4,
+      5,
+      5,
+      7
+    ],
+    "campaign_a": [
+      13,
+      4,
+      11,
+      9,
+      8
+    ],
+    "campaign_b": [
+      12,
+      4,
+      4,
+      8,
+      4
+    ]
+  },
+  "remaining_capacity": [
+    13,
+    13,
+    15,
+    11,
+    16
+  ],
+  "opening_doses": 82,
+  "supply_limit": 30,
+  "currency": null,
+  "cost_source": null,
+  "plans": {
+    "nominal": {
+      "lp_receipts": {
+        "receipt_midweek": 5.0,
+        "receipt_endweek": 12.0
+      },
+      "integer_receipts": {
+        "receipt_midweek": 5,
+        "receipt_endweek": 12
+      },
+      "additional": 17,
+      "worst_unmet": 11,
+      "scenarios": {
+        "regular": {
+          "served": 26,
+          "unmet": 0,
+          "expired": 73,
+          "usable_ending": 0
+        },
+        "campaign_a": {
+          "served": 34,
+          "unmet": 11,
+          "expired": 65,
+          "usable_ending": 0
+        },
+        "campaign_b": {
+          "served": 32,
+          "unmet": 0,
+          "expired": 67,
+          "usable_ending": 0
+        }
+      }
+    },
+    "robust": {
+      "lp_receipts": {
+        "receipt_midweek": 11.0,
+        "receipt_endweek": 17.0
+      },
+      "integer_receipts": {
+        "receipt_midweek": 11,
+        "receipt_endweek": 17
+      },
+      "additional": 28,
+      "worst_unmet": 0,
+      "scenarios": {
+        "regular": {
+          "served": 26,
+          "unmet": 0,
+          "expired": 84,
+          "usable_ending": 0
+        },
+        "campaign_a": {
+          "served": 45,
+          "unmet": 0,
+          "expired": 65,
+          "usable_ending": 0
+        },
+        "campaign_b": {
+          "served": 32,
+          "unmet": 0,
+          "expired": 78,
+          "usable_ending": 0
+        }
+      }
+    }
+  },
+  "queue_in_abstract_slots": {
+    "all_at_open": {
+      "arrivals": 5,
+      "served": 5,
+      "unmet_capacity": 0,
+      "unmet_stock": 0,
+      "usable_ending": 77,
+      "mean_wait_slots": 2.0,
+      "max_wait_slots": 4
+    },
+    "one_per_slot": {
+      "arrivals": 5,
+      "served": 5,
+      "unmet_capacity": 0,
+      "unmet_stock": 0,
+      "usable_ending": 77,
+      "mean_wait_slots": 0.0,
+      "max_wait_slots": 0
+    },
+    "all_in_last_slot": {
+      "arrivals": 5,
+      "served": 1,
+      "unmet_capacity": 4,
+      "unmet_stock": 0,
+      "usable_ending": 81,
+      "mean_wait_slots": 0.0,
+      "max_wait_slots": 0
+    }
+  }
+}

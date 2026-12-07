@@ -8,6 +8,8 @@ on:
     paths:
       - ml/**
       - app/**
+      - docs/predictive-engine/contracts/**
+      - docs/predictive-engine/phase3/**
       - datos/afluencia_bolivia_diaria.csv
       - datos/piloto_vacunaplus_sintetico.csv
       - .github/workflows/predictive-engine.yml
@@ -38,6 +40,23 @@ jobs:
           python -m ml.pilot datos/piloto_vacunaplus_sintetico.csv --test-start 2026-09-01 \
             --audit-cutoff 2026-12-07T00:00:00-04:00 --kind synthetic > /tmp/vacunaplus-pilot-metrics.json
 
+      - name: Check frozen model selection
+        run: |
+          for scope in national synthetic; do
+            asof=2022-06-11; lag=0
+            if [[ "$scope" == synthetic ]]; then asof=2026-08-31; lag=5; fi
+            for h in 1 7 14; do
+              python -m ml.selection "docs/predictive-engine/experiments/$scope/h$h.csv" \
+                --metrics "docs/predictive-engine/experiments/$scope/metrics.json" --horizon "$h" \
+                --policy docs/predictive-engine/phase3/selection-policy.json --as-of "$asof" --lag "$lag" > /tmp/selection.json
+              cmp /tmp/selection.json "docs/predictive-engine/phase3/selection/${scope}_h$h.json"
+            done
+          done
+      - name: Check logistics study
+        run: |
+          python -m ml.logistics_study datos/piloto_vacunaplus_sintetico.csv --reference docs/predictive-engine/scenarios.json > /tmp/logistics-study.json
+          cmp /tmp/logistics-study.json docs/predictive-engine/phase3/logistics/study.json
+
       - name: Check generated Flutter replay
         run: |
           python -m ml.export_pilot_replay datos/piloto_vacunaplus_sintetico.csv --out /tmp/pilot_replay_data.g.dart
@@ -57,4 +76,12 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test --no-pub test/predictive_analysis_test.dart
+      - name: Test shared Flutter routes, contracts and workflows
+        shell: bash
+        run: |
+          suites=()
+          for file in test/*_test.dart; do
+            if [[ "$file" != test/screenshots_test.dart ]]; then suites+=("$file"); fi
+          done
+          flutter test --no-pub "${suites[@]}"
+      - run: flutter build web --no-pub --no-web-resources-cdn --dart-define=VACUNAPLUS_DEMO=true
