@@ -155,6 +155,13 @@ class ApiTest(unittest.TestCase):
                 self.assertEqual(payload["reason"], "model_not_approved")
                 self.assertNotIn("prediction", payload)
 
+    def test_response_cannot_outlive_the_approval(self):
+        approval_end = datetime(2030, 1, 5, 11, tzinfo=UTC)
+        self.approval = replace(self.approval, expires_at=approval_end)
+        _, _, payload = self.request()
+        self.assertEqual(payload["valid_until"], approval_end.isoformat())
+        self.assertEqual(payload["quality"]["evidence_sha256"], self.evidence.sha256)
+
     def test_no_approval_for_synthetic_or_failed_benchmark(self):
         for evidence in (
             replace(self.evidence, kind="synthetic"),

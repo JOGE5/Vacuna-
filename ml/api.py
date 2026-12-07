@@ -62,6 +62,10 @@ class Forecast:
             raise ValueError("Pronóstico sin aprobación vigente")
         fields = asdict(self)
         del fields["site_id"]
+        validity = min(self.valid_until, approval.expires_at)
+        if approval.revoked_at is not None:
+            validity = min(validity, approval.revoked_at)
+        fields["valid_until"] = validity
         for key in ("origin_at", "origin_date", "target_date", "data_cutoff", "valid_until"):
             fields[key] = fields[key].isoformat()
         return {
