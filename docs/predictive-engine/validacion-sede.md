@@ -19,6 +19,19 @@ python -m ml.pilot /tmp/vacunaplus-piloto.csv --test-start 2026-09-01 \
   --audit-cutoff 2026-12-07T00:00:00-04:00 --kind synthetic
 ```
 
+## Demo en Flutter
+
+En el modo `VACUNAPLUS_DEMO=true`, abre **Más → Análisis predictivo** con un perfil de Administración o Coordinación. Los filtros cubren sede, vacuna y horizonte. Selecciona un día del gráfico o avanza con las flechas para ver el valor observado, el pronóstico y el corte real del replay. Los trazos interrumpidos conservan los faltantes. Los importes del simulador forman un escenario explícito de dosis adicionales. Pasa de 110 a 140 dosis de stock utilizable para ver cómo cambia la brecha manteniendo la capacidad.
+
+```bash
+python -m ml.export_pilot_replay datos/piloto_vacunaplus_sintetico.csv \
+  --out app/lib/core/pilot_replay_data.g.dart
+cd app
+flutter run -d chrome --dart-define=VACUNAPLUS_DEMO=true
+```
+
+Flutter lee un artefacto generado con la huella del CSV, predicciones históricas de la referencia semanal exacta y observaciones disponibles al corte de auditoría. En modo conectado el panel indica falta de un pronóstico aprobado por sede.
+
 ## Preflight del origen
 
 El esquema inicial contiene `vacunaciones.fecha` y `vacunaciones.creado_en`. Permite contar aplicaciones por sede y vacuna y estimar qué filas se crearon después de un corte. Los registros faltantes pueden ser días con cero aplicaciones, jornadas cerradas o falta de reporte. La fecha de creación del evento tampoco identifica por sí sola cuándo se publicó un agregado revisable. Se necesita que operación produzca el cierre y registre su primera disponibilidad y las versiones posteriores.
