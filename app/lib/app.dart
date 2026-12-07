@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'core/app_store.dart';
 import 'core/theme.dart';
+import 'core/supabase_app_store.dart';
+import 'screens/regional_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/campaign_list_screen.dart';
@@ -54,9 +56,10 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
       initialRoute: widget.initialRoute,
       onUnknownRoute: (_) =>
           MaterialPageRoute<void>(builder: (c) => const LoginScreen()),
-      routes: {
+      routes: _guardedRoutes({
         '/': (c) => const LoginScreen(),
-        '/home': (c) => const DashboardScreen(),
+        '/home': (c) => store is SupabaseAppStore || (const bool.fromEnvironment('VACUNAPLUS_DEMO') && store.isAdmin) ? const RegionalScreen() : const DashboardScreen(),
+        '/regional': (c) => const RegionalScreen(),
         '/campaigns': (c) => const CampaignListScreen(),
         '/campaign/new': (c) => const CreateCampaignScreen(),
         '/campaign/detail': (c) => store.selectedCampaign == null
@@ -90,7 +93,39 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
             ? const AppointmentsScreen(showOverdue: true)
             : const LoginScreen(),
         '/mi-turno': (c) => const MyAppointmentScreen(),
-      },
+      }),
     ),
   );
+
+  Map<String, WidgetBuilder> _guardedRoutes(Map<String, WidgetBuilder> routes) =>
+      routes.map((path, builder) => MapEntry(path, (context) {
+        final s = StoreScope.of(context);
+        if (path == '/') return builder(context);
+        if (s is! SupabaseAppStore) {
+          if (const bool.fromEnvironment('VACUNAPLUS_DEMO')) {
+            final public = ['/explorar','/turnos','/mi-turno'];
+            if (!public.contains(path) && (!s.signedIn || !s.currentUser.active || s.isGuest || s.currentUser.role == AppStore.citizenRole)) return const LoginScreen();
+          }
+          return builder(context);
+        }
+        if (s.restoring) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        if (!s.signedIn || !s.currentUser.active || s.isGuest) {
+          return const LoginScreen();
+        }
+        final regional = ['Administrador', 'Coordinador', 'Responsable de sede'].contains(s.currentUser.role);
+        if (regional && (path == '/home' || path == '/regional')) {
+          return const RegionalScreen();
+        }
+        // Las pantallas heredadas leen/escriben fixtures locales; no presentarlas
+        // como operaciones reales mientras no exista un contrato de backend.
+        return Scaffold(appBar: AppBar(title: const Text('Acceso restringido')),
+          body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Ruta no autorizada o pendiente de integración segura.'),
+            TextButton(onPressed: () async {
+              await s.signOut();
+              if (context.mounted) Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+            }, child: const Text('Cerrar sesión')),
+          ])));
+      }));
+
 }

@@ -1,0 +1,13 @@
+Requisito,Estado de código,Validación pendiente
+ADM-01,Guardas y sesión en conectado y demo explícita,URL directa y recarga en Flutter real
+ADM-02,RLS RPC roles sede estado y AAL2,API real y contratos clínicos Storage
+ADM-03,Reserva invitación Edge Function activación perfil y sede,SMTP Auth real y reconciliación
+ADM-04,Desactivación lógica recuperación contraseña enrolamiento TOTP,JWT previo refresh y política de recuperación MFA
+ADM-05,Auditoría de operaciones implementadas,Denegaciones y evidencia de eventos
+ADM-06,Shell web y navegación adaptable,Compilación accesibilidad 360 768 1280
+ADM-07,Agregados reales de dosis stock no vencido y reposiciones,Turnos cobertura stock retenido y rendimiento
+ADM-08,Edición de directorio por ID,Baja alta integral y contrato ciudadanía
+ADM-09,Solicitar decidir despachar recibir con lote compatible,Prueba transaccional y contrato de inventario
+ADM-10,Alertas por vencimiento y solicitudes seguimiento,Validación de políticas adicionales
+ADM-11,Exportación CSV agregada,PDF y pruebas de privacidad
+ADM-12,Contrato de lectura de pronósticos publicados,Publicación real por equipo ML
