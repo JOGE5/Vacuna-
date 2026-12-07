@@ -1,0 +1,19 @@
+{
+  "platform": "Linux-7.3.6-3-garuda-x86_64-with-glibc2.44",
+  "python": "3.14.10",
+  "model": "rf_lags_d12",
+  "threads": 1,
+  "training_rows": 471,
+  "features": 17,
+  "prediction_batch": 1,
+  "fit": {
+    "samples": 10,
+    "p50_ms": 412.7916389998063,
+    "p95_ms": 437.9866618003689
+  },
+  "predict": {
+    "samples": 100,
+    "p50_ms": 8.305352999741444,
+    "p95_ms": 9.634518751590804
+  }
+}

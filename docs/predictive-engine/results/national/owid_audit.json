@@ -1,0 +1,12 @@
+{
+  "owid_snapshot_sha256": "77b38bdbfe6c0745611991f00e54aa5fdf95cbab185a5528c84f18920385a8fb",
+  "locations_sha256": "79de5dade351bbc8f80d574cdafd15db2c8579dac208c1848e6b4206992b0f9d",
+  "local_observed": 589,
+  "matches_daily_vaccinations_raw": 589,
+  "matches_daily_vaccinations_smoothed": 1,
+  "observed_raw_disagreements": [],
+  "calendar_gaps_with_upstream_raw": [],
+  "upstream_last_observation_date": "2022-10-07",
+  "upstream_source_name": "Ministry of Health via https://www.boligrafica.com/",
+  "upstream_source_website": "https://github.com/dquintani/vacunacion/"
+}
