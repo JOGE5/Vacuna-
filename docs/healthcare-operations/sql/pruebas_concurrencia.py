@@ -32,6 +32,9 @@ select '{actor}',id from public.centros where nombre='TEST CONC {tag}';
 insert into public.pacientes(nombres,apellidos,documento,fecha_nacimiento,sexo)
 values ('Paciente','Prueba A','TA-{tag}','1990-01-01','Otro'),
        ('Paciente','Prueba B','TB-{tag}','1990-01-01','Otro');
+insert into operaciones_privadas.paciente_sede(paciente_id,centro_id)
+select p.id,c.id from public.pacientes p,public.centros c
+where p.documento in ('TA-{tag}','TB-{tag}') and c.nombre='TEST CONC {tag}';
 insert into public.campanas(nombre,vacuna_id,poblacion_objetivo,centro_id,estado,fecha_inicio,fecha_fin,meta)
 select 'TEST CONC {tag}',v.id,'Prueba',c.id,'Activa',current_date-2,current_date+2,10
 from public.vacunas v,public.centros c

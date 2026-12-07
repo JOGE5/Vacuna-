@@ -21,6 +21,8 @@ begin
  values(prod,'TEST-v1','TEST DOCUMENTO NO CLÍNICO','Fixture local sin instrucciones sanitarias',hoy,'Aprobado',actor,now());
  insert into public.pacientes(nombres,apellidos,documento,fecha_nacimiento,sexo)
  values('Paciente','Sintético Piloto','TEST-PILOTO-001','1990-01-01','Otro');
+ insert into operaciones_privadas.paciente_sede
+ select id,c from public.pacientes where documento='TEST-PILOTO-001';
  insert into public.campanas(nombre,vacuna_id,poblacion_objetivo,centro_id,estado,fecha_inicio,fecha_fin,meta)
  values('TEST PILOTO - CAMPAÑA',v,'Prueba sintética',c,'Activa',hoy,hoy+7,20);
  insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en,producto_id)

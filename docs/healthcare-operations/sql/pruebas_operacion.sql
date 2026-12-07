@@ -24,6 +24,8 @@ insert into operaciones_privadas.personal_sede
 with x as (insert into public.pacientes(nombres,apellidos,documento,fecha_nacimiento,sexo)
  values ('Paciente','Sintético','TEST-SAL-001','1990-01-01','Otro') returning id)
  insert into fixture select 'paciente',id from x;
+insert into operaciones_privadas.paciente_sede
+ values((select id from fixture where fixture.k='paciente'),(select id from fixture where fixture.k='a'));
 with x as (insert into public.campanas(nombre,vacuna_id,poblacion_objetivo,centro_id,estado,fecha_inicio,fecha_fin,meta)
  values ('TEST SAL campaña', (select id from fixture where fixture.k='vacuna'),'Prueba',
  (select id from fixture where fixture.k='a'),'Activa',current_date-2,current_date+2,20) returning id)
@@ -168,6 +170,10 @@ select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000002'
 do $$
 begin
  if public.sal_piloto_borrador('consultar') is not null then raise exception 'Piloto: acceso ajeno'; end if;
+ if exists(select 1 from public.pacientes where id=(select id from fixture where fixture.k='paciente'))
+    or public.sal_piloto_contexto('TEST-SAL-001',(select id from fixture where fixture.k='b')) is not null then
+   raise exception 'CP-S09 paciente de otra sede visible';
+ end if;
  begin
    perform public.sal_piloto_borrador('confirmar','ac300000-0000-4000-8000-000000000001');
    raise exception 'Piloto: confirmación ajena aceptada';

@@ -11,6 +11,13 @@ create table operaciones_privadas.personal_sede (
   centro_id bigint not null references public.centros(id),
   primary key (perfil_id, centro_id)
 );
+-- La asignación de pacientes a sede debe ser revisada por coordinación.
+-- No se asignan automáticamente registros existentes.
+create table operaciones_privadas.paciente_sede (
+  paciente_id bigint not null references public.pacientes(id),
+  centro_id bigint not null references public.centros(id),
+  primary key (paciente_id, centro_id)
+);
 create table operaciones_privadas.atenciones (
   id uuid primary key,
   paciente_id bigint not null references public.pacientes(id),
@@ -32,6 +39,7 @@ create table operaciones_privadas.operaciones_vacunacion (
   primary key (actor_id, clave)
 );
 alter table operaciones_privadas.personal_sede enable row level security;
+alter table operaciones_privadas.paciente_sede enable row level security;
 alter table operaciones_privadas.atenciones enable row level security;
 alter table operaciones_privadas.operaciones_vacunacion enable row level security;
 revoke all on all tables in schema operaciones_privadas from public, anon, authenticated;
@@ -63,12 +71,25 @@ $$;
 revoke all on function operaciones_privadas.autorizado(bigint) from public, anon, authenticated;
 grant execute on function operaciones_privadas.autorizado(bigint) to authenticated;
 
+create function operaciones_privadas.paciente_autorizado(p_paciente bigint,p_centro bigint)
+returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from operaciones_privadas.paciente_sede s
+ where s.paciente_id=p_paciente and (p_centro is null or s.centro_id=p_centro)
+ and operaciones_privadas.autorizado(s.centro_id))
+$$;
+revoke all on function operaciones_privadas.paciente_autorizado(bigint,bigint) from public,anon,authenticated;
+grant execute on function operaciones_privadas.paciente_autorizado(bigint,bigint) to authenticated;
+
 -- Cerrar las vías de mutación directa del inventario y registros sensibles.
 -- IMPORTANTE: la entrada antigua se deshabilita hasta implementar recepción segura.
-revoke insert, update, delete, truncate on public.lotes, public.vacunaciones, public.movimientos
+revoke insert, update, delete, truncate on public.lotes, public.vacunaciones, public.movimientos, public.pacientes, public.campanas
   from public, anon, authenticated;
 revoke execute on function public.registrar_vacunacion(bigint,bigint,bigint,text,date,date,text),
   public.registrar_entrada(bigint,integer) from public, anon, authenticated;
+drop policy "Solo personal" on public.pacientes;
+drop policy "Personal gestiona" on public.campanas;
+create policy pacientes_lectura_sede on public.pacientes for select to authenticated
+ using (operaciones_privadas.paciente_autorizado(id,null));
 drop policy "Personal gestiona" on public.lotes;
 drop policy "Solo personal" on public.vacunaciones;
 drop policy "Solo personal" on public.movimientos;
@@ -91,8 +112,8 @@ begin
      or not operaciones_privadas.autorizado(p_centro_id) then
     raise exception 'Atención no autorizada o incompleta' using errcode = '42501';
   end if;
-  if not exists (select 1 from public.pacientes where id = p_paciente_id) then
-    raise exception 'Paciente inexistente';
+  if not operaciones_privadas.paciente_autorizado(p_paciente_id,p_centro_id) then
+    raise exception 'Paciente no autorizado en esta sede' using errcode='42501';
   end if;
   insert into operaciones_privadas.atenciones(id,paciente_id,centro_id,actor_id)
     values (p_id,p_paciente_id,p_centro_id,auth.uid()) on conflict (id) do nothing;
@@ -139,7 +160,8 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(v_actor::text || ':' || p_clave::text,0));
   select * into v_atencion from operaciones_privadas.atenciones where id = p_atencion_id for update;
   if not found or v_atencion.actor_id is distinct from v_actor
-     or not operaciones_privadas.autorizado(v_atencion.centro_id) then
+     or not operaciones_privadas.autorizado(v_atencion.centro_id)
+     or not operaciones_privadas.paciente_autorizado(v_atencion.paciente_id,v_atencion.centro_id) then
     raise exception 'Atención no autorizada' using errcode = '42501';
   end if;
   select * into v_previa from operaciones_privadas.operaciones_vacunacion

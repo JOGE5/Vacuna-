@@ -35,7 +35,8 @@ begin
     end if;
     return (select jsonb_build_object('paciente_id',p.id,'nombre',p.nombres||' '||p.apellidos)
       from public.pacientes p
-      where lower(replace(p.documento,' ',''))=lower(replace(btrim(p_documento),' ','')));
+      where operaciones_privadas.paciente_autorizado(p.id,p_centro)
+      and lower(replace(p.documento,' ',''))=lower(replace(btrim(p_documento),' ','')));
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object(
     'id',c.id,'nombre',c.nombre,'centro_id',c.centro_id,'centro',ce.nombre,
@@ -69,7 +70,8 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('sal-borrador:'||v_actor::text,0));
  select * into v_b from operaciones_privadas.borradores_vacunacion
   where actor_id=v_actor and estado in ('pendiente','confirmado') for update;
- if found and not operaciones_privadas.autorizado(v_b.centro_id) then
+ if found and (not operaciones_privadas.autorizado(v_b.centro_id)
+    or not operaciones_privadas.paciente_autorizado(v_b.paciente_id,v_b.centro_id)) then
    raise exception 'Sede no autorizada' using errcode='42501';
  end if;
  if p_accion='preparar' then
@@ -88,6 +90,9 @@ begin
      if not found or not operaciones_privadas.autorizado(v_c.centro_id)
         or v_c.estado<>'Activa' or v_hoy not between v_c.fecha_inicio and v_c.fecha_fin then
        raise exception 'Campaña no autorizada o no activa';
+     end if;
+     if not operaciones_privadas.paciente_autorizado(p_paciente,v_c.centro_id) then
+       raise exception 'Paciente no autorizado en esta sede' using errcode='42501';
      end if;
      select * into v_l from public.lotes where id=p_lote;
      if not found or v_l.centro_id<>v_c.centro_id or v_l.vacuna_id<>v_c.vacuna_id
