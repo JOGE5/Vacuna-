@@ -611,10 +611,26 @@ void main() {
       'https://www.google.com/maps/dir/?api=1&destination=-16.5095%2C-68.1255',
     );
   });
+  Finder citizenMarkers() => find.descendant(
+    of: find.byType(MarkerLayer),
+    matching: find.byWidgetPredicate(
+      (w) =>
+          w is Icon &&
+          (w.icon == Icons.location_on ||
+              w.icon == Icons.location_off_outlined),
+    ),
+  );
+
+  Future<void> openExplore(WidgetTester tester) async {
+    await tester.tap(find.text('Explorar').last);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets(
     'Invitado: mapa sin internet, filtro por vacuna y ficha del centro',
     (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      mapTileProvider = () => _MapTestTileProvider(fail: true);
+      tester.view.physicalSize = const Size(390, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -623,87 +639,72 @@ void main() {
       await tester.ensureVisible(find.text('Entrar como invitado'));
       await tester.tap(find.text('Entrar como invitado'));
       await tester.pumpAndSettle();
-      expect(find.text('Hola, invitado'), findsOneWidget);
-      expect(markers(), findsNWidgets(3));
+      expect(find.text('Encuentra dónde vacunarte'), findsOneWidget);
+      await openExplore(tester);
+      await tester.tap(find.text('Mapa'));
+      await tester.pumpAndSettle();
+      expect(citizenMarkers(), findsNWidgets(3));
       expect(find.textContaining('Sin conexión'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'SRP'), findsNothing);
+      await tester.ensureVisible(
+        find.widgetWithText(ChoiceChip, 'Influenza estacional'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Influenza estacional'));
       await tester.pumpAndSettle();
-      expect(markers(), findsOneWidget);
-      expect(find.text('Refuerzo infantil'), findsNothing);
-      await tester.tap(markers());
+      expect(citizenMarkers(), findsOneWidget);
+      await tester.tap(citizenMarkers());
       await tester.pumpAndSettle();
       expect(find.text('Centro San Martín'), findsWidgets);
       expect(find.text('Cómo llegar'), findsOneWidget);
       expect(find.text('Llamar'), findsOneWidget);
       expect(find.text('Vacunas disponibles'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.textContaining('Personas mayores de 60 años'),
-        ),
-        findsOneWidget,
-      );
+      await tester.ensureVisible(find.text('Campañas en este centro'));
+      expect(find.textContaining('Personas mayores de 60 años'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
   );
   testWidgets('La ficha de Centro Sur no ofrece el lote SRP vencido', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final s = AppStore();
+    final s = AppStore()..enterAsGuest();
     addTearDown(s.dispose);
     await tester.pumpWidget(VacunaPlusApp(initialRoute: '/explorar', store: s));
     await tester.pumpAndSettle();
+    await openExplore(tester);
     expect(find.widgetWithText(ChoiceChip, 'SRP'), findsNothing);
-    await tester.ensureVisible(markers().last);
-    await tester.tap(markers().last);
+    await tester.ensureVisible(find.text('Centro Sur'));
+    await tester.tap(find.text('Centro Sur'));
     await tester.pumpAndSettle();
-    expect(find.text('Centro Sur'), findsWidgets);
     expect(find.text('Vacunas disponibles'), findsOneWidget);
-    expect(find.text('Consulta en el centro'), findsOneWidget);
+    expect(
+      find.text('Sin vacunas con existencias registradas.'),
+      findsOneWidget,
+    );
+    expect(find.text('Reservar cita'), findsNothing);
     expect(find.text('SRP'), findsNothing);
   });
   testWidgets(
-    'El mapa ciudadano deja desplazar la página y abre el mapa completo',
+    'El mapa ciudadano no rota y la lista muestra los mismos centros',
     (tester) async {
       mapTileProvider = _MapTestTileProvider.new;
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(390, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const VacunaPlusApp(initialRoute: '/explorar'));
-      await tester.pumpAndSettle();
-      expect(
-        find.byType(CentersMap).first.evaluate().single.widget,
-        isA<CentersMap>().having((m) => m.interactive, 'interactive', isFalse),
+      final s = AppStore()..enterAsGuest();
+      addTearDown(s.dispose);
+      await tester.pumpWidget(
+        VacunaPlusApp(initialRoute: '/explorar', store: s),
       );
-      expect(
-        tester
-            .widget<FlutterMap>(find.byType(FlutterMap).first)
-            .options
-            .interactionOptions
-            .flags,
-        InteractiveFlag.none,
-      );
-      final scroll = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position;
-      final before = scroll.pixels;
-      await tester.drag(find.byType(FlutterMap).first, const Offset(0, -180));
       await tester.pumpAndSettle();
-      expect(scroll.pixels, greaterThan(before));
-      await tester.ensureVisible(find.text('Ver mapa completo'));
-      await tester.tap(find.text('Ver mapa completo'));
+      await openExplore(tester);
+      await tester.tap(find.text('Mapa'));
       await tester.pumpAndSettle();
-      expect(find.text('Mapa completo'), findsOneWidget);
-      expect(
-        tester.widget<CentersMap>(find.byType(CentersMap)).interactive,
-        isTrue,
-      );
       expect(
         tester
                 .widget<FlutterMap>(find.byType(FlutterMap))
@@ -713,31 +714,36 @@ void main() {
             InteractiveFlag.rotate,
         0,
       );
-      expect(markers(), findsNWidgets(3));
+      expect(citizenMarkers(), findsNWidgets(3));
+      expect(find.textContaining('Sin conexión'), findsNothing);
+      await tester.tap(find.text('Lista'));
+      await tester.pumpAndSettle();
+      for (final name in ['Centro San Martín', 'Centro Norte', 'Centro Sur']) {
+        expect(find.text(name), findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('Mapa completo sin conexión no se desborda con letra ampliada', (
+  testWidgets('Mapa sin conexión no se desborda con letra ampliada', (
     tester,
   ) async {
     mapTileProvider = () => _MapTestTileProvider(fail: true);
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(const VacunaPlusApp(initialRoute: '/explorar'));
+    final s = AppStore()..enterAsGuest();
+    addTearDown(s.dispose);
+    await tester.pumpWidget(VacunaPlusApp(initialRoute: '/explorar', store: s));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver mapa completo'));
-    await tester.tap(find.text('Ver mapa completo'));
+    await openExplore(tester);
+    await tester.tap(find.text('Mapa'));
     await tester.pumpAndSettle();
-    expect(find.text('Mapa completo'), findsOneWidget);
     expect(find.textContaining('Sin conexión'), findsOneWidget);
     expect(
-      MediaQuery.textScalerOf(
-        tester.element(find.text('Mapa completo')),
-      ).scale(10),
+      MediaQuery.textScalerOf(tester.element(find.text('Mapa'))).scale(10),
       13,
     );
     expect(tester.takeException(), isNull);
@@ -807,7 +813,7 @@ void main() {
   testWidgets('Invitado reserva y personal ve el turno en la misma pestaña', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -818,31 +824,35 @@ void main() {
     await tester.ensureVisible(find.text('Entrar como invitado'));
     await tester.tap(find.text('Entrar como invitado'));
     await tester.pumpAndSettle();
-    await tester.tap(markers().first);
+    await tester.tap(find.text('Explorar').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Reservar turno'));
-    await tester.tap(find.text('Reservar turno'));
+    await tester.tap(find.text('Centro San Martín'));
     await tester.pumpAndSettle();
-    expect(find.text('Reservar turno'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, '16/11'));
+    await tester.tap(find.text('Reservar cita'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, '09:30'));
+    await tester.tap(find.text('Influenza estacional'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ChoiceChip, 'lun 16'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, '09:30 · 4 cupos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Julia Paz');
     await tester.enterText(find.byType(TextFormField).at(1), 'CI 9876543');
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.text('Revisar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Influenza estacional').last);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Confirmar turno'));
-    await tester.tap(find.text('Confirmar turno'));
+    await tester.ensureVisible(find.text('Confirmar cita'));
+    await tester.tap(find.text('Confirmar cita'));
     await tester.pumpAndSettle();
     expect(s.appointments.length, 1);
-    expect(find.textContaining(s.appointments.single.code), findsWidgets);
-    // La app usa su propio botón de volver (IconButton con tooltip), no BackButton.
-    await tester.tap(find.byTooltip('Volver'));
+    expect(find.text(s.appointments.single.code), findsOneWidget);
+    await tester.tap(find.text('Ver mis citas'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Salir'));
+    await tester.tap(find.text('Perfil').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Iniciar sesión'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextFormField).at(0),

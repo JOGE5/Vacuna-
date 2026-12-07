@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_1/app.dart';
+import 'package:flutter_application_1/citizen/citizen_controller.dart';
+import 'package:flutter_application_1/citizen/citizen_repository.dart';
+import 'package:flutter_application_1/citizen/demo_citizen_repository.dart';
+import 'package:flutter_application_1/citizen/models.dart';
 import 'package:flutter_application_1/core/app_store.dart';
 import 'package:flutter_application_1/widgets/centers_map.dart';
 
@@ -54,7 +58,7 @@ void main() {
     ),
   );
 
-  testWidgets('Los dos accesos son visibles y ciudadanía abre Mi turno', (
+  testWidgets('Los dos accesos son visibles y ciudadanía abre Mis citas', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -84,55 +88,70 @@ void main() {
 
     await tester.tap(find.text('Ciudadanía'));
     await tester.pumpAndSettle();
-    await tester.runAsync(
-      () async => precacheImage(
-        const AssetImage('assets/images/vacuna.png'),
-        key.currentContext!,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Hola, invitado'), findsOneWidget);
-    expect(find.text('Mi turno'), findsOneWidget);
+    expect(find.text('Encuentra dónde vacunarte'), findsOneWidget);
+    expect(find.text('Mis citas'), findsOneWidget);
     await _capture(tester, key, 'vacunaplus_ciudadania_inicio');
-    await tester.tap(find.text('Mi turno'));
+    await tester.tap(find.text('Mis citas'));
     await tester.pumpAndSettle();
-    expect(find.text('Aún no tienes un turno en esta sesión'), findsOneWidget);
+    expect(find.text('Todavía no tienes citas'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('La reserva muestra su comprobante solo en la sesión actual', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 680);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final store = AppStore(now: () => DateTime(2026, 11, 16, 8));
-    addTearDown(store.dispose);
-    store.enterAsGuest();
-    final appointment = store.reserve(
-      store.centers.first,
-      DateTime(2026, 11, 16, 9),
-      'Persona Ejemplo',
-      'CI 9876543',
-      'Influenza estacional',
-    );
-    final key = GlobalKey();
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: VacunaPlusApp(initialRoute: '/mi-turno', store: store),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(appointment.code), findsOneWidget);
-    expect(find.text('Copiar comprobante'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await _capture(tester, key, 'vacunaplus_mi_turno');
-    await store.signOut();
-    await tester.pump();
-    expect(find.text('Aún no tienes un turno en esta sesión'), findsOneWidget);
-  });
+  testWidgets(
+    'La cita de demostración se ve en Mis citas y se borra al salir',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = AppStore(now: () => DateTime(2026, 11, 16, 8));
+      addTearDown(store.dispose);
+      store.enterAsGuest();
+      final citizen = CitizenController(
+        DemoCitizenRepository(store),
+        now: store.now,
+      );
+      addTearDown(citizen.dispose);
+      final repo = citizen.repository;
+      final catalog = await repo.catalog();
+      final center = catalog.centers.first;
+      final slot = (await repo.slots(
+        center.id,
+        store.now(),
+        store.now().add(const Duration(days: 1)),
+      )).first;
+      final outcome = await citizen.reserve(
+        ReservationRequest(
+          slotId: slot.id,
+          vaccineId: catalog.vaccineIdByName(center.vaccines.first)!,
+          person: 'Persona Ejemplo',
+          document: 'CI 9876543',
+          key: newRequestKey(),
+        ),
+      );
+      final code = (outcome as BookingConfirmed).appointment.code;
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: VacunaPlusApp(
+            initialRoute: '/mi-turno',
+            store: store,
+            citizen: citizen,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(code), findsOneWidget);
+      expect(find.text('Reprogramar'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _capture(tester, key, 'vacunaplus_mi_turno');
+      await store.signOut();
+      await tester.pumpAndSettle();
+      expect(find.text(code), findsNothing);
+      expect(find.text('Inicia sesión para ver tus citas'), findsOneWidget);
+    },
+  );
 
   testWidgets('La vista ciudadana no abre la agenda del personal', (
     tester,
