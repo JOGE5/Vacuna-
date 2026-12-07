@@ -40,3 +40,41 @@ python3 docs/integration/testing/verify_aggregate.py
 La prueba modifica fixtures locales, incluye TOTP y desactiva una cuenta sintética. Para repetirla, crear otra instancia limpia. Se admiten puertos alternativos con `VACUNAPLUS_TEST_API_PORT`, `VACUNAPLUS_TEST_DB_PORT` y `VACUNAPLUS_TEST_MAIL_PORT`, y un redirect autorizado mediante `VACUNAPLUS_TEST_WEB_ORIGIN`. Ejecutar con Python 3.14 las pruebas predictivas de `ml/tests`.
 
 Para la prueba de navegador, compilar Flutter con `SUPABASE_URL` de loopback, la clave publicable y `VACUNAPLUS_OPERATIONS_PILOT=true`. Servir `app/build/web` en `127.0.0.1:41287` y desde la raíz ejecutar `npm ci --prefix tests/regional-browser` y `CHROME_EXECUTABLE=/usr/bin/brave npm test --prefix tests/regional-browser`. El navegador restaura sesiones reales emitidas por GoTrue. El formulario de contraseña y el flujo OAuth externo requieren pruebas adicionales.
+
+## Evidencia obtenida
+
+- **Flutter.** Pasaron 114 pruebas funcionales, incluidas las administrativas de la rama regional. El analizador terminó sin incidencias. La compilación web conectada fue exitosa. Se observó el aviso de CupertinoIcons en compilación y HTTP 400 para los mosaicos de mapas en el runner de widgets.
+- **Chromium.** Tres escenarios pasaron contra Flutter y Supabase local. Se verificaron bloqueo anónimo, coordinación en tres anchos, CSV, rutas sanitarias y predictivas, y cierre de sesión seguido de recarga.
+- **PostgreSQL y Supabase.** Arranque y reinicio local con el árbol unificado. Pasaron las suites SQL regional y sanitaria. Dos conexiones reales disputaron la última dosis. Una confirmó y el saldo quedó en cero.
+- **HTTP y seguridad.** Se comprobó acceso con tokens reales y TOTP, invitación local con verificación del origen y detección de duplicados, confirmación del correo con el buzón local y activación del perfil, baja con un token anterior y rechazo de acceso fuera de sede. Aprobación y despacho no variaron el stock. La recepción parcial y el reintento conservaron un solo registro y dejaron fuera del saldo las dosis retenidas.
+- **Motor.** Pasaron 42 pruebas de Python 3.14. Tras confirmar y reintentar por PostgREST, la consulta SQL devolvió una dosis canónica con estado `partial`. El panel regional usa esas confirmaciones para su conteo. El contrato de publicación permanece pendiente.
+- **Credenciales.** Gitleaks 8.28.0 examinó 84 commits hasta `041e0a8` y el bundle regional conectado sin detectar coincidencias. Se usaron la clave publicable local y cuentas sintéticas. El informe no acredita el historial fuera de la rama ni una política de rotación de producción.
+
+### Matriz de aceptación administrativa
+
+| Caso original | Evidencia integrada |
+| --- | --- |
+| CP-A01 | Chromium verifica la ruta privada anónima y su recarga. |
+| CP-A02 | PostgREST rechaza el resumen a un ciudadano con token real. |
+| CP-A03–04 | Proyección del Responsable devuelve su sede. Consultas clínicas y reposición fuera de esa sede se rechazan. |
+| CP-A05 | PostgREST rechaza actualizar el rol directamente. Cambiar metadata mediante Auth no cambia el rol resuelto en PostgreSQL. |
+| CP-A06–07 | La función rechaza al Coordinador y al Administrador AAL1. Administrador AAL2 invita, el enlace llega al buzón local y el titular activa su cuenta y asignación. |
+| CP-A08–09 | Se rechazan autoasignación privilegiada y cambios sensibles con AAL1. Auth emite AAL2 tras el desafío TOTP real. |
+| CP-A10 | El duplicado se rechaza por HTTP. La recuperación después de una caída entre Auth y SQL depende del procedimiento de reconciliación, que queda por ensayar. |
+| CP-A11–12 | Se rechaza el token anterior en operaciones tras desactivar la cuenta. No hay RPC que desactive a otro administrador o al propio administrador. Revocación de refresh y recuperación del último administrador quedan pendientes. |
+| CP-A13 | La suite de navegador verifica cierre y reapertura en un documento nuevo. Caducidad natural y recuperación de sesión requieren una prueba adicional. |
+| CP-A14–15 | Escaneo redactado de historial y artefacto. Auditoría restringida y sin correo, tokens ni secretos en la salida examinada. |
+| CP-A16 | Edición acotada de horario verificada y código duplicado rechazado. Renombrado con homónimos y baja integral siguen pendientes. |
+| CP-A17 | Filtros de La Paz y El Alto devolvieron el conjunto esperado de sedes sintéticas. Los faltantes de turnos, llegadas y cobertura se mantienen visibles como pendientes. |
+| CP-A18 | La misma solicitud se ve en Regional y en Operación. Aprobación idempotente y despacho sin cambio de saldo. Recepción parcial y final con variación de solo las dosis aceptadas. |
+| CP-A19 | La prueba en Chromium descarga el CSV agregado. La suite Dart verifica el escape de fórmulas y comillas. |
+| CP-A20 | Chromium revisa 360, 768 y 1280 px y navegación de la pestaña de reportes por teclado. Falta auditoría integral de accesibilidad. |
+| CP-A21 | 30 solicitudes HTTP seriales del dashboard en local con fixture sintético. p50 de 3,8 ms y p95 de 6,1 ms. Sin objetivo de latencia establecido ni muestra representativa de producción. |
+| CP-A22 | Pestaña regional y ruta del motor muestran indisponibilidad. El servicio predictivo conserva validación de aprobación en su suite Python. |
+
+### Bloqueantes de promoción
+
+- Datos autorizados por establecimiento, identidad de servicio con permisos acotados y conexión del panel al API de pronóstico aprobado.
+- Acuerdo con Ciudadanía sobre proyección de campañas, citas, cupos y compromisos. Cierre de campañas y baja de sedes requieren comprobar el impacto en esos recursos.
+- Reconciliación y restauración en un entorno autorizado con histórico representativo. La prueba de invitación usa el buzón local e identidad de correo. SMTP, OAuth externo, expiración y recuperación de MFA siguen pendientes.
+- Medición con volúmenes acordados, ensayos de fallos entre servicios y pruebas de accesibilidad más allá de la navegación examinada.

@@ -8,6 +8,7 @@ const web = 'http://127.0.0.1:' + Number(process.env.VACUNAPLUS_TEST_WEB_PORT ||
 const api = 'http://127.0.0.1:' + Number(process.env.VACUNAPLUS_TEST_API_PORT || 54321);
 const key = process.env.PUBLISHABLE_KEY || process.env.ANON_KEY;
 assert.ok(key, 'Usar la clave publicable local');
+let navigation = 0;
 
 async function auth(email, password) {
   const client = await request.newContext();
@@ -42,7 +43,7 @@ async function contextFor(browser, width, session) {
 }
 
 async function open(page, route) {
-  await page.goto(web + '/#' + route);
+  await page.goto(web + '/?e2e=' + (++navigation) + '#' + route);
   const semantics = page.locator('flt-semantics-placeholder');
   await semantics.waitFor({ state: 'attached' });
   await semantics.evaluate(node => node.click());
