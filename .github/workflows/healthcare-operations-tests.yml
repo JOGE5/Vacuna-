@@ -3,6 +3,9 @@ on:
   push:
     branches: [feature/healthcare-operations]
   workflow_dispatch:
+concurrency:
+  group: healthcare-operations-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -23,6 +26,7 @@ jobs:
         run: |
           DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/operacion_vacunacion_candidata.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/piloto_interfaz.sql
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/pruebas_operacion.sql
       - name: Two PostgreSQL connections
         run: python3 docs/healthcare-operations/sql/pruebas_concurrencia.py
