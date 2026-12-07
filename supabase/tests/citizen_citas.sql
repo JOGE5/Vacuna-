@@ -67,9 +67,17 @@ begin
   if (v -> 'centros' -> 0) ? 'documento' or v::text like '%CI 6842917%' then
     raise exception 'El catálogo expone datos personales';
   end if;
+  if (select count(*) from jsonb_array_elements(v -> 'centros') c
+      where c ->> 'nombre' in ('Centro San Martín','Centro Norte',
+                                'Centro Sur','Centro de prueba El Alto')
+        and c ->> 'estado_verificacion' = 'dato_prueba') <> 4 then
+    raise exception 'Los cuatro centros sembrados para ciudadanía deben figurar como dato_prueba';
+  end if;
   if exists (select 1 from jsonb_array_elements(v -> 'centros') c
-             where c ->> 'estado_verificacion' <> 'dato_prueba') then
-    raise exception 'Los centros de prueba deben ir marcados como dato_prueba';
+             where c ->> 'estado_verificacion' = 'pendiente'
+               and (c ->> 'lat' is not null or c ->> 'lng' is not null
+                    or c ->> 'telefono' is not null)) then
+    raise exception 'El directorio expone contacto o coordenadas sin verificar';
   end if;
 end $$;
 select pg_temp.ok(((select count(distinct c ->> 'municipio')
@@ -185,8 +193,9 @@ select pg_temp.ok(public.cit_reservar(pg_temp.franja('Centro Norte', 1), pg_temp
 select pg_temp.como('55555555-5555-4555-8555-555555555555');
 reset role;
 insert into auth.users (id, email) values
-  ('66666666-6666-4666-8666-666666666666', 'tercero.prueba@example.com');
-select pg_temp.como('66666666-6666-4666-8666-666666666666');
+  (gen_random_uuid(), 'tercero.prueba@example.com')
+returning id as titular_tercero \gset
+select pg_temp.como(:'titular_tercero');
 set local role authenticated;
 select pg_temp.ok(public.cit_reservar(pg_temp.franja('Centro Norte', 1), pg_temp.vacuna('COVID-19'),
   'Eva Ticona', 'CI 7778889', gen_random_uuid()) is not null, 'paso intermedio');

@@ -19,3 +19,5 @@
 La muestra HTTP local del resumen regional fue de 30 llamadas seriales, p50 de 3,1 ms y p95 de 4,6 ms. Son mediciones de una instancia local con datos sintéticos. [Extracto de ejecución](evidencias/ejecucion.txt)
 
 El motor de widgets no pudo descargar mosaicos de OSM y la verificación de navegador bloqueó tráfico externo. Se probaron los estados de ausencia en vez de usar mapas o fotografías ficticias de establecimientos reales. Google OAuth, rotación real de sesión, móvil nativo y recuperación ante caída prolongada quedan fuera de la evidencia.
+
+La primera ejecución de CI cargó los fixtures regionales antes de las pruebas ciudadanas. Esos datos comparten el catálogo y uno de sus perfiles coincidía con el UUID fijo de una prueba. La prueba ahora comprueba los cuatro centros ciudadanos por nombre y la protección de los datos pendientes. También crea el identificador del tercer titular dentro de su transacción. La secuencia corregida pasó en una base desechable con ambos grupos de fixtures. [Primera ejecución de CI](https://github.com/JOGE5/Vacuna-/actions/runs/47944741586)

@@ -141,6 +141,8 @@ test('VacunaPlus integrado, Chromium y Supabase local', { timeout: 180000 }, asy
 
     const identity = await open(browser, '/regional', 1280, administrator);
     await expected(identity, /Administración de identidades/);
+    await button(identity, 'Cuentas').click();
+    await expected(identity, /Invitar personal/);
     await screenshot(identity, 'identidades-1280');
     await identity.context().close();
   });
