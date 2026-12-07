@@ -18,26 +18,26 @@ with x as (insert into public.centros(nombre,direccion,horario,lat,lng)
  values ('TEST SAL sede B','Sintética','Prueba',0,0) returning id)
  insert into fixture select 'b',id from x;
 insert into operaciones_privadas.personal_sede
- select 'ac000000-0000-4000-8000-000000000001'::uuid,id from fixture where k='a'
+ select 'ac000000-0000-4000-8000-000000000001'::uuid,id from fixture where fixture.k='a'
  union all
- select 'ac000000-0000-4000-8000-000000000002'::uuid,id from fixture where k='b';
+ select 'ac000000-0000-4000-8000-000000000002'::uuid,id from fixture where fixture.k='b';
 with x as (insert into public.pacientes(nombres,apellidos,documento,fecha_nacimiento,sexo)
  values ('Paciente','Sintético','TEST-SAL-001','1990-01-01','Otro') returning id)
  insert into fixture select 'paciente',id from x;
 with x as (insert into public.campanas(nombre,vacuna_id,poblacion_objetivo,centro_id,estado,fecha_inicio,fecha_fin,meta)
- values ('TEST SAL campaña', (select id from fixture where k='vacuna'),'Prueba',
- (select id from fixture where k='a'),'Activa',current_date-2,current_date+2,20) returning id)
+ values ('TEST SAL campaña', (select id from fixture where fixture.k='vacuna'),'Prueba',
+ (select id from fixture where fixture.k='a'),'Activa',current_date-2,current_date+2,20) returning id)
  insert into fixture select 'campana',id from x;
 with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en)
- select 'TEST-SAL-'||f.k,(select id from fixture where k='vacuna'),f.id,1,current_date+10,'Habilitado',
+ select 'TEST-SAL-'||f.k,(select id from fixture where fixture.k='vacuna'),f.id,1,current_date+10,'Habilitado',
  'ac000000-0000-4000-8000-000000000001',now() from fixture f where f.k in ('a','b')
  returning id,codigo)
  insert into fixture select codigo,id from x;
 with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo)
- values ('TEST-SAL-ret',(select id from fixture where k='vacuna'),(select id from fixture where k='a'),5,current_date+1,'Retenido') returning id)
+ values ('TEST-SAL-ret',(select id from fixture where fixture.k='vacuna'),(select id from fixture where fixture.k='a'),5,current_date+1,'Retenido') returning id)
  insert into fixture select 'retenido',id from x;
 with x as (insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en)
- values ('TEST-SAL-tie',(select id from fixture where k='vacuna'),(select id from fixture where k='a'),1,current_date+10,'Habilitado',
+ values ('TEST-SAL-tie',(select id from fixture where fixture.k='vacuna'),(select id from fixture where fixture.k='a'),1,current_date+10,'Habilitado',
  'ac000000-0000-4000-8000-000000000001',now()) returning id)
  insert into fixture select 'empate',id from x;
 
@@ -56,15 +56,15 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
 do $$
 declare
- a bigint := (select id from fixture where k='a');
- b bigint := (select id from fixture where k='b');
- p bigint := (select id from fixture where k='paciente');
- c bigint := (select id from fixture where k='campana');
- l bigint := (select id from fixture where k='TEST-SAL-a');
- otro bigint := (select id from fixture where k='TEST-SAL-b');
- ret bigint := (select id from fixture where k='retenido');
- empate bigint := (select id from fixture where k='empate');
- v bigint := (select id from fixture where k='vacuna');
+ a bigint := (select id from fixture where fixture.k='a');
+ b bigint := (select id from fixture where fixture.k='b');
+ p bigint := (select id from fixture where fixture.k='paciente');
+ c bigint := (select id from fixture where fixture.k='campana');
+ l bigint := (select id from fixture where fixture.k='TEST-SAL-a');
+ otro bigint := (select id from fixture where fixture.k='TEST-SAL-b');
+ ret bigint := (select id from fixture where fixture.k='retenido');
+ empate bigint := (select id from fixture where fixture.k='empate');
+ v bigint := (select id from fixture where fixture.k='vacuna');
  d date := (now() at time zone 'America/La_Paz')::date;
  att uuid := 'ac100000-0000-4000-8000-000000000001';
  att2 uuid := 'ac100000-0000-4000-8000-000000000002';
@@ -122,9 +122,9 @@ end $$;
 reset role;
 
 do $$
-declare l bigint := (select id from fixture where k='TEST-SAL-a');
- e bigint := (select id from fixture where k='empate');
- c bigint := (select id from fixture where k='campana');
+declare l bigint := (select id from fixture where fixture.k='TEST-SAL-a');
+ e bigint := (select id from fixture where fixture.k='empate');
+ c bigint := (select id from fixture where fixture.k='campana');
 begin
  if (select cantidad from public.lotes where id=l) <> 0
    or (select cantidad from public.lotes where id=e) <> 1
@@ -143,10 +143,10 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
 do $$
 declare
- a bigint := (select id from fixture where k='a');
- p bigint := (select id from fixture where k='paciente');
- c bigint := (select id from fixture where k='campana');
- l bigint := (select id from fixture where k='empate');
+ a bigint := (select id from fixture where fixture.k='a');
+ p bigint := (select id from fixture where fixture.k='paciente');
+ c bigint := (select id from fixture where fixture.k='campana');
+ l bigint := (select id from fixture where fixture.k='empate');
  k uuid := 'ac300000-0000-4000-8000-000000000001';
  d jsonb; r jsonb;
 begin
@@ -193,7 +193,7 @@ begin
 end $$;
 reset role;
 do $$
-declare l bigint := (select id from fixture where k='empate');
+declare l bigint := (select id from fixture where fixture.k='empate');
 begin
  if (select cantidad from public.lotes where id=l) <> 0
     or (select count(*) from public.movimientos where lote_id=l) <> 1 then
@@ -203,23 +203,23 @@ end $$;
 -- SAL-05/06: catálogo ficticio y reposición externa parcial.
 select set_config('request.jwt.claim.sub','',true);
 with x as (insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
- values((select id from fixture where k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
+ values((select id from fixture where fixture.k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
  'ac000000-0000-4000-8000-000000000001',now()) returning id)
  insert into fixture select 'producto',id from x;
 insert into operaciones_privadas.protocolos(producto_id,version,titulo,fuente,fecha_documento,estado,revisor_id,revisado_en)
- values((select id from fixture where k='producto'),'TEST-v1','TEST documento de prueba','TEST no clínico',current_date,'Aprobado','ac000000-0000-4000-8000-000000000001',now()),
- ((select id from fixture where k='producto'),'TEST-v2','TEST borrador oculto','TEST no clínico',current_date,'Borrador',null,null);
-update public.lotes set producto_id=(select id from fixture where k='producto')
- where id=(select id from fixture where k='empate');
+ values((select id from fixture where fixture.k='producto'),'TEST-v1','TEST documento de prueba','TEST no clínico',current_date,'Aprobado','ac000000-0000-4000-8000-000000000001',now()),
+ ((select id from fixture where fixture.k='producto'),'TEST-v2','TEST borrador oculto','TEST no clínico',current_date,'Borrador',null,null);
+update public.lotes set producto_id=(select id from fixture where fixture.k='producto')
+ where id=(select id from fixture where fixture.k='empate');
 update public.perfiles set rol='Administrador' where id='ac000000-0000-4000-8000-000000000002';
-insert into operaciones_privadas.personal_sede values('ac000000-0000-4000-8000-000000000002',(select id from fixture where k='a'));
+insert into operaciones_privadas.personal_sede values('ac000000-0000-4000-8000-000000000002',(select id from fixture where fixture.k='a'));
 set local role authenticated;
 select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
 do $$
 declare k uuid:='ac400000-0000-4000-8000-000000000001';
- a bigint:=(select id from fixture where k='a');
- v bigint:=(select id from fixture where k='vacuna');
- p bigint:=(select id from fixture where k='producto');
+ a bigint:=(select id from fixture where fixture.k='a');
+ v bigint:=(select id from fixture where fixture.k='vacuna');
+ p bigint:=(select id from fixture where fixture.k='producto');
  r jsonb;
 begin
  r:=public.sal_protocolos(a,v);
@@ -243,7 +243,7 @@ end $$;
 select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
 do $$
 declare k uuid:='ac400000-0000-4000-8000-000000000001';
- l bigint:=(select id from fixture where k='empate');
+ l bigint:=(select id from fixture where fixture.k='empate');
  datos jsonb:=jsonb_build_object('recepcion_id','ac410000-0000-4000-8000-000000000001','lote_id',l,
   'aceptadas',2,'retenidas',1,'rechazadas',1,'motivo','TEST diferencia');
  r jsonb;
@@ -270,7 +270,7 @@ begin
 end $$;
 reset role;
 do $$
-declare l bigint:=(select id from fixture where k='empate');
+declare l bigint:=(select id from fixture where fixture.k='empate');
 begin
  if (select sum(cantidad) from public.movimientos where lote_id=l and tipo='Entrada')<>5
    or (select count(*) from public.movimientos where lote_id=l and recepcion_id is not null)<>2 then
