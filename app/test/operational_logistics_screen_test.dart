@@ -22,6 +22,10 @@ Map<String, dynamic> fixture({bool empty = false}) => {
 
 void main() {
   testWidgets('panel no presenta registros ficticios si API devuelve vacío', (tester) async {
+    tester.view.physicalSize = const Size(600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(home: OperationalLogisticsScreen(
       isAdmin: false, rpc: (name, _) async {
         expect(name, 'sal_panel_logistico');
