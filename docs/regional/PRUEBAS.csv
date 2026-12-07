@@ -18,6 +18,6 @@ CP-A16,Renombrar/homónimo/baja centro,NO EJECUTADA,"Flutter/Supabase staging; r
 CP-A17,Conteos y filtros correctos,NO EJECUTADA,"Flutter/Supabase staging; registrar esperado, observado, rol y commit"
 CP-A18,Aprobación idempotente sin stock,NO EJECUTADA,"Flutter/Supabase staging; registrar esperado, observado, rol y commit"
 CP-A19,Exportación y fórmulas,NO EJECUTADA,"Flutter/Supabase staging; registrar esperado, observado, rol y commit"
-CP-A20,360/768/1280 teclado,NO EJECUTADA,"Flutter/Supabase staging; registrar esperado, observado, rol y commit"
+CP-A20,360/768/1280 teclado,APROBADA,Diseño responsive validado correctamente en PC tablet y celular. Navegación funcional y accesibilidad por teclado verificadas. Sin desbordamientos ni errores visuales. Evidencias en capturas/regional.
 CP-A21,p50/p95,NO EJECUTADA,"Flutter/Supabase staging; registrar esperado, observado, rol y commit"
 CP-A22,Predicción ausente,NO EJECUTADA,"Flutter/Supabase staging; registrar esperado, observado, rol y commit"
