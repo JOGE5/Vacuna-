@@ -35,6 +35,7 @@ create table operaciones_privadas.solicitudes_reposicion (
  check(estado not in ('Despachada','Parcial','Recibida') or
   (despachadas is not null and despachador_id is not null and despachado_en is not null and btrim(referencia_externa)<>''))
 );
+alter table operaciones_privadas.solicitudes_reposicion add column motivo_decision text;
 create table operaciones_privadas.recepciones (
  id uuid primary key,
  solicitud_id uuid not null references operaciones_privadas.solicitudes_reposicion(id),
@@ -78,6 +79,21 @@ $$;
 -- Un despacho por solicitud y varias recepciones. Solo las cantidades aceptadas
 -- ingresan al lote; las retenidas/rechazadas quedan en el registro de recepción.
 -- p_datos es un contrato JSON tipado mediante cast; ningún actor viene del cliente.
+-- Depositario de permisos de los dos clientes sobre la misma reposición.
+create function operaciones_privadas.puede_reponer(p_accion text,p_centro bigint)
+returns boolean language sql stable security definer set search_path='' as $$
+  select operaciones_privadas.sede_asignada(p_centro) and exists (
+    select 1 from public.perfiles p where p.id = auth.uid() and p.activo and (
+      (p_accion = 'consultar' and p.rol in ('Coordinador','Responsable de sede','Personal de salud'))
+      or (coalesce(auth.jwt()->>'aal','')='aal2' and (
+        (p_accion in ('aprobar','despachar') and p.rol='Coordinador')
+        or (p_accion in ('solicitar','recibir') and p.rol in ('Responsable de sede','Personal de salud'))
+      ))
+    )
+  )
+$$;
+revoke all on function operaciones_privadas.puede_reponer(text,bigint) from public,anon,authenticated;
+
 create function operaciones_privadas.reposicion(p_accion text,p_id uuid,p_datos jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
@@ -90,23 +106,26 @@ declare
  rec uuid; lote bigint; motivo text; ref text;
  acumulado bigint; recibido bigint;
 begin
- if actor is null or not public.es_personal() or p_id is null then
+ if actor is null or p_id is null then
    raise exception 'Operación no autorizada' using errcode='42501';
  end if;
  -- Bloqueo por solicitud incluso antes de crearla.
  perform pg_advisory_xact_lock(hashtextextended('sal-reposicion:'||p_id::text,0));
  select * into s from operaciones_privadas.solicitudes_reposicion where id=p_id for update;
- if s.id is not null and not operaciones_privadas.autorizado(s.centro_id) then
+ if s.id is not null and not operaciones_privadas.puede_reponer(p_accion,s.centro_id) then
    raise exception 'Sede no autorizada' using errcode='42501';
  end if;
  if p_accion='solicitar' then
    c:=(p_datos->>'centro_id')::bigint;
    pr:=(p_datos->>'producto_id')::bigint;
    n:=(p_datos->>'cantidad')::integer;
-   if c is null or not operaciones_privadas.autorizado(c) then
+   if c is null or not operaciones_privadas.puede_reponer(p_accion,c) then
      raise exception 'Sede no autorizada' using errcode='42501';
    end if;
-   if pr is null or n is null or n<=0 or not exists
+   if not exists (select 1 from public.centros where id=c and abierto and verificado) then
+     raise exception 'Sede no disponible o pendiente de verificación';
+   end if;
+   if pr is null or n is null or n not between 1 and 1000000 or not exists
      (select 1 from operaciones_privadas.productos where id=pr and estado='Aprobado') then
      raise exception 'Producto no aprobado o cantidad inválida';
    end if;
@@ -121,19 +140,19 @@ begin
  elsif p_accion='consultar' then
    null;
  elsif p_accion='aprobar' then
-   if not public.es_admin() then raise exception 'Requiere aprobación administrativa' using errcode='42501'; end if;
    n:=(p_datos->>'cantidad')::integer;
+   motivo:=btrim(coalesce(p_datos->>'motivo',''));
+   if length(motivo) not between 3 and 250 then raise exception 'Motivo de decisión inválido'; end if;
    if n is null or n<0 or n>s.solicitadas then raise exception 'Cantidad aprobada inválida'; end if;
    if s.estado='Solicitada' then
      update operaciones_privadas.solicitudes_reposicion
-     set aprobadas=n,aprobador_id=actor,aprobado_en=now(),
+     set aprobadas=n,aprobador_id=actor,aprobado_en=now(),motivo_decision=motivo,
        estado=case when n=0 then 'Rechazada' else 'Aprobada' end
      where id=p_id returning * into s;
-   elsif s.aprobadas is distinct from n or s.aprobador_id is distinct from actor then
+   elsif s.aprobadas is distinct from n or s.aprobador_id is distinct from actor or s.motivo_decision is distinct from motivo then
      raise exception 'Aprobación ya registrada o incompatible';
    end if;
  elsif p_accion='despachar' then
-   if not public.es_admin() then raise exception 'Requiere despacho administrativo' using errcode='42501'; end if;
    n:=(p_datos->>'cantidad')::integer;
    ref:=btrim(coalesce(p_datos->>'referencia_externa',''));
    if n is null or n<=0 or s.aprobadas is null or n>s.aprobadas or ref='' then

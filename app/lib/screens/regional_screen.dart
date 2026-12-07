@@ -26,7 +26,7 @@ class _RegionalScreenState extends State<RegionalScreen> {
   String? error;
   String? loadedFor;
   bool? aal2;
-  List<Map<String, dynamic>> centers = [], rows = [], accounts = [], requests = [], alerts = [], audit = [], predictions = [];
+  List<Map<String, dynamic>> centers = [], rows = [], accounts = [], requests = [], alerts = [], audit = [];
   Map<String, dynamic>? dashboard;
   AppStore get store => StoreScope.of(context);
   bool get demo => store is! SupabaseAppStore;
@@ -54,7 +54,7 @@ class _RegionalScreenState extends State<RegionalScreen> {
 
   Future<void> refresh() async {
     final g = ++generation;
-    setState(() { busy = !demo; error = null; dashboard = null; rows = []; centers = []; accounts = []; requests = []; alerts = []; audit = []; predictions = []; aal2 = null; });
+    setState(() { busy = !demo; error = null; dashboard = null; rows = []; centers = []; accounts = []; requests = []; alerts = []; audit = []; aal2 = null; });
     if (demo) {
       final d = RegionalDemo.of(store);
       final m = d.metrics(municipality, center, days);
@@ -70,7 +70,7 @@ class _RegionalScreenState extends State<RegionalScreen> {
       final scoped = list(await client.rpc('regional_centros'));
       final assurance = await client.rpc('regional_aal2') == true;
       Map<String,dynamic>? metrics;
-      List<Map<String,dynamic>> people = [], queue = [], notices = [], history = [], forecasts = [];
+      List<Map<String,dynamic>> people = [], queue = [], notices = [], history = [];
       if (role == 'Coordinador') {
         final now = DateTime.now();
         metrics = Map<String,dynamic>.from(await client.rpc('regional_dashboard', params: {
@@ -79,7 +79,6 @@ class _RegionalScreenState extends State<RegionalScreen> {
         }) as Map);
         queue = list(await client.rpc('regional_bandeja'));
         notices = list(await client.rpc('regional_alertas_lista'));
-        forecasts = list(await client.rpc('regional_pronosticos_lista'));
       } else if (role == 'Responsable de sede') {
         queue = list(await client.rpc('regional_bandeja'));
       } else if (assurance) {
@@ -89,7 +88,7 @@ class _RegionalScreenState extends State<RegionalScreen> {
       if (!mounted || g != generation || store.currentUser.id != account || !store.signedIn) return;
       setState(() {
         centers = scoped; dashboard = metrics; rows = metrics == null ? [] : list(metrics['sedes']);
-        accounts = people; requests = queue; alerts = notices; audit = history; predictions=forecasts; aal2 = assurance; busy = false;
+        accounts = people; requests = queue; alerts = notices; audit = history; aal2 = assurance; busy = false;
       });
     } catch (_) {
       if (mounted && g == generation) setState(() { busy = false; error = 'No se pudo verificar el acceso o consultar el backend. Comprueba la migración, la sesión y la conexión de staging.'; });
@@ -98,25 +97,11 @@ class _RegionalScreenState extends State<RegionalScreen> {
 
   Future<void> _mfa() async {
     try {
-      final factors = await client.auth.mfa.listFactors();
-      if (!mounted) return;
-      if (factors.totp.where((f)=>f.status.name=='verified').isEmpty) {
-        final enrolled = await client.auth.mfa.enroll(factorType: FactorType.totp, friendlyName: 'VacunaPlus');
-        if (!mounted) return;
-        final secret = enrolled.totp?.secret;
-        if (secret == null) throw StateError('Factor no disponible');
-        final code = await showDialog<String>(context:context,builder:(_)=>_TotpDialog(secret:secret));
-        if (code == null) { await client.auth.mfa.unenroll(enrolled.id); return; }
-        await client.auth.mfa.challengeAndVerify(factorId:enrolled.id,code:code);
-        if(mounted)await refresh();
-        return;
-      }
-      final factor = factors.totp.firstWhere((f)=>f.status.name=='verified');
-      final code = await showDialog<String>(context: context, builder: (_) => const _TotpDialog());
-      if (code == null || !mounted) return;
-      await client.auth.mfa.challengeAndVerify(factorId: factor.id, code: code);
+      await verifyRegionalTotp(context, client);
       if (mounted) await refresh();
-    } catch (_) { if (mounted) setState(() => error = 'No fue posible verificar el autenticador. Reintenta o consulta el procedimiento de recuperación.'); }
+    } catch (_) {
+      if (mounted) setState(() => error = 'No fue posible verificar el autenticador. Reintenta o consulta el procedimiento de recuperación.');
+    }
   }
 
   Future<void> action(String rpc, Map<String,dynamic> params) async {
@@ -185,6 +170,16 @@ class _RegionalScreenState extends State<RegionalScreen> {
             Text('${s.currentUser.name} · ${demo ? 'Demostración local' : s.currentUser.role}'),
             const SizedBox(height: 16),
             if (demo) Card(color: const Color(0xFFFFF4D9), elevation: 0, child: Padding(padding: const EdgeInsets.all(16),child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [const Text('MODO DEMOSTRACIÓN · Datos sintéticos; cambios locales durante esta ejecución.'), TextButton(onPressed: () => setState(() {previewIdentity = !previewIdentity; tab=0;}),child: Text(identity ? 'Ver coordinación (demo)' : 'Ver identidades (demo)'))]))),
+            if (!demo && const ['localhost', '127.0.0.1', '10.0.2.2']
+                .contains(Uri.tryParse(VacunaSupabase.url)?.host))
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('Supabase local · datos sintéticos de prueba'),
+              ),
+            if (siteManager) Wrap(children: [
+              TextButton(onPressed: () => Navigator.pushNamed(context, '/vaccination'), child: const Text('Registro sanitario')),
+              TextButton(onPressed: () => Navigator.pushNamed(context, '/inventory'), child: const Text('Inventario de sede')),
+            ]),
             if (!demo && aal2 == false) Card(child: Padding(padding: const EdgeInsets.all(16),child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [const Text('Sesión AAL1: operaciones sensibles bloqueadas.'), TextButton(onPressed: busy ? null : _mfa,child: const Text('Verificar autenticador TOTP'))]))),
             if (busy) const LinearProgressIndicator(),
             if (error != null) Card(child: Padding(padding: const EdgeInsets.all(16),child: Text(error!))),
@@ -204,12 +199,45 @@ class _RegionalScreenState extends State<RegionalScreen> {
         if (expanded) const Expanded(child: Padding(padding: EdgeInsets.only(left: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('VacunaPlus', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text('PLATAFORMA REGIONAL', style: TextStyle(color: Color(0xFFB7D9C5), fontSize: 10, letterSpacing: 0.6))])))
       ])),
       const SizedBox(height: 24),
-      for (int i = 0; i < labels.length; i++) Padding(padding: const EdgeInsets.only(bottom: 6), child: Material(
-        color: selected == i ? const Color(0xFF267C57) : Colors.transparent,
-        borderRadius: BorderRadius.circular(9),
-        child: InkWell(borderRadius: BorderRadius.circular(9), onTap: () {setState(() => tab = i); if (closeDrawer) Navigator.pop(context);},
-          child: Tooltip(message: labels[i], child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14), child: Row(children: [Icon(icons[i], color: Colors.white, size: 23), if (expanded) Expanded(child: Padding(padding: const EdgeInsets.only(left: 12), child: Text(labels[i], style: TextStyle(color: Colors.white, fontWeight: selected == i ? FontWeight.w700 : FontWeight.w400))))])))),
-      )),
+      for (int i = 0; i < labels.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Material(
+            color: selected == i ? const Color(0xFF267C57) : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+            child: Semantics(
+              button: true,
+              selected: selected == i,
+              label: labels[i],
+              child: InkWell(
+                borderRadius: BorderRadius.circular(9),
+                onTap: () {
+                  setState(() => tab = i);
+                  if (closeDrawer) Navigator.pop(context);
+                },
+                child: ExcludeSemantics(
+                  child: Tooltip(
+                    message: labels[i],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                      child: Row(children: [
+                        Icon(icons[i], color: Colors.white, size: 23),
+                        if (expanded)
+                          Expanded(child: Padding(
+                            padding: const EdgeInsets.only(left: 12),
+                            child: Text(labels[i], style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: selected == i ? FontWeight.w700 : FontWeight.w400,
+                            )),
+                          )),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       if (expanded) const Padding(padding: EdgeInsets.all(14), child: Text('LA PAZ · EL ALTO', style: TextStyle(color: Color(0xFFB7D9C5), fontSize: 11, letterSpacing: 1)))
     ]),
   );
@@ -219,27 +247,119 @@ class _RegionalScreenState extends State<RegionalScreen> {
       case 'Resumen': return identity ? _identitySummary() : _dashboard();
       case 'Establecimientos': return _records(centers, (r) => '${r['nombre']} · ${r['municipio'] ?? 'Municipio sin verificar'}', (r) => 'ID ${r['id']} • Código: ${r['codigo_oficial'] ?? 'Pendiente'}\n${r['horario']} • ${r['verificado']==true ? 'Verificado' : 'Pendiente de verificación'}', (r)=>TextButton(onPressed: aal2==true && !identity ? ()=>_editCenter(r) : null,child:const Text('Editar directorio')));
       case 'Cuentas': return Column(crossAxisAlignment: CrossAxisAlignment.start,children: [FilledButton.icon(onPressed: aal2==true ? _invite : null, icon: const Icon(Icons.person_add),label: const Text('Invitar personal')),const SizedBox(height:12),_records(accounts,(r) => '${r['nombre']} · ${r['rol']}',(r) => '${r['centro']} • ${r['activo']==true ? 'Activa' : r['pendiente']==true ? 'Invitación pendiente' : 'Inactiva'}', (r) => demo && r['pendiente']==true ? TextButton(onPressed:()=>_activateDemo(r),child:const Text('Simular aceptación del titular')) : r['activo']==true ? Wrap(children:[TextButton(onPressed:aal2!=true?null:()=>action('regional_asignar_rol',{'p_id':r['id'],'p_rol':r['rol']=='Personal de salud'?'Responsable de sede':'Personal de salud'}),child:const Text('Cambiar rol de sede')),TextButton(onPressed: aal2!=true ? null : () async { final m=await reason('Desactivar cuenta'); if(m!=null) await action('regional_desactivar',{'p_id':r['id'],'p_motivo':m}); },child: const Text('Desactivar'))]) : null)]);
-      case 'Reposición': return siteManager ? Column(children:[FilledButton(onPressed:aal2==true?_requestStock:null,child:const Text('Solicitar reposición')),_records(requests,(r)=>'${r['vacuna']} · ${r['centro']}',(r)=>'${r['cantidad']} dosis · ${r['estado']}',(r)=>r['estado']=='Despachada'?TextButton(onPressed:aal2==true?()=>_receive(r):null,child:const Text('Confirmar recepción física')):null)]) : _records(requests,(r) => '${r['vacuna']} · ${r['centro']}',(r) => '${r['cantidad']} dosis • ${r['estado']} • Solicitud ${r['id']}',(r) => r['estado']=='Aprobada' ? TextButton(onPressed: aal2==true ? ()=>action('regional_despachar',{'p_id':r['id']}) : null,child:const Text('Registrar despacho')) : r['estado']!='Pendiente' ? null : Wrap(children: [TextButton(onPressed: aal2!=true ? null : () => _decide(r,true),child: const Text('Aprobar')),TextButton(onPressed: aal2!=true ? null : () => _decide(r,false),child: const Text('Rechazar'))]));
+      case 'Reposición': return siteManager ? Column(children:[FilledButton(onPressed:aal2==true?_requestStock:null,child:const Text('Solicitar reposición')),_records(requests,(r)=>'${r['vacuna']} · ${r['centro']}',(r)=>'${r['cantidad']} dosis · ${r['estado']}',(r)=>['Despachada','Parcial'].contains(r['estado'])?TextButton(onPressed:aal2==true?()=>_receive(r):null,child:const Text('Confirmar recepción física')):null)]) : _records(requests,(r) => '${r['vacuna']} · ${r['centro']}',(r) => '${r['cantidad']} dosis • ${r['estado']} • Solicitud ${r['id']}',(r) => r['estado']=='Aprobada' ? TextButton(onPressed: aal2==true ? ()=>_dispatch(r) : null,child:const Text('Registrar despacho')) : r['estado']!='Pendiente' ? null : Wrap(children: [TextButton(onPressed: aal2!=true ? null : () => _decide(r,true),child: const Text('Aprobar')),TextButton(onPressed: aal2!=true ? null : () => _decide(r,false),child: const Text('Rechazar'))]));
       case 'Alertas': return Column(children:[FilledButton(onPressed:aal2==true?()=>action('regional_generar_alertas',{}):null,child:const Text('Comprobar alertas')),_records(alerts,(r) => '${r['tipo']} · ${r['centro']}',(r) => '${r['estado']}',(r) => r['estado']=='Resuelta' ? null : TextButton(onPressed: aal2!=true ? null : () => action('regional_alerta_estado',{'p_id':r['id'],'p_estado':r['estado']=='Abierta' ? 'Reconocida' : 'Resuelta'}),child: Text(r['estado']=='Abierta' ? 'Reconocer' : 'Resolver')))]);
       case 'Reportes': return Column(crossAxisAlignment: CrossAxisAlignment.start,children:[_dashboard(),const SizedBox(height:12),FilledButton.icon(onPressed: dashboard==null ? null : export,icon: const Icon(Icons.download),label: const Text('Exportar CSV agregado'))]);
-      case 'Predicción': return demo ? _records(SimulatedPrediction.days.map((d)=><String,dynamic>{'dia':d.name,'personas':d.people}).toList(),(r)=>'${r['dia']} · simulación',(r)=>'${r['personas']} personas (dato ilustrativo)') : predictions.isEmpty ? const Card(child: Padding(padding: EdgeInsets.all(20),child: Text('Sin pronósticos publicados por el área ML. No se fabrican proyecciones.'))) : _records(predictions,(r)=>'${r['centro']} · ${r['indicador']}',(r)=>'Proyección: ${r['valor']} ${r['unidad']} · ${r['modelo']} ${r['version']}\nCorte: ${r['corte']} · Horizonte: ${r['horizonte_inicio']} a ${r['horizonte_fin']}\nIntervalo: ${r['limite_inferior'] ?? 'No disponible'} – ${r['limite_superior'] ?? 'No disponible'}');
+      case 'Predicción': return demo
+        ? _records(SimulatedPrediction.days.map((d)=><String,dynamic>{'dia':d.name,'personas':d.people}).toList(),(r)=>'${r['dia']} · simulación',(r)=>'${r['personas']} personas (dato ilustrativo)')
+        : Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Sin pronósticos aprobados disponibles por sede.'),
+              TextButton(onPressed: () => Navigator.pushNamed(context, '/predictive-analysis'),
+                child: const Text('Abrir motor predictivo')),
+            ],
+          )));
       default: return _records(audit,(r) => '${r['accion']} • ${r['resultado']}',(r) => '${r['fecha']}\nEntidad: ${r['entidad']}\nCorrelación: ${r['correlacion']}');
     }
   }
 
   Future<void> _requestStock() async {
+    final selectedSite = await _pick(centers, 'Seleccionar sede', 'nombre');
+    if (selectedSite == null || !mounted) return;
     try {
-      final vaccines=list(await client.from('vacunas').select('id,nombre'));
-      if(!mounted||centers.isEmpty||vaccines.isEmpty)return;
-      int c=centers.first['id'] as int,v=vaccines.first['id'] as int; final amount=TextEditingController();
-      final ok=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:const Text('Solicitar reposición'),content:Column(mainAxisSize:MainAxisSize.min,children:[DropdownButton<int>(isExpanded:true,value:c,items:centers.map((x)=>DropdownMenuItem(value:x['id'] as int,child:Text('${x['nombre']}'))).toList(),onChanged:(x)=>update(()=>c=x!)),DropdownButton<int>(isExpanded:true,value:v,items:vaccines.map((x)=>DropdownMenuItem(value:x['id'] as int,child:Text('${x['nombre']}'))).toList(),onChanged:(x)=>update(()=>v=x!)),TextField(controller:amount,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Cantidad de dosis'))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Enviar'))])));
-      final n=int.tryParse(amount.text);amount.dispose();if(ok==true&&n!=null&&mounted)await action('regional_solicitar',{'p_centro':c,'p_vacuna':v,'p_cantidad':n});
-    }catch(_){if(mounted)setState(()=>error='No se pudo preparar la solicitud.');}
+      final products = list(await client.rpc('regional_productos_reposicion', params: {'p_centro': selectedSite}));
+      if (!mounted) return;
+      final selectedProduct = await _pick(products, 'Seleccionar producto y presentación', 'nombre');
+      if (selectedProduct == null || !mounted) return;
+      final data = await _stockInput('Solicitar reposición', ['Cantidad de dosis', 'Referencia de solicitud']);
+      final quantity = int.tryParse(data?['Cantidad de dosis'] ?? '');
+      if (data == null || quantity == null || quantity <= 0 || !mounted) return;
+      await action('sal_reposicion_referencia', {
+        'p_accion': 'solicitar', 'p_referencia': data['Referencia de solicitud'],
+        'p_datos': {'centro_id': selectedSite, 'producto_id': selectedProduct, 'cantidad': quantity},
+      });
+    } catch (_) {
+      if (mounted) setState(() => error = 'No se pudo preparar la solicitud.');
+    }
   }
-  Future<void> _receive(Map<String,dynamic> r) async {
-    try {final lots=list(await client.rpc('regional_lotes_recepcion',params:{'p_id':r['id']}));if(!mounted)return;if(lots.isEmpty){setState(()=>error='No hay un lote vigente compatible. Coordina el registro físico del lote.');return;}
-      final id=await showDialog<int>(context:context,builder:(ctx)=>SimpleDialog(title:const Text('Confirma el lote físicamente recibido'),children:lots.map((l)=>SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,l['id'] as int),child:Text('${l['codigo']} · vence ${l['vence']}'))).toList()));if(id!=null&&mounted)await action('regional_recibir',{'p_id':r['id'],'p_lote':id});
-    }catch(_){if(mounted)setState(()=>error='Recepción no disponible.');}
+
+  Future<int?> _pick(List<Map<String,dynamic>> rows, String title, String label) {
+    if (rows.isEmpty) {
+      setState(() => error = 'Sin opciones autorizadas para esta operación.');
+      return Future.value();
+    }
+    return showDialog<int>(context: context, builder: (ctx) => SimpleDialog(
+      title: Text(title),
+      children: rows.map((row) => SimpleDialogOption(
+        onPressed: () => Navigator.pop(ctx, row['id'] as int),
+        child: Text('${row[label]}'),
+      )).toList(),
+    ));
+  }
+
+  Future<Map<String,String>?> _stockInput(String title, List<String> labels) async {
+    final controllers = {for (final label in labels) label: TextEditingController()};
+    try {
+      return await showDialog<Map<String,String>>(context: context, builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final entry in controllers.entries) TextField(
+            decoration: InputDecoration(labelText: entry.key),
+            controller: entry.value,
+          ),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, controllers.map(
+            (label, controller) => MapEntry(label, controller.text.trim()))), child: const Text('Confirmar')),
+        ],
+      ));
+    } finally {
+      for (final controller in controllers.values) {
+        controller.dispose();
+      }
+    }
+  }
+
+  Future<void> _dispatch(Map<String,dynamic> row) async {
+    if (demo) {
+      await action('regional_despachar', {'p_id': row['id']});
+      return;
+    }
+    final data = await _stockInput('Registrar despacho externo', ['Cantidad de dosis', 'Referencia externa']);
+    final quantity = int.tryParse(data?['Cantidad de dosis'] ?? '');
+    if (data == null || quantity == null || quantity <= 0 || !mounted) return;
+    await action('sal_reposicion', {
+      'p_accion': 'despachar', 'p_id': row['id'],
+      'p_datos': {'cantidad': quantity, 'referencia_externa': data['Referencia externa']},
+    });
+  }
+
+  Future<void> _receive(Map<String,dynamic> row) async {
+    try {
+      final lots = list(await client.rpc('regional_lotes_recepcion', params: {'p_id': row['id']}));
+      if (!mounted) return;
+      final lot = await _pick(lots, 'Confirma el lote físicamente recibido', 'codigo');
+      if (lot == null || !mounted) return;
+      final data = await _stockInput('Registrar recepción', [
+        'Referencia de recepción', 'Aceptadas', 'Retenidas', 'Rechazadas', 'Motivo de diferencia',
+      ]);
+      if (data == null || !mounted) return;
+      await action('sal_reposicion_referencia', {
+        'p_accion': 'recibir', 'p_solicitud': row['id'],
+        'p_referencia': data['Referencia de recepción'],
+        'p_datos': {
+          'lote_id': lot,
+          'aceptadas': int.tryParse(data['Aceptadas']!),
+          'retenidas': int.tryParse(data['Retenidas']!),
+          'rechazadas': int.tryParse(data['Rechazadas']!),
+          'motivo': data['Motivo de diferencia'],
+        },
+      });
+    } catch (_) {
+      if (mounted) setState(() => error = 'Recepción no disponible.');
+    }
   }
 
   Future<void> _activateDemo(Map<String,dynamic> r) async {
@@ -261,12 +381,23 @@ class _RegionalScreenState extends State<RegionalScreen> {
     final hours=TextEditingController(text:r['horario'] as String?), code=TextEditingController(text:r['codigo_oficial'] as String?);
     String municipality=r['municipio']=='El Alto'?'El Alto':'La Paz';
     final ok=await showDialog<bool>(context:context,builder:(c)=>StatefulBuilder(builder:(c,update)=>AlertDialog(title:Text('Editar ${r['nombre']}'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:hours,decoration:const InputDecoration(labelText:'Horario')),TextField(controller:code,decoration:const InputDecoration(labelText:'Código oficial')),DropdownButton<String>(value:municipality,items:['La Paz','El Alto'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>update(()=>municipality=v!))]),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Guardar'))])));
-    final h=hours.text.trim(), co=code.text.trim();hours.dispose();code.dispose();if(ok==true&&mounted)await action('regional_editar_centro',{'p_id':r['id'],'p_horario':h,'p_codigo':co,'p_municipio':municipality});
+    final h=hours.text.trim(), co=code.text.trim();hours.dispose();code.dispose();if(ok==true&&mounted)await action('regional_editar_centro',{'p_id':r['id'],'p_horario':h,'p_codigo':co,'p_municipio':r['municipio'] ?? municipality});
   }
 
   Future<void> _decide(Map<String,dynamic> r,bool approve) async {
     final m = await reason(approve ? 'Aprobar reposición' : 'Rechazar reposición');
-    if (m != null) await action('regional_decidir',{'p_id':r['id'],'p_aprobar':approve,'p_motivo':m});
+    if (m == null || !mounted) return;
+    if (demo) {
+      await action('regional_decidir', {'p_id':r['id'], 'p_aprobar':approve, 'p_motivo':m});
+      return;
+    }
+    final data = approve ? await _stockInput('Cantidad aprobada', ['Cantidad de dosis']) : null;
+    final quantity = approve ? int.tryParse(data?['Cantidad de dosis'] ?? '') : 0;
+    if (quantity == null || !mounted) return;
+    await action('sal_reposicion', {
+      'p_accion': 'aprobar', 'p_id': r['id'],
+      'p_datos': {'cantidad': quantity, 'motivo': m},
+    });
   }
 
   Widget _identitySummary() => const Card(child: Padding(padding: EdgeInsets.all(20),child: Text('Administración de identidades • Las cuentas se limitan a las sedes asignadas. No existe acceso clínico automático. Invitación por correo; el titular define su contraseña. Las operaciones reales exigen MFA.')));
@@ -344,4 +475,26 @@ class _TotpDialogState extends State<_TotpDialog> {
     content: Column(mainAxisSize:MainAxisSize.min,children:[if(widget.secret!=null)...[const Text('Agrega manualmente esta clave a tu autenticador. No la compartas.'),SelectableText(widget.secret!)],TextField(controller: code, obscureText: true, keyboardType: TextInputType.number, maxLength: 6, autofocus: true, decoration: const InputDecoration(labelText:'Código del autenticador'))]),
     actions: [TextButton(onPressed: () => Navigator.pop(context),child: const Text('Cancelar')),FilledButton(onPressed: () { if(RegExp(r'^\d{6}$').hasMatch(code.text)) Navigator.pop(context,code.text); },child: const Text('Verificar'))],
   );
+}
+
+/// Usa el mismo desafío TOTP en coordinación y en el inventario de sede.
+Future<void> verifyRegionalTotp(BuildContext context, SupabaseClient client) async {
+  final factors = await client.auth.mfa.listFactors();
+  if (!context.mounted) return;
+  final verified = factors.totp.where((factor) => factor.status.name == 'verified');
+  if (verified.isNotEmpty) {
+    final code = await showDialog<String>(context: context, builder: (_) => const _TotpDialog());
+    if (code != null) await client.auth.mfa.challengeAndVerify(factorId: verified.first.id, code: code);
+    return;
+  }
+  final enrolled = await client.auth.mfa.enroll(factorType: FactorType.totp, friendlyName: 'VacunaPlus');
+  if (!context.mounted) return;
+  final secret = enrolled.totp?.secret;
+  if (secret == null) throw StateError('Factor no disponible');
+  final code = await showDialog<String>(context: context, builder: (_) => _TotpDialog(secret: secret));
+  if (code == null) {
+    await client.auth.mfa.unenroll(enrolled.id);
+  } else {
+    await client.auth.mfa.challengeAndVerify(factorId: enrolled.id, code: code);
+  }
 }

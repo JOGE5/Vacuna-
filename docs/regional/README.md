@@ -1,3 +1,5 @@
+> Esta entrega original corresponde a `c6dbd07`. La [revisión regional integrada](../integration/review-regional/README.md) usa el registro sanitario único y adjunta sus pruebas locales.
+
 # VacunaPlus — Coordinación regional v2
 
 Actualización incremental para el clon existente, basada en el ZIP original y los cinco documentos de Drive. No es una certificación ni una entrega validada para producción. No se ha accedido a una base remota, enviado correos reales ni modificado GitHub.

@@ -1,0 +1,6 @@
+{
+  "name": "vacunaplus-regional-local-e2e",
+  "private": true,
+  "scripts": { "test": "node --test browser.test.mjs" },
+  "devDependencies": { "playwright": "1.65.2" }
+}

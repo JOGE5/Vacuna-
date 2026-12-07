@@ -1,3 +1,5 @@
+> Este informe corresponde a `e5de140`. Para el esquema unificado y sus pruebas consulta la [revisión regional](../review-regional/README.md).
+
 # VacunaPlus en integration/testing
 
 Rama de revisión técnica con datos sanitarios sintéticos. El worktree se creó desde `origin/main` en `d1d549e`. Se fusionó primero Operación Sanitaria (`84b22a4`, merge `5eabccd`) y después Motor Predictivo (`2224cf5`, merge `f7bc069`). Git integró ambos sin conflictos de texto. La revisión de `app.dart`, `AppStore` y `PageShell` conservó las rutas operativas, el acceso predictivo por rol y el límite de ancho configurable. El alcance de la publicación es GitHub. Los candidatos permanecen fuera de `supabase/migrations` y las pruebas de SQL se ejecutaron en instancias locales desechables.

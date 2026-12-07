@@ -5,7 +5,6 @@ import 'core/supabase_config.dart';
 import 'screens/operational_vaccination_screen.dart';
 import 'screens/operational_logistics_screen.dart';
 import 'core/theme.dart';
-import 'core/supabase_app_store.dart';
 import 'screens/regional_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -81,7 +80,7 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
           final local = const ['localhost', '127.0.0.1', '10.0.2.2'].contains(host);
           if (pilot && local && store.signedIn && !store.isGuest &&
               store.currentUser.active &&
-              const ['Administrador', 'Personal de salud'].contains(store.currentUser.role)) {
+              const ['Responsable de sede', 'Personal de salud'].contains(store.currentUser.role)) {
             return OperationalVaccinationScreen(
               key: ValueKey(store.currentUser.id),
               rpc: (name, params) async =>
@@ -106,10 +105,11 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
           const pilot = bool.fromEnvironment('VACUNAPLUS_OPERATIONS_PILOT');
           if (pilot && const ['localhost', '127.0.0.1', '10.0.2.2'].contains(host) &&
               store.signedIn && !store.isGuest && store.currentUser.active &&
-              const ['Administrador', 'Personal de salud'].contains(store.currentUser.role)) {
+              const ['Responsable de sede', 'Personal de salud'].contains(store.currentUser.role)) {
             return OperationalLogisticsScreen(
               key: ValueKey(store.currentUser.id),
-              isAdmin: store.currentUser.role == 'Administrador',
+              isAdmin: false,
+              verifyMfa: () => verifyRegionalTotp(c, VacunaSupabase.client),
               rpc: (name, params) async =>
                   await VacunaSupabase.client.rpc(name, params: params),
             );
@@ -165,6 +165,30 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
         final regional = ['Administrador', 'Coordinador', 'Responsable de sede'].contains(s.currentUser.role);
         if (regional && (path == '/home' || path == '/regional')) {
           return const RegionalScreen();
+        }
+        final clinical = const ['Responsable de sede', 'Personal de salud']
+            .contains(s.currentUser.role);
+        if (clinical && (path == '/vaccination' || path == '/inventory')) {
+          return builder(context);
+        }
+        if (path == '/predictive-analysis' && s.canViewPredictiveAnalysis) {
+          return builder(context);
+        }
+        if (clinical && path == '/home') {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Operación sanitaria')),
+            body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Piloto conectado local con datos sintéticos.'),
+              TextButton(onPressed: () => Navigator.pushNamed(context, '/vaccination'),
+                child: const Text('Registrar vacunación')),
+              TextButton(onPressed: () => Navigator.pushNamed(context, '/inventory'),
+                child: const Text('Inventario de sede')),
+              TextButton(onPressed: () async {
+                await s.signOut();
+                if (context.mounted) Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+              }, child: const Text('Cerrar sesión')),
+            ])),
+          );
         }
         // Las pantallas heredadas leen/escriben fixtures locales; no presentarlas
         // como operaciones reales mientras no exista un contrato de backend.

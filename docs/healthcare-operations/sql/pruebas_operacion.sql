@@ -15,11 +15,11 @@ with x as (insert into operaciones_privadas.productos(vacuna_id,nombre_comercial
  values((select id from fixture where fixture.k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
  'ac000000-0000-4000-8000-000000000001',now()) returning id)
  insert into fixture select 'producto',id from x;
-with x as (insert into public.centros(nombre,direccion,horario,lat,lng)
- values ('TEST SAL sede A','Sintética','Prueba',0,0) returning id)
+with x as (insert into public.centros(nombre,direccion,horario,lat,lng,verificado)
+ values ('TEST SAL sede A','Sintética','Prueba',0,0,true) returning id)
  insert into fixture select 'a',id from x;
-with x as (insert into public.centros(nombre,direccion,horario,lat,lng)
- values ('TEST SAL sede B','Sintética','Prueba',0,0) returning id)
+with x as (insert into public.centros(nombre,direccion,horario,lat,lng,verificado)
+ values ('TEST SAL sede B','Sintética','Prueba',0,0,true) returning id)
  insert into fixture select 'b',id from x;
 insert into operaciones_privadas.personal_sede
  select 'ac000000-0000-4000-8000-000000000001'::uuid,id from fixture where fixture.k='a'
@@ -217,9 +217,10 @@ select set_config('request.jwt.claim.sub','',true);
 insert into operaciones_privadas.protocolos(producto_id,version,titulo,fuente,fecha_documento,estado,revisor_id,revisado_en)
  values((select id from fixture where fixture.k='producto'),'TEST-v1','TEST documento de prueba','TEST no clínico',current_date,'Aprobado','ac000000-0000-4000-8000-000000000001',now()),
  ((select id from fixture where fixture.k='producto'),'TEST-v2','TEST borrador oculto','TEST no clínico',current_date,'Borrador',null,null);
-update public.perfiles set rol='Administrador' where id='ac000000-0000-4000-8000-000000000002';
+update public.perfiles set rol='Coordinador' where id='ac000000-0000-4000-8000-000000000002';
 insert into operaciones_privadas.personal_sede values('ac000000-0000-4000-8000-000000000002',(select id from fixture where fixture.k='a'));
 set local role authenticated;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
 select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
 do $$
 declare k uuid:='ac400000-0000-4000-8000-000000000001';
@@ -235,7 +236,7 @@ begin
  r:=public.sal_reposicion('solicitar',k,jsonb_build_object('centro_id',a,'producto_id',p,'cantidad',10));
  if r->>'estado'<>'Solicitada' then raise exception 'Solicitud no registrada'; end if;
  begin
-   perform public.sal_reposicion('aprobar',k,'{"cantidad":8}');
+   perform public.sal_reposicion('aprobar',k,'{"cantidad":8,"motivo":"Prueba sintética"}');
    raise exception 'Aprobación no autorizada';
  exception when insufficient_privilege then null; end;
 end $$;
@@ -243,7 +244,7 @@ select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000002'
 do $$
 declare k uuid:='ac400000-0000-4000-8000-000000000001';
 begin
- perform public.sal_reposicion('aprobar',k,'{"cantidad":8}');
+ perform public.sal_reposicion('aprobar',k,'{"cantidad":8,"motivo":"Prueba sintética"}');
  perform public.sal_reposicion('despachar',k,'{"cantidad":7,"referencia_externa":"TEST-DESPACHO"}');
 end $$;
 select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);

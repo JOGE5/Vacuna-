@@ -1,3 +1,5 @@
+> En `integration/review-regional`, Supabase local aplica las migraciones sanitarias en orden al arrancar. La guía histórica de abajo describe `84b22a4`. Sigue el [procedimiento regional](../integration/review-regional/README.md) para reproducir la integración.
+
 # Piloto conectado de vacunación (solo datos sintéticos)
 
 Este recorrido no modifica la base remota. No es una aplicación clínica autorizada. La ruta /vaccination en modo conectado solo habilita el piloto con VACUNAPLUS_OPERATIONS_PILOT=true y URL local; el modo demo mantiene su recorrido anterior.

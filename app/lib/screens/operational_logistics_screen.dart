@@ -3,9 +3,10 @@ import '../core/healthcare_operations_repository.dart';
 import '../core/reorder_projection.dart';
 
 class OperationalLogisticsScreen extends StatefulWidget {
-  const OperationalLogisticsScreen({super.key, required this.rpc, required this.isAdmin});
+  const OperationalLogisticsScreen({super.key, required this.rpc, required this.isAdmin, this.verifyMfa});
   final OperationalRpc rpc;
   final bool isAdmin;
+  final Future<void> Function()? verifyMfa;
   @override
   State<OperationalLogisticsScreen> createState() => _OperationalLogisticsScreenState();
 }
@@ -127,12 +128,13 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
 
   Future<void> _manage(Map<String, dynamic> s, String action) async {
     final input = await _input(action == 'aprobar' ? 'Aprobar (0 = rechazar)' : 'Registrar despacho externo',
-      ['Cantidad', if (action == 'despachar') 'Referencia externa']);
+      ['Cantidad', if (action == 'despachar') 'Referencia externa' else 'Motivo de decisión']);
     if (input == null || !mounted) return;
     await _submit('sal_reposicion', {
       'p_accion': action, 'p_id': s['id'],
       'p_datos': {'cantidad': int.parse(input['Cantidad']!),
-        if (action == 'despachar') 'referencia_externa': input['Referencia externa']},
+        if (action == 'despachar') 'referencia_externa': input['Referencia externa']
+        else 'motivo': input['Motivo de decisión']},
     });
   }
 
@@ -290,6 +292,12 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
       appBar: AppBar(title: const Text('Operación sanitaria · piloto')),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
         const Text('Solo entorno local y datos sintéticos. No utilizar en atención clínica.'),
+        if (widget.verifyMfa != null)
+          OutlinedButton(onPressed: busy ? null : () => _run(() async {
+            await widget.verifyMfa!();
+            await _refresh();
+          }), child: const Text('Verificar autenticador TOTP')),
+
         if (busy) const LinearProgressIndicator(),
         if (message != null) Text(message!, style: TextStyle(color: failed ? Theme.of(context).colorScheme.error : null)),
         OutlinedButton(onPressed: busy ? null : () => _run(_refresh), child: const Text('Actualizar desde servidor')),

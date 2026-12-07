@@ -210,7 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (s is! SupabaseAppStore) { toast(context,'Las cuentas demo conservan sus credenciales de prueba.'); return; }
                         if(Validators.email(email.text)!=null){toast(context,'Escribe tu correo electrónico.');return;}
                         try { await VacunaSupabase.client.auth.resetPasswordForEmail(email.text.trim(),redirectTo:Uri.base.origin); } catch (_) { /* No enumerar cuentas. */ }
-                        if(mounted)toast(context,'Si la cuenta existe, recibirás instrucciones de recuperación.');
+                        if(context.mounted)toast(context,'Si la cuenta existe, recibirás instrucciones de recuperación.');
                       },
                       child: const Text('Olvidé mi contraseña'),
                     ),

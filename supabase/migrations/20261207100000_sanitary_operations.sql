@@ -7,8 +7,9 @@ revoke all on schema operaciones_privadas from public, anon, authenticated;
 grant usage on schema operaciones_privadas to authenticated;
 
 create table operaciones_privadas.personal_sede (
-  perfil_id uuid not null references public.perfiles(id),
+  perfil_id uuid not null references public.perfiles(id) on delete cascade,
   centro_id bigint not null references public.centros(id),
+  activo boolean not null default true,
   primary key (perfil_id, centro_id)
 );
 -- La asignación de pacientes a sede debe ser revisada por coordinación.
@@ -82,15 +83,19 @@ alter table public.movimientos add column unidad text not null default 'dosis' c
 create index lotes_fefo_operativo_idx on public.lotes (centro_id, vacuna_id, vence, id)
   where estado_operativo = 'Habilitado' and cantidad > 0;
 
-create function operaciones_privadas.autorizado(p_centro bigint) returns boolean
-language sql stable security definer set search_path = ''
-as $$
+create function operaciones_privadas.sede_asignada(p_centro bigint) returns boolean
+language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.perfiles p
     join operaciones_privadas.personal_sede s on s.perfil_id = p.id
-    where p.id = auth.uid() and p.activo
-      and p.rol in ('Administrador','Personal de salud') and s.centro_id = p_centro
+    where p.id = auth.uid() and p.activo and s.activo and s.centro_id = p_centro
   )
+$$;
+revoke all on function operaciones_privadas.sede_asignada(bigint) from public, anon, authenticated;
+
+create function operaciones_privadas.autorizado(p_centro bigint) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.es_personal() and operaciones_privadas.sede_asignada(p_centro)
 $$;
 revoke all on function operaciones_privadas.autorizado(bigint) from public, anon, authenticated;
 grant execute on function operaciones_privadas.autorizado(bigint) to authenticated;

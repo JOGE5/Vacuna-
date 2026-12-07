@@ -11,8 +11,8 @@ begin
  end if;
  insert into public.vacunas(nombre) values('TEST PILOTO - NO CLÍNICO')
  returning id into v;
- insert into public.centros(nombre,direccion,horario,lat,lng)
- values('TEST PILOTO - SEDE SINTÉTICA','Sin dirección real','Prueba',0,0)
+ insert into public.centros(nombre,direccion,horario,lat,lng,verificado)
+ values('TEST PILOTO - SEDE SINTÉTICA','Sin dirección real','Prueba',0,0,true)
  returning id into c;
  insert into operaciones_privadas.personal_sede values(actor,c),('22222222-2222-4222-8222-222222222222',c);
  insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
