@@ -1,0 +1,20 @@
+{
+  "version": "selection-exploration-v1",
+  "baseline": "seasonal_naive",
+  "candidate_order": [
+    "seasonal_profile",
+    "ets_additive",
+    "holt_winters_damped",
+    "rf_original",
+    "rf_normalized",
+    "rf_recent_window",
+    "rf_recent_weight",
+    "rf_seasonal_residual"
+  ],
+  "window_count": 3,
+  "minimum_pairs": 20,
+  "minimum_coverage": 0.8,
+  "minimum_improvement": 0.05,
+  "required_winning_windows": 2,
+  "maximum_window_loss": 0.1
+}
