@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/healthcare_operations_repository.dart';
+import '../core/reorder_projection.dart';
 
 class OperationalLogisticsScreen extends StatefulWidget {
   const OperationalLogisticsScreen({super.key, required this.rpc, required this.isAdmin});
@@ -59,28 +60,34 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
   }
 
   Future<Map<String, String>?> _input(String title, List<String> labels) async {
-    final controllers = {for (final label in labels) label: TextEditingController()};
+    final values = <String, String>{};
     final key = GlobalKey<FormState>();
-    try {
-      return await showDialog<Map<String, String>>(
+    return showDialog<Map<String, String>>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(title),
           content: SingleChildScrollView(child: Form(key: key, child: Column(
             mainAxisSize: MainAxisSize.min,
             children: labels.map((label) {
-              final number = ['Cantidad', 'Aceptadas', 'Retenidas', 'Rechazadas', 'Contadas'].contains(label);
+              final decimal = label == 'Consumo diario medio';
+              final number = decimal || ['Cantidad', 'Aceptadas', 'Retenidas', 'Rechazadas', 'Contadas',
+                'Plazo en días', 'Stock de seguridad', 'Utilizables', 'Entrantes confirmadas', 'Comprometidas'].contains(label);
               return TextFormField(
-                controller: controllers[label],
+                onSaved: (v) => values[label] = v?.trim() ?? '',
                 decoration: InputDecoration(labelText: label),
-                keyboardType: number ? TextInputType.number : TextInputType.text,
+                keyboardType: number ? TextInputType.numberWithOptions(decimal: decimal) : TextInputType.text,
                 validator: (value) {
                   final text = value?.trim() ?? '';
+                  if (decimal) {
+                    final n = double.tryParse(text.replaceAll(',', '.'));
+                    return n == null || !n.isFinite || n < 0 ? 'Número no negativo requerido' : null;
+                  }
                   if (number) {
                     final n = int.tryParse(text);
                     return n == null || n < 0 || n > 2147483647 ? 'Entero no negativo requerido' : null;
                   }
                   if (label == 'Motivo de diferencia') return null;
+                  if (label == 'Documento exacto') return text.length < 5 || text.length > 25 ? 'Entre 5 y 25 caracteres' : null;
                   if (text.length < 4 || text.length > 80) return 'Entre 4 y 80 caracteres';
                   return null;
                 },
@@ -91,15 +98,13 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
             FilledButton(onPressed: () {
               if (key.currentState!.validate()) {
-                Navigator.pop(ctx, {for (final e in controllers.entries) e.key: e.value.text.trim()});
+                key.currentState!.save();
+                Navigator.pop(ctx, Map<String, String>.of(values));
               }
             }, child: const Text('Revisé los datos · enviar')),
           ],
         ),
       );
-    } finally {
-      for (final controller in controllers.values) { controller.dispose(); }
-    }
   }
 
   Future<void> _submit(String function, Map<String, dynamic> params) => _run(() async {
@@ -186,6 +191,78 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
     }
   });
 
+  Future<void> _noVaccination() async {
+    final c = center;
+    if (c == null) return;
+    final input = await _input('Atención sin vacunación',
+        ['Documento exacto', 'Referencia única de atención']);
+    if (!mounted || input == null) return;
+    await _run(() async {
+      final patient = await widget.rpc('sal_piloto_contexto', {
+        'p_documento': input['Documento exacto'], 'p_centro': c,
+      });
+      final reasons = (await widget.rpc('sal_motivos_no_vacunacion', {'p_centro': c}) as List);
+      if (!mounted) return;
+      if (patient == null || reasons.isEmpty) {
+        setState(() => message = 'No hay paciente autorizado o motivos aprobados.');
+        return;
+      }
+      int? chosen;
+      bool identity = false;
+      final selected = await showDialog<int>(context: context, builder: (ctx) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          title: const Text('Confirmar no vacunación sintética'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            CheckboxListTile(value: identity, title: Text('Identidad verificada: ${(patient as Map)['nombre']}'),
+              onChanged: (v) => update(() => identity = v ?? false)),
+            DropdownButton<int>(isExpanded: true, value: chosen, hint: const Text('Motivo aprobado'),
+              items: reasons.map((r) => DropdownMenuItem<int>(value: r['id'] as int,
+                child: Text('${r['descripcion']}', overflow: TextOverflow.ellipsis))).toList(),
+              onChanged: (v) => update(() => chosen = v)),
+            const Text('No se descontará ninguna dosis. El motivo lo selecciona el personal autorizado.'),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            FilledButton(onPressed: identity && chosen != null ? () => Navigator.pop(ctx, chosen) : null,
+              child: const Text('Registrar atención')),
+          ],
+        ),
+      ));
+      if (!mounted || selected == null) return;
+      final result = Map<String, dynamic>.from(await widget.rpc('sal_no_vacunacion_referencia', {
+        'p_referencia': input['Referencia única de atención'], 'p_paciente': (patient as Map)['paciente_id'],
+        'p_centro': c, 'p_motivo': selected,
+      }) as Map);
+      if (result['estado'] != 'No vacunada') throw StateError('Sin confirmación');
+      await _refresh();
+      if (mounted) setState(() => message = 'Atención sin vacunación confirmada. Inventario sin cambios.');
+    });
+  }
+
+  Future<void> _projection() async {
+    final input = await _input('Parámetros de reposición (dosis)', [
+      'Consumo diario medio', 'Plazo en días', 'Stock de seguridad', 'Utilizables',
+      'Entrantes confirmadas', 'Comprometidas',
+    ]);
+    if (!mounted || input == null) return;
+    final p = ReorderProjection.calculate(
+      meanDaily: double.tryParse(input['Consumo diario medio']!.replaceAll(',', '.')),
+      leadDays: int.tryParse(input['Plazo en días']!),
+      safety: int.tryParse(input['Stock de seguridad']!),
+      usable: int.tryParse(input['Utilizables']!),
+      confirmedIncoming: int.tryParse(input['Entrantes confirmadas']!),
+      committed: int.tryParse(input['Comprometidas']!),
+    );
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Estimación con parámetros ingresados'),
+      content: Text(p == null ? 'No hay datos válidos suficientes.' :
+        'Umbral: ${p.threshold.toStringAsFixed(1)} dosis\nPosición: ${p.position} dosis\n'
+        'Alerta: ${p.alert ? "Sí" : "No"}\nBrecha al umbral: ${p.gap} dosis\n\n'
+        'No es una cantidad definitiva de pedido. Requiere verificar ventana, unidades y compromisos antes de aprobar.'),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar'))],
+    ));
+  }
+
   Future<void> _protocols() => _run(() async {
     final p = rows('productos').firstWhere((r) => r['id'] == product);
     final result = await widget.rpc('sal_protocolos', {'p_centro': center, 'p_vacuna': p['vacuna_id']});
@@ -233,10 +310,13 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
           _select('Establecimiento', center, rows('sedes'), (v) => setState(() {
             center = v; loadedProtocols = false; protocols = [];
           })),
+          OutlinedButton(onPressed: busy || center == null ? null : _noVaccination, child: const Text('Registrar no vacunación')),
           _select('Producto aprobado', product, rows('productos'), (v) => setState(() {
             product = v; loadedProtocols = false; protocols = [];
           })),
           if (rows('productos').isEmpty) const Text('No hay productos aprobados.'),
+          OutlinedButton(onPressed: busy ? null : _projection, child: const Text('Calcular punto de reposición')),
+          const Text('Sin pronóstico automático: ingresar parámetros validados y compromisos explícitos.'),
           FilledButton(onPressed: busy || center == null || product == null ? null : _request,
             child: const Text('Nueva solicitud de reposición')),
           OutlinedButton(onPressed: busy || center == null || product == null ? null : _protocols,

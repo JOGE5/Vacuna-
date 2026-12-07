@@ -14,6 +14,7 @@ psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/operacion_vacuna
 psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/piloto_interfaz.sql
 psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/logistica_protocolos_candidata.sql
 psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/panel_logistico.sql
+psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/jornada_candidata.sql
 psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/datos_piloto_local.sql
 supabase status
 ```
@@ -29,7 +30,7 @@ flutter run -d chrome --web-port 41287 \
   --dart-define=VACUNAPLUS_OPERATIONS_PILOT=true
 ```
 
-Iniciar sesión con la cuenta de personal sintética de seed.sql, abrir Registrar vacunación, seleccionar TEST PILOTO - CAMPAÑA, buscar TEST-PILOTO-001, verificar identidad de prueba, escoger lote y etiqueta sintética, preparar y confirmar. Comprobar el ID del comprobante. Cerrar y reabrir antes de reconocer el comprobante: debe recuperarse desde servidor. No aplicar una vacuna real en esta prueba.
+Iniciar sesión con la cuenta de personal sintética de seed.sql, abrir Registrar vacunación, seleccionar TEST PILOTO - CAMPAÑA, buscar TEST-PILOTO-001, verificar identidad de prueba, escoger producto/presentación, lote y etiqueta sintética, preparar y confirmar. Comprobar el ID del comprobante. Cerrar y reabrir antes de reconocer el comprobante: debe recuperarse desde servidor. No aplicar una vacuna real en esta prueba.
 
 ## Evidencia y límites
 
@@ -43,4 +44,8 @@ Iniciar sesión con la cuenta de personal sintética de seed.sql, abrir Registra
 
 Abrir Inventario para entrar al panel conectado. Seleccionar TEST PILOTO - SEDE SINTÉTICA y TEST PRODUCTO. Registrar una solicitud con referencia única no personal y cantidad 10. En otra sesión, ingresar como administrador de prueba de seed.sql y aprobar 8, registrar despacho externo 7 con referencia TEST-DESPACHO. Volver como personal de prueba, registrar recepción parcial en TEST-PILOTO-LOTE-01 con referencia TEST-REC-001, aceptadas 2, retenidas 1, rechazadas 1 y motivo TEST diferencia. Una recepción posterior de las 3 restantes usa otra referencia TEST-REC-002. Reutilizar exactamente la misma referencia y datos ante respuesta incierta; no crear otra referencia para el mismo evento. Consultar protocolo: aparece exclusivamente el documento ficticio aprobado. El panel muestra agregados del servidor y hasta 100 solicitudes/lotes, no garantiza cobertura de todo el catálogo.
 
-No hay traslado interno, alta de lotes, gestión de protocolos por UI, conciliación completa ni registro de no vacunación todavía. Las referencias de solicitud son idempotentes por actor y las de recepción por solicitud; no son una identificación clínica. No activar producción sin revisión de seguridad y contratos.
+No hay traslado interno, alta de lotes, gestión de protocolos por UI ni cierre administrativo completo todavía. El corte por lote y la no vacunación son pilotos sintéticos. Las referencias de solicitud son idempotentes por actor y las de recepción por solicitud; no son una identificación clínica. No activar producción sin revisión de seguridad y contratos.
+
+## Jornada
+
+Seleccionar sede en Inventario y Registrar no vacunación; ingresar TEST-PILOTO-001 y una referencia sintética estable, verificar identidad y elegir el motivo TEST. La atención no descuenta stock. Para conciliación, pulsar el icono del lote, abrir y después registrar conteo de dosis aceptadas y motivo si hay diferencias. El corte no ajusta inventario ni impide movimientos posteriores, que se señalan explícitamente. El cálculo del punto de reposición es manual: todos los parámetros se ingresan explícitamente, no usa valores inventados ni crea pedidos. No sustituye una política validada de consumo/compromisos.

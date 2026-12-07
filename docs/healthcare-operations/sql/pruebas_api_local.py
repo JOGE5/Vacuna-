@@ -86,4 +86,13 @@ assert complete["estado"] == "Recibida" and complete["recibidas"] == 5
 final = rpc("sal_panel_logistico",{},staff)
 stock = next(x for x in final["lotes"] if x["id"] == lot["id"])
 assert stock["cantidad"] == before - 1 + 4
-print("API local aprobada: sesión real, vacunación, reintentos, permiso, protocolo y reposición parcial/total.")
+reasons = rpc("sal_motivos_no_vacunacion", {"p_centro":center},staff)
+nv = {"p_referencia":"TEST-NO-VAC-API","p_paciente":patient["paciente_id"],"p_centro":center,"p_motivo":reasons[0]["id"]}
+event = rpc("sal_no_vacunacion_referencia",nv,staff)
+assert event["estado"] == "No vacunada"
+assert rpc("sal_no_vacunacion_referencia",nv,staff) == event
+opened = rpc("sal_corte_inventario",{"p_accion":"abrir","p_lote":lot["id"]},staff)
+assert opened["apertura"] == stock["cantidad"]
+cut = rpc("sal_corte_inventario",{"p_accion":"cortar","p_lote":lot["id"],"p_contadas":stock["cantidad"]},staff)
+assert cut["diferencia_fisica"] == 0 and cut["diferencia_registro"] == 0
+print("API local aprobada: Auth, vacunación, reintentos, permiso, protocolo, reposición, no vacunación y conciliación.")

@@ -140,4 +140,15 @@ grant execute on function operaciones_privadas.no_vacunar(uuid,bigint,bigint,big
  public.sal_no_vacunacion(uuid,bigint,bigint,bigint),operaciones_privadas.motivos_aprobados(bigint),
  public.sal_motivos_no_vacunacion(bigint),operaciones_privadas.corte_inventario(text,bigint,integer,text),
  public.sal_corte_inventario(text,bigint,integer,text) to authenticated;
+create function public.sal_no_vacunacion_referencia(p_referencia text,p_paciente bigint,p_centro bigint,p_motivo bigint)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare ref text:=btrim(p_referencia);
+begin
+ if auth.uid() is null or ref is null or length(ref) not between 4 and 80 then
+   raise exception 'Referencia de atención obligatoria'; end if;
+ return operaciones_privadas.no_vacunar(md5('sal-no-vacuna:'||auth.uid()::text||':'||ref)::uuid,
+  p_paciente,p_centro,p_motivo);
+end $$;
+revoke all on function public.sal_no_vacunacion_referencia(text,bigint,bigint,bigint) from public,anon,authenticated;
+grant execute on function public.sal_no_vacunacion_referencia(text,bigint,bigint,bigint) to authenticated;
 commit;
