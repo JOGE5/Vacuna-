@@ -1,0 +1,28 @@
+Flutter conectado
++219: All tests passed!
+
+GoTrue, PostgREST y SQL
+Dashboard local HTTP, n=30 serial: p50=3.1 ms, p95=4.6 ms.
+Edge local: MFA, origen, invitación, duplicado, correo y activación verificados.
+API local aprobada: Auth, vacunación, reintentos, permiso, protocolo, reposición, no vacunación y conciliación.
+Regional HTTP: roles y sedes, TOTP real, bandeja única, alta/recepción idempotente y baja con token anterior.
+Ciudadanía HTTP: Auth, sede, MFA, campaña, reprogramación, cancelación, llegada y una salida de stock tras reintento.
+Agregado verificado: una dosis canónica tras el reintento, calidad parcial y controles de acceso.
+
+Chromium
+  ✔ una URL administrativa anónima devuelve el formulario tras recarga (7643.97069ms)
+  ✔ coordinación consulta su resumen y encuentra el control TOTP en los tres anchos (7387.773219ms)
+  ✔ el local sanitario y el estado predictivo conservan sus límites (12258.987843ms)
+✔ Flutter regional conectado en Chromium con Auth local (27581.525073ms)
+  ✔ Inicio, exploración y citas con credenciales reales locales (6628.998279ms)
+  ✔ Operación de sede y componentes compartidos (12245.458561ms)
+  ✔ Escritorio regional, teclado y publicación predictiva pendiente (8031.096978ms)
+✔ VacunaPlus integrado, Chromium y Supabase local (27211.988935ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27932.156706

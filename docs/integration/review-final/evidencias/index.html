@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VacunaPlus · Revisión final</title>
+<style>
+  :root{color-scheme:light dark;--paper:#f4f8f5;--panel:#fff;--ink:#123d30;--brand:#136f40;--border:#d8e6dc;--muted:#405f51}
+  @media(prefers-color-scheme:dark){:root{--paper:#13221c;--panel:#192d24;--ink:#e2f3e9;--brand:#87ddb8;--border:#37594b;--muted:#a6c6b8}}
+  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+  main{max-width:1420px;margin:auto;padding:clamp(16px,4vw,56px)}h1,h2,h3,p{margin:0 0 .8rem}h1{line-height:1.12;font-size:clamp(34px,5vw,62px);letter-spacing:-.05em}
+  h2{margin-top:2rem;letter-spacing:-.03em}p,figcaption small{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.35rem 0 2rem}
+  nav a{display:inline-block;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:.65rem .95rem;text-decoration:none;font-weight:650}
+  a{color:var(--brand)}a:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+  figure{margin:0;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  figure a{display:grid;place-items:center;background:var(--paper);height:295px;border-bottom:1px solid var(--border);padding:10px}
+  figure img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center top}
+  figcaption{padding:12px 16px;font-weight:650}figcaption small{display:block;font-weight:400}
+</style>
+<main>
+  <header>
+    <h1>VacunaPlus</h1>
+    <p>Revisión de las cuatro áreas. Las capturas de esta galería usan datos sintéticos.</p>
+  </header>
+  <nav aria-label="Abrir vistas locales">
+    <a href="http://127.0.0.1:58482/">Entrar al demo</a>
+    <a href="http://127.0.0.1:41287/#/explorar">Ciudadanía</a>
+    <a href="http://127.0.0.1:41287/#/mi-turno">Mis citas</a>
+    <a href="http://127.0.0.1:41287/#/agenda">Agenda y llegadas</a>
+    <a href="http://127.0.0.1:41287/#/vaccination">Vacunación</a>
+    <a href="http://127.0.0.1:41287/#/inventory">Inventario</a>
+    <a href="http://127.0.0.1:41287/#/regional">Coordinación e identidades</a>
+    <a href="http://127.0.0.1:41287/#/predictive-analysis">Motor predictivo</a>
+    <a href="http://127.0.0.1:58482/#/design-system">Design System</a>
+  </nav>
+  <p>Los enlaces protegidos requieren iniciar sesión con un perfil local del rol indicado. En el demo, «Más» y el menú de Coordinación dan acceso a las vistas por rol.</p>
+  <nav aria-label="Abrir pantallas del demo">
+    <a href="http://127.0.0.1:58482/#/home">Inicio por rol</a>
+    <a href="http://127.0.0.1:58482/#/campaigns">Campañas</a>
+    <a href="http://127.0.0.1:58482/#/patients">Pacientes e historial</a>
+    <a href="http://127.0.0.1:58482/#/turnos">Turnos</a>
+    <a href="http://127.0.0.1:58482/#/centers">Centros</a>
+    <a href="http://127.0.0.1:58482/#/reports">Reportes</a>
+    <a href="http://127.0.0.1:58482/#/esquema">Esquema de vacunación</a>
+    <a href="http://127.0.0.1:58482/#/profile">Perfil</a>
+  </nav>
+  <h2>Ciudadanía y Operación</h2>
+  <section class="grid" aria-label="Capturas de ciudadanía y operación">
+    <figure><a href="ciudadania-360.webp"><img src="ciudadania-360.webp" alt="Inicio ciudadano en tema claro"></a><figcaption>Ciudadanía <small>360 px · Claro</small></figcaption></figure>
+    <figure><a href="ciudadania-360-oscuro.webp"><img src="ciudadania-360-oscuro.webp" alt="Inicio ciudadano en modo oscuro"></a><figcaption>Ciudadanía <small>360 px · Oscuro</small></figcaption></figure>
+    <figure><a href="mis-citas-390.webp"><img src="mis-citas-390.webp" alt="Citas del perfil sintético"></a><figcaption>Mis citas <small>390 px · Auth local</small></figcaption></figure>
+    <figure><a href="vacunacion-390.webp"><img src="vacunacion-390.webp" alt="Registro sanitario de vacunación"></a><figcaption>Vacunación <small>390 px · Piloto local</small></figcaption></figure>
+    <figure><a href="agenda-768.webp"><img src="agenda-768.webp" alt="Agenda clínica y estado de atención de una cita"></a><figcaption>Agenda y llegadas <small>768 px · Supabase local</small></figcaption></figure>
+    <figure><a href="inventario-1280.webp"><img src="inventario-1280.webp" alt="Panel de inventario y reposición sanitaria"></a><figcaption>Inventario <small>1280 px · Supabase local</small></figcaption></figure>
+  </section>
+  <h2>Coordinación, Predicción y Design System</h2>
+  <section class="grid" aria-label="Capturas de escritorio y del motor">
+    <figure><a href="antes-regional.jpg"><img src="antes-regional.jpg" alt="Referencia administrativa previa a la integración"></a><figcaption>Referencia regional <small>Antes de la integración ciudadana</small></figcaption></figure>
+    <figure><a href="coordinacion-1920.webp"><img src="coordinacion-1920.webp" alt="Indicadores regionales en tema claro"></a><figcaption>Coordinación <small>1920 px · Claro</small></figcaption></figure>
+    <figure><a href="coordinacion-1920-oscuro.webp"><img src="coordinacion-1920-oscuro.webp" alt="Indicadores regionales en tema oscuro"></a><figcaption>Coordinación <small>1920 px · Oscuro</small></figcaption></figure>
+    <figure><a href="establecimientos-1920.webp"><img src="establecimientos-1920.webp" alt="Directorio de establecimientos asignados"></a><figcaption>Establecimientos <small>1920 px · Alcance por sede</small></figcaption></figure>
+    <figure><a href="identidades-1280.webp"><img src="identidades-1280.webp" alt="Panel de administración de identidades"></a><figcaption>Identidades <small>1280 px · Sesión local</small></figcaption></figure>
+    <figure><a href="prediccion-conectada-1920.webp"><img src="prediccion-conectada-1920.webp" alt="Estado de pronósticos aprobados pendientes"></a><figcaption>Motor conectado <small>1920 px · Indisponibilidad explícita</small></figcaption></figure>
+    <figure><a href="prediccion-demo-1280.webp"><img src="prediccion-demo-1280.webp" alt="Reproducción histórica y simulador predictivo"></a><figcaption>Motor predictivo <small>1280 px · Demostración sintética</small></figcaption></figure>
+    <figure><a href="design-system-768.webp"><img src="design-system-768.webp" alt="Galería de componentes VacunaPlus"></a><figcaption>Design System <small>768 px · Galería</small></figcaption></figure>
+  </section>
+</main>
+</html>

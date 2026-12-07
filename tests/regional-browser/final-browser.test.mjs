@@ -129,7 +129,6 @@ test('VacunaPlus integrado, Chromium y Supabase local', { timeout: 180000 }, asy
     await button(regional, 'Activar modo oscuro').click();
     await expected(regional, /Activar modo claro/);
     await screenshot(regional, 'coordinacion-1920-oscuro');
-    await button(regional, 'Activar modo claro').click();
     await button(regional, 'Establecimientos').focus();
     await regional.keyboard.press('Enter');
     await expected(regional, /PRUEBA Regional EA|TEST PILOTO/);
