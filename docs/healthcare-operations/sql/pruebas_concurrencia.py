@@ -4,10 +4,12 @@ Requiere psql. Ejecutar tras esquema inicial y candidato. Deja fixtures TEST par
 inspección; eliminar únicamente recreando la BD local de prueba. No usar datos reales.
 """
 import concurrent.futures
+import os
 import subprocess
 import uuid
 
-DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+PORT = int(os.environ.get("VACUNAPLUS_TEST_DB_PORT", "54322"))
+DB = f"postgresql://postgres:postgres@127.0.0.1:{PORT}/postgres"
 
 def sql(statement, check=True):
     return subprocess.run(

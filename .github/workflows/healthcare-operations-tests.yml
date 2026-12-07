@@ -1,7 +1,7 @@
 name: Healthcare operations - isolated tests
 on:
   push:
-    branches: [feature/healthcare-operations]
+    branches: [feature/healthcare-operations, integration/testing]
   workflow_dispatch:
 concurrency:
   group: healthcare-operations-${{ github.ref }}
@@ -81,6 +81,9 @@ jobs:
           source "$RUNNER_TEMP/supabase-local.env"
           set +a
           python3 docs/healthcare-operations/sql/pruebas_api_local.py
+      - name: Verify the predictive aggregate of an authenticated confirmation
+        if: github.ref_name == 'integration/testing'
+        run: python3 docs/integration/testing/verify_aggregate.py
       - name: Stop disposable Supabase
         if: always()
         run: supabase stop

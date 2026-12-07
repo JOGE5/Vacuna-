@@ -6,7 +6,8 @@ import urllib.request
 import urllib.error
 import uuid
 
-BASE = "http://127.0.0.1:54321"
+PORT = int(os.environ.get("VACUNAPLUS_TEST_API_PORT", "54321"))
+BASE = f"http://127.0.0.1:{PORT}"
 KEY = os.environ.get("PUBLISHABLE_KEY") or os.environ.get("ANON_KEY")
 assert KEY, "No se encontró una clave publicable local"
 

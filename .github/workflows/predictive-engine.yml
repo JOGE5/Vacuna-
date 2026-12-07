@@ -2,7 +2,7 @@ name: Predictive engine
 
 on:
   push:
-    branches: [feature/predictive-engine]
+    branches: [feature/predictive-engine, integration/testing]
   pull_request:
     branches: [integration/testing]
     paths:

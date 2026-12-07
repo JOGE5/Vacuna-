@@ -76,6 +76,8 @@ El mapa usa OpenStreetMap con `flutter_map`, igual que La Selva (allí con Leafl
 
 Los [experimentos reproducibles](docs/predictive-engine/README.md) usan por separado las series nacionales, municipales y sintéticas. El [piloto de sede](docs/predictive-engine/validacion-sede.md) documenta cómo generar el artefacto local de Flutter y cómo evaluar los agregados en su fecha de disponibilidad.
 
+La rama `integration/testing` reúne los pilotos operativo y predictivo para revisión. Su informe documenta las pruebas conjuntas, el alcance de la evidencia sintética y los bloqueos antes de aplicar los candidatos SQL. [Informe de integración](docs/integration/testing/README.md)
+
 ## Base de datos local (Supabase)
 
 `supabase/` contiene la base de datos para correr en este equipo con Docker: PostgreSQL con la API y el inicio de sesión de Supabase. Las mismas migraciones sirven luego para un proyecto de Supabase en la nube (`npx supabase db push`).
