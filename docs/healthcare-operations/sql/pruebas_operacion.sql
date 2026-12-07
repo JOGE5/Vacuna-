@@ -277,4 +277,28 @@ begin
    raise exception 'Auditoría de recepción incorrecta';
  end if;
 end $$;
+-- Panel y referencia estable: misma solicitud no duplica, payload distinto falla.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
+do $$
+declare a bigint:=(select id from fixture where fixture.k='a');
+ p bigint:=(select id from fixture where fixture.k='producto');
+ x jsonb; y jsonb; panel jsonb;
+begin
+ panel:=public.sal_panel_logistico();
+ if jsonb_array_length(panel->'sedes')<>1 or jsonb_array_length(panel->'solicitudes')<>1 then
+ raise exception 'Panel no respeta sede o historial'; end if;
+ x:=public.sal_reposicion_referencia('solicitar','TEST-REF-001',null,
+ jsonb_build_object('centro_id',a,'producto_id',p,'cantidad',4));
+ y:=public.sal_reposicion_referencia('solicitar','TEST-REF-001',null,
+ jsonb_build_object('centro_id',a,'producto_id',p,'cantidad',4));
+ if x is distinct from y then raise exception 'Referencia no idempotente'; end if;
+ begin
+ perform public.sal_reposicion_referencia('solicitar','TEST-REF-001',null,
+ jsonb_build_object('centro_id',a,'producto_id',p,'cantidad',5));
+ raise exception 'Referencia incompatible aceptada';
+ exception when unique_violation then null; end;
+ raise notice 'PANEL: consulta y referencia estable verificadas';
+end $$;
+reset role;
 rollback;
