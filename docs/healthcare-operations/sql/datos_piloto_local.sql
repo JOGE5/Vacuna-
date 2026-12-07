@@ -27,5 +27,7 @@ begin
  values('TEST PILOTO - CAMPAÑA',v,'Prueba sintética',c,'Activa',hoy,hoy+7,20);
  insert into public.lotes(codigo,vacuna_id,centro_id,cantidad,vence,estado_operativo,habilitado_por,habilitado_en,producto_id)
  values('TEST-PILOTO-LOTE-01',v,c,10,hoy+10,'Habilitado',actor,now(),prod);
+ insert into operaciones_privadas.motivos_no_vacunacion(codigo,version,descripcion,fuente,estado,revisor_id,revisado_en)
+ values('TEST','v1','Motivo exclusivamente sintético','Fixture local no clínico','Aprobado',actor,now());
 end $$;
 commit;

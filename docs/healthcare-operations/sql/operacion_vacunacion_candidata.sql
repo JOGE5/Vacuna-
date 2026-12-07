@@ -37,11 +37,12 @@ create table operaciones_privadas.atenciones (
   paciente_id bigint not null references public.pacientes(id),
   centro_id bigint not null references public.centros(id),
   actor_id uuid not null references public.perfiles(id),
-  estado text not null default 'En atención' check (estado in ('En atención','Vacunada')),
+  estado text not null default 'En atención' check (estado in ('En atención','Vacunada','No vacunada')),
   vacunacion_id bigint unique references public.vacunaciones(id),
   creado_en timestamptz not null default now(),
   cerrado_en timestamptz,
-  check ((estado = 'Vacunada') = (vacunacion_id is not null and cerrado_en is not null))
+  check ((estado = 'Vacunada') = (vacunacion_id is not null)),
+  check ((estado <> 'En atención') = (cerrado_en is not null))
 );
 create table operaciones_privadas.operaciones_vacunacion (
   actor_id uuid not null references public.perfiles(id),

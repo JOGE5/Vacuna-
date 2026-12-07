@@ -307,4 +307,47 @@ begin
  raise notice 'PANEL: consulta y referencia estable verificadas';
 end $$;
 reset role;
+-- SAL-12/13: motivo ficticio revisado y corte sin cambios de inventario.
+select set_config('request.jwt.claim.sub','',true);
+with x as (insert into operaciones_privadas.motivos_no_vacunacion(codigo,version,descripcion,fuente,estado,revisor_id,revisado_en)
+ values('TEST','v1','Motivo exclusivamente sintético','TEST no clínico','Aprobado',
+ 'ac000000-0000-4000-8000-000000000001',now()) returning id)
+ insert into fixture select 'motivo',id from x;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
+do $$
+declare a bigint:=(select id from fixture where fixture.k='a');
+ p bigint:=(select id from fixture where fixture.k='paciente');
+ l bigint:=(select id from fixture where fixture.k='empate');
+ m bigint:=(select id from fixture where fixture.k='motivo');
+ att uuid:='ac500000-0000-4000-8000-000000000001';
+ r jsonb;
+begin
+ if jsonb_array_length(public.sal_motivos_no_vacunacion(a))<>1 then raise exception 'Motivo no consultable'; end if;
+ r:=public.sal_no_vacunacion(att,p,a,m);
+ if r->>'estado'<>'No vacunada' or r is distinct from public.sal_no_vacunacion(att,p,a,m)
+   or (select cantidad from public.lotes where id=l)<>5 then raise exception 'CP-S10 no vacunación'; end if;
+ r:=public.sal_corte_inventario('abrir',l);
+ if (r->>'apertura')::int<>5 then raise exception 'CP-S15 apertura incorrecta'; end if;
+ begin
+   perform public.sal_corte_inventario('cortar',l,4);
+   raise exception 'CP-S15 diferencia sin motivo aceptada';
+ exception when raise_exception then
+   if sqlerrm<>'Documenta la diferencia sin modificar inventario' then raise; end if;
+ end;
+ r:=public.sal_corte_inventario('cortar',l,4,'TEST diferencia física');
+ if r->>'estado'<>'Corte registrado' or (r->>'diferencia_fisica')::int<>-1
+  or (r->>'diferencia_registro')::int<>0 or (select cantidad from public.lotes where id=l)<>5
+  or r is distinct from public.sal_corte_inventario('cortar',l,4,'TEST diferencia física') then
+   raise exception 'CP-S15 conciliación incorrecta'; end if;
+ raise notice 'JORNADA: CP-S10/15 no vacunación y corte conciliado sin alterar stock';
+end $$;
+reset role;
+do $$
+begin
+ if (select estado from operaciones_privadas.atenciones where id='ac500000-0000-4000-8000-000000000001')<>'No vacunada'
+ or (select count(*) from operaciones_privadas.no_vacunaciones where atencion_id='ac500000-0000-4000-8000-000000000001')<>1
+ or exists(select 1 from public.vacunaciones v join operaciones_privadas.atenciones a on a.vacunacion_id=v.id
+ where a.id='ac500000-0000-4000-8000-000000000001') then raise exception 'CP-S10 integridad'; end if;
+end $$;
 rollback;

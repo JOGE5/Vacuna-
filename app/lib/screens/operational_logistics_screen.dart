@@ -69,7 +69,7 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
           content: SingleChildScrollView(child: Form(key: key, child: Column(
             mainAxisSize: MainAxisSize.min,
             children: labels.map((label) {
-              final number = ['Cantidad', 'Aceptadas', 'Retenidas', 'Rechazadas'].contains(label);
+              final number = ['Cantidad', 'Aceptadas', 'Retenidas', 'Rechazadas', 'Contadas'].contains(label);
               return TextFormField(
                 controller: controllers[label],
                 decoration: InputDecoration(labelText: label),
@@ -144,6 +144,48 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
     });
   }
 
+  Future<void> _cut(Map<String, dynamic> lot) => _run(() async {
+    final result = Map<String, dynamic>.from(await widget.rpc('sal_corte_inventario', {
+      'p_accion': 'consultar', 'p_lote': lot['id'],
+    }) as Map);
+    if (!mounted) return;
+    if (result['estado'] == 'Sin apertura') {
+      final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('Abrir conciliación de jornada'),
+        content: const Text('Captura el saldo actual del servidor como apertura del corte. No cambia inventario.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Abrir')),
+        ],
+      ));
+      if (ok == true && mounted) {
+        await widget.rpc('sal_corte_inventario', {'p_accion': 'abrir', 'p_lote': lot['id']});
+        await _refresh();
+        if (mounted) setState(() => message = 'Apertura registrada; consulta de nuevo para efectuar el corte.');
+      }
+    } else if (result['estado'] == 'Abierto') {
+      final input = await _input('Corte · apertura ${result['apertura']} dosis', ['Contadas', 'Motivo de diferencia']);
+      if (input == null || !mounted) return;
+      await widget.rpc('sal_corte_inventario', {
+        'p_accion': 'cortar', 'p_lote': lot['id'], 'p_contadas': int.parse(input['Contadas']!),
+        'p_motivo': input['Motivo de diferencia'],
+      });
+      await _refresh();
+      if (mounted) setState(() => message = 'Corte registrado; consulta el detalle. No se ajustó el inventario.');
+    } else if (result['estado'] == 'Corte registrado') {
+      await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('Conciliación al corte'),
+        content: Text('Apertura: ${result['apertura']}\nEntradas: ${result['entradas']}\nSalidas: ${result['salidas']}\n'
+          'Saldo teórico: ${result['saldo_teorico']}\nSistema: ${result['saldo_sistema']}\nConteo: ${result['contadas']}\n'
+          'Diferencia física: ${result['diferencia_fisica']}\nDiferencia de registro: ${result['diferencia_registro']}\n'
+          'Motivo: ${result['motivo']}\nMovimientos posteriores: ${result['movimientos_posteriores'] == true ? "Sí" : "No"}'),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar'))],
+      ));
+    } else {
+      throw StateError('Corte no confirmado');
+    }
+  });
+
   Future<void> _protocols() => _run(() async {
     final p = rows('productos').firstWhere((r) => r['id'] == product);
     final result = await widget.rpc('sal_protocolos', {'p_centro': center, 'p_vacuna': p['vacuna_id']});
@@ -184,6 +226,7 @@ class _OperationalLogisticsScreenState extends State<OperationalLogisticsScreen>
           for (final l in rows('lotes')) ListTile(
             title: Text('${l['codigo']} · ${l['cantidad']} dosis'),
             subtitle: Text('${l['centro']} · ${l['estado_operativo']} · vence ${l['vence']}'),
+            trailing: IconButton(tooltip: 'Conciliación al corte', onPressed: busy ? null : () => _cut(l), icon: const Icon(Icons.fact_check_outlined)),
           ),
           const Divider(),
           Text('Reposición y protocolos', style: Theme.of(context).textTheme.titleLarge),
