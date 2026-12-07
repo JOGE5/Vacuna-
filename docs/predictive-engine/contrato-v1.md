@@ -23,12 +23,12 @@ Identificadores internos de operación e idempotencia se resuelven en sede antes
 
 `GET /api/v1/predictions?site_id=<id>&series_id=<id>&target_date=YYYY-MM-DD`
 
-El host proporciona una identidad verificada con `forecast:read` y la lista de sedes asignadas. La API comprueba permiso y sede antes de acceder al repositorio y verifica que el registro corresponda a la clave solicitada. El repositorio solo recibe datos habilitados para esta ruta. La respuesta es privada y lleva `Cache-Control: private, no-store`.
+El host proporciona una identidad verificada con `forecast:read` y la lista de sedes asignadas. La API comprueba permiso y sede antes de acceder al repositorio y verifica que el registro corresponda a la clave solicitada. Un registro de aprobación independiente debe habilitar el modelo para la sede, serie, objetivo, versión, fuente y horizonte exactos. [Control de publicación](experiments/integracion-y-aprobacion.md). La respuesta es privada y lleva `Cache-Control: private, no-store`.
 
 | HTTP y estado | Comportamiento |
 | --- | --- |
 | 200 `available` | Mostrar indicador, unidad, sede, origen, corte, horizonte en días, fecha objetivo, versión, fuente y calidad. La propiedad `kind` toma el valor `forecast`. |
-| 200 `unavailable` | Mostrar que no hay pronóstico habilitado. El caso `future_origin` cubre artefactos con origen posterior a la consulta. |
+| 200 `unavailable` | Mostrar que no hay pronóstico habilitado. El caso `future_origin` cubre artefactos con origen posterior a la consulta. `model_not_approved` indica ausencia de una decisión vigente. |
 | 200 `stale` | Mostrar revisión/actualización pendiente. Respuesta sin valor cuando expira la vigencia o el objetivo ya pasó. |
 | 400 `invalid_request` | Fecha o consulta incorrecta. |
 | 401 `unauthenticated` / 403 `forbidden` | Solicitar autenticación o mostrar acceso restringido conforme al flujo del cliente. |
@@ -55,7 +55,11 @@ Ejemplo **ficticio de contrato**, con valores y fechas ilustrativos.
   "data_cutoff": "2030-01-04T03:00:00+00:00",
   "valid_until": "2030-01-05T18:00:00+00:00",
   "source": "ejemplo_agregado",
-  "quality": {"status": "validated", "interval_available": false}
+  "quality": {
+    "status": "validated",
+    "interval_available": false,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
 }
 ```
 

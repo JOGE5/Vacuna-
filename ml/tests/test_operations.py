@@ -5,6 +5,7 @@ from datetime import date, datetime, timezone
 from wsgiref.util import setup_testing_defaults
 
 from ml.api import PATH, Forecast, Principal, create_app
+from ml.approvals import ModelApproval, ModelEvidence, ReviewCriteria
 from ml.planning import Scenario, compare, simulate
 
 UTC = timezone.utc
@@ -64,6 +65,16 @@ class ApiTest(unittest.TestCase):
         )
         self.principal = Principal(frozenset({"forecast:read"}), frozenset({"sede-a"}))
         self.calls = []
+        self.evidence = ModelEvidence(
+            "sede-a", "serie-bcg", "fixture-1", "applied_doses", "fixture",
+            "observed_site_holdout", "a" * 64, datetime(2030, 1, 2, tzinfo=UTC),
+            1, 40, 36, 7, 10,
+        )
+        self.criteria = ReviewCriteria(25, 0.8, 0.1)
+        self.approval = ModelApproval(
+            self.evidence, self.criteria, "revisor-fixture",
+            datetime(2030, 1, 3, tzinfo=UTC), datetime(2030, 2, 3, tzinfo=UTC),
+        )
 
     def request(self, *, query="site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05",
                 method="GET"):
@@ -74,7 +85,10 @@ class ApiTest(unittest.TestCase):
             HTTP_X_FORECAST_ROLE="admin", HTTP_X_SITE_ID="sede-a",
         )
         request_result = []
-        app = create_app(lambda _: self.principal, self.lookup, lambda: self.now)
+        app = create_app(
+            lambda _: self.principal, self.lookup, lambda: self.now,
+            find_approval=lambda _: self.approval,
+        )
         body = b"".join(app(environ, lambda status, headers: request_result.extend([status, headers])))
         return request_result[0].split()[0], dict(request_result[1]), json.loads(body)
 
@@ -125,6 +139,31 @@ class ApiTest(unittest.TestCase):
                 actual, _, payload = self.request()
                 self.assertEqual((actual, payload["status"]), (code, status))
                 self.assertNotIn("prediction", payload)
+
+    def test_candidate_is_not_automatically_validated(self):
+        approved = self.approval
+        for approval in (
+            None,
+            replace(approved, revoked_at=self.now),
+            replace(approved, expires_at=self.now),
+            replace(approved, evidence=replace(self.evidence, horizon=7)),
+            replace(approved, evidence=replace(self.evidence, source="other")),
+        ):
+            with self.subTest(approval=approval):
+                self.approval = approval
+                _, _, payload = self.request()
+                self.assertEqual(payload["reason"], "model_not_approved")
+                self.assertNotIn("prediction", payload)
+
+    def test_no_approval_for_synthetic_or_failed_benchmark(self):
+        for evidence in (
+            replace(self.evidence, kind="synthetic"),
+            replace(self.evidence, mae=11),
+            replace(self.evidence, comparable=15),
+        ):
+            self.assertEqual(self.criteria.assess(evidence)["status"], "ineligible")
+            with self.assertRaises(ValueError):
+                replace(self.approval, evidence=evidence)
 
     def test_incoherent_forecast_rejected(self):
         for fields in (

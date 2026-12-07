@@ -31,3 +31,22 @@ result=$("${pg[@]}" -At -v first_day=2026-11-01 -v last_day=2026-11-04 \
 printf '%s\n' "$result"
 test "$result" = $'1|1|3|2|1|2|2\n2|1|1|0|1|0|4'
 printf '%s\n' 'Dos sedes, registros tardíos y días sin reporte comprobados en PostgreSQL.'
+
+if (( $# > 0 )); then
+    "${pg[@]}" -f "$1"
+    "${pg[@]}" <<'SQL'
+insert into auth.users (id,email,raw_user_meta_data)
+values ('2af91872-b528-41dc-bbf2-ff599721eed6','fixture@example.test',
+        '{"full_name":"Fixture técnica"}');
+insert into operaciones_privadas.operaciones_vacunacion
+    (actor_id,clave,solicitud,vacunacion_id,respuesta)
+select '2af91872-b528-41dc-bbf2-ff599721eed6'::uuid,
+       'ed209edf-4c1f-44b8-8c08-7f1eaedb6344'::uuid, '{}'::jsonb, id, '{}'::jsonb
+from public.vacunaciones where id = 1;
+SQL
+    canonical=$("${pg[@]}" -At -v first_day=2026-11-01 -v last_day=2026-11-04 \
+        -f docs/predictive-engine/sql/aplicaciones_confirmadas_sede.sql)
+    [[ "$canonical" = 2026-11-01\|1\|1\|1\|*\|partial ]]
+    [[ "$canonical" != *$'\n'* ]]
+    printf '%s\n' 'Una confirmación canónica agregada. Los tres registros de la vía anterior quedan fuera.'
+fi

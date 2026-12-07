@@ -6,6 +6,8 @@ from math import isfinite
 from urllib.parse import parse_qs
 from zoneinfo import ZoneInfo
 
+from .approvals import ModelApproval
+
 SCHEMA_VERSION = "1.0"
 BOLIVIA = ZoneInfo("America/La_Paz")
 PATH = "/api/v1/predictions"
@@ -55,7 +57,9 @@ class Forecast:
         if type(self.prediction) not in {float, int} or not isfinite(self.prediction) or self.prediction < 0:
             raise ValueError("Valor del pronóstico inválido")
 
-    def payload(self):
+    def payload(self, approval, now):
+        if not approval.permits(self, now):
+            raise ValueError("Pronóstico sin aprobación vigente")
         fields = asdict(self)
         del fields["site_id"]
         for key in ("origin_at", "origin_date", "target_date", "data_cutoff", "valid_until"):
@@ -63,13 +67,14 @@ class Forecast:
         return {
             "schema_version": SCHEMA_VERSION, "kind": "forecast", "status": "available",
             "scope": {"type": "site", "id": self.site_id}, "frequency": "daily",
-            "quality": {"status": "validated", "interval_available": False},
+            "quality": {"status": "validated", "interval_available": False,
+                        "evidence_sha256": approval.evidence.sha256},
             **fields,
         }
 
 
-def create_app(identity, find_forecast, clock=lambda: datetime.now(timezone.utc)):
-    """Wire verified identity and a repository of approved forecasts at the host."""
+def create_app(identity, find_forecast, clock=lambda: datetime.now(timezone.utc), *, find_approval=None):
+    """Resolve candidates and approvals from separate, host-controlled sources."""
 
     def app(environ, start_response):
         def respond(http_status, status, **payload):
@@ -127,7 +132,10 @@ def create_app(identity, find_forecast, clock=lambda: datetime.now(timezone.utc)
                 return respond("200 OK", "unavailable", reason="future_origin")
             if forecast.valid_until <= now or target < now.astimezone(BOLIVIA).date():
                 return respond("200 OK", "stale", reason="validity_expired")
-            payload = forecast.payload()
+            approval = find_approval(forecast) if find_approval is not None else None
+            if not isinstance(approval, ModelApproval) or not approval.permits(forecast, now):
+                return respond("200 OK", "unavailable", reason="model_not_approved")
+            payload = forecast.payload(approval, now)
             return respond("200 OK", **payload)
         except Exception:
             return respond("503 Service Unavailable", "error")
