@@ -10,7 +10,7 @@ do $$ begin
 end $$;
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated","aal":"aal1"}',true);
+select set_config('request.jwt.claims','{"sub":"74444444-4444-4444-8444-444444444444","role":"authenticated","aal":"aal1"}',true);
 do $$ declare n bigint; begin
   select jsonb_array_length(public.regional_dashboard('La Paz')->'sedes') into n;
   if n<>1 then raise exception 'FALLO filtro La Paz: %',n; end if;

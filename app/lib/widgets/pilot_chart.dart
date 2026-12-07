@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../core/theme.dart';
+import '../design_system/design_system.dart';
 
 class PilotChart extends StatelessWidget {
   const PilotChart({
@@ -43,7 +43,7 @@ class PilotChart extends StatelessWidget {
           },
           child: CustomPaint(
             size: Size(constraints.maxWidth, 166),
-            painter: _PilotPainter(observed, forecast, selected),
+            painter: _PilotPainter(observed, forecast, selected, context.vp),
           ),
         ),
       );
@@ -52,7 +52,9 @@ class PilotChart extends StatelessWidget {
 }
 
 class _PilotPainter extends CustomPainter {
-  _PilotPainter(this.observed, this.forecast, this.selected);
+  _PilotPainter(this.observed, this.forecast, this.selected, this.colors);
+
+  final VpColors colors;
 
   final List<int?> observed;
   final List<int?> forecast;
@@ -76,15 +78,15 @@ class _PilotPainter extends CustomPainter {
       plot.bottom - value / ceiling * plot.height,
     );
 
-    final grid = Paint()..color = const Color(0xFFDCE7E0);
+    final grid = Paint()..color = colors.chartTrack;
     for (var value = 0; value <= ceiling; value += step) {
       final y = at(0, value).dy;
       canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), grid);
       final label = TextPainter(
         text: TextSpan(
           text: '$value',
-          style: const TextStyle(
-            color: muted,
+          style: TextStyle(
+            color: colors.textMuted,
             fontSize: 10,
             fontFamily: 'VacunaSans',
           ),
@@ -142,14 +144,21 @@ class _PilotPainter extends CustomPainter {
     canvas.drawLine(
       Offset(cursor, plot.top),
       Offset(cursor, plot.bottom),
-      Paint()..color = muted.withValues(alpha: .65),
+      Paint()..color = colors.textMuted.withValues(alpha: .65),
     );
-    drawSeries(observed, green, dashed: false);
-    drawSeries(forecast, serieB, dashed: true);
-    for (final (values, color) in [(observed, green), (forecast, serieB)]) {
+    drawSeries(observed, colors.brand, dashed: false);
+    drawSeries(forecast, colors.chartSecondary, dashed: true);
+    for (final (values, color) in [
+      (observed, colors.brand),
+      (forecast, colors.chartSecondary),
+    ]) {
       final value = values[selected];
       if (value == null) continue;
-      canvas.drawCircle(at(selected, value), 4, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        at(selected, value),
+        4,
+        Paint()..color = colors.surface,
+      );
       canvas.drawCircle(at(selected, value), 2.8, Paint()..color = color);
     }
   }

@@ -132,7 +132,7 @@ if os.environ.get("VACUNAPLUS_TEST_INVITE") == "1":
 else:
     print("Edge local: omitido por configuración; no se verificó invitación.")
 
-runpy.run_path(
+sanitary = runpy.run_path(
     str(Path(__file__).resolve().parents[2] / "docs/healthcare-operations/sql/pruebas_api_local.py"),
     init_globals={"COORDINATOR_TOKEN": coord_mfa},
 )
@@ -141,3 +141,9 @@ rpc("regional_desactivar", {"p_id": manager["user"]["id"], "p_motivo": "TEST baj
 assert rpc("regional_rol", {}, manager_mfa) is None
 denied("sal_panel_logistico", {}, manager_mfa)
 print("Regional HTTP: roles y sedes, TOTP real, bandeja única, alta/recepción idempotente y baja con token anterior.")
+
+if os.environ.get("VACUNAPLUS_TEST_FINAL") == "1":
+    runpy.run_path(
+        str(Path(__file__).with_name("citizen_final_http.py")),
+        init_globals={"STAFF_MFA": sanitary["staff"]},
+    )

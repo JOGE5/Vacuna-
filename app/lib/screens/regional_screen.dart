@@ -8,6 +8,7 @@ import '../core/mock_prediction_data.dart';
 import '../core/supabase_app_store.dart';
 import '../core/supabase_config.dart';
 import '../core/descargas.dart';
+import '../design_system/design_system.dart';
 
 /// Coordinación e identidades: vistas distintas según el rol verificado.
 /// La maqueta no ejecuta RPC ni presenta números operativos inventados.
@@ -154,22 +155,27 @@ class _RegionalScreenState extends State<RegionalScreen> {
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth >= 1000;
       final medium = constraints.maxWidth >= 720 && constraints.maxHeight >= 650;
-      
+
       return Scaffold(
-        backgroundColor: const Color(0xFFF3F6F5),
-        appBar: AppBar(backgroundColor: const Color(0xFF103D30), foregroundColor: Colors.white, elevation: 0, title: Text(wide ? 'VacunaPlus  |  Coordinación regional' : 'VacunaPlus', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20)), actions: [
+        backgroundColor: context.vp.background,
+        appBar: AppBar(backgroundColor: context.vp.brand, foregroundColor: context.vp.onBrand, elevation: 0, title: Text(wide ? 'VacunaPlus  |  Coordinación regional' : 'VacunaPlus', style: TextStyle(color: context.vp.onBrand, fontWeight: FontWeight.w700, fontSize: 20)), actions: [
+          IconButton(
+            tooltip: s.darkMode ? 'Activar modo claro' : 'Activar modo oscuro',
+            onPressed: s.toggleDarkMode,
+            icon: Icon(s.darkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+          ),
           IconButton(tooltip: 'Actualizar datos',onPressed: busy ? null : refresh,icon: const Icon(Icons.refresh)),
           IconButton(tooltip: 'Cerrar sesión', onPressed: () async { await s.signOut(); if (context.mounted) Navigator.pushNamedAndRemoveUntil(context,'/',(_) => false); }, icon: const Icon(Icons.logout)),
         ]),
-        drawer: medium ? null : Drawer(backgroundColor: const Color(0xFF103D30), child: SafeArea(child: _sidebar(selected, true, closeDrawer: true))),
+        drawer: medium ? null : Drawer(backgroundColor: context.vp.brand, child: SafeArea(child: _sidebar(selected, true, closeDrawer: true))),
         body: Row(children: [
           if (medium) SizedBox(width: wide ? 248 : 80, child: _sidebar(selected, wide)),
           Expanded(child: SelectionArea(child: SingleChildScrollView(padding: EdgeInsets.all(medium ? 28 : 16),child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-            Text(labels[selected] == 'Resumen' && !identity ? 'Supervisión de La Paz y El Alto' : labels[selected],style: const TextStyle(fontSize: 27,fontWeight: FontWeight.w800,color: Color(0xFF103D30))),
+            Text(labels[selected] == 'Resumen' && !identity ? 'Supervisión de La Paz y El Alto' : labels[selected],style: context.vpText.headlineSmall),
             const SizedBox(height: 5),
             Text('${s.currentUser.name} · ${demo ? 'Demostración local' : s.currentUser.role}'),
             const SizedBox(height: 16),
-            if (demo) Card(color: const Color(0xFFFFF4D9), elevation: 0, child: Padding(padding: const EdgeInsets.all(16),child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [const Text('MODO DEMOSTRACIÓN · Datos sintéticos; cambios locales durante esta ejecución.'), TextButton(onPressed: () => setState(() {previewIdentity = !previewIdentity; tab=0;}),child: Text(identity ? 'Ver coordinación (demo)' : 'Ver identidades (demo)'))]))),
+            if (demo) Card(color: context.vp.warning.container, elevation: 0, child: Padding(padding: const EdgeInsets.all(16),child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [Text('MODO DEMOSTRACIÓN · Datos sintéticos; cambios locales durante esta ejecución.', style: TextStyle(color: context.vp.warning.onContainer)), TextButton(onPressed: () => setState(() {previewIdentity = !previewIdentity; tab=0;}),child: Text(identity ? 'Ver coordinación (demo)' : 'Ver identidades (demo)'))]))),
             if (!demo && const ['localhost', '127.0.0.1', '10.0.2.2']
                 .contains(Uri.tryParse(VacunaSupabase.url)?.host))
               const Padding(
@@ -177,6 +183,7 @@ class _RegionalScreenState extends State<RegionalScreen> {
                 child: Text('Supabase local · datos sintéticos de prueba'),
               ),
             if (siteManager) Wrap(children: [
+              TextButton(onPressed: () => Navigator.pushNamed(context, '/agenda'), child: const Text('Agenda y llegadas')),
               TextButton(onPressed: () => Navigator.pushNamed(context, '/vaccination'), child: const Text('Registro sanitario')),
               TextButton(onPressed: () => Navigator.pushNamed(context, '/inventory'), child: const Text('Inventario de sede')),
             ]),
@@ -192,18 +199,18 @@ class _RegionalScreenState extends State<RegionalScreen> {
   }
 
   Widget _sidebar(int selected, bool expanded, {bool closeDrawer = false}) => Container(
-    color: const Color(0xFF103D30),
+    color: context.vp.brand,
     child: ListView(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20), children: [
       Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12), child: Row(children: [
-        const Icon(Icons.health_and_safety, color: Color(0xFFA7F3D0), size: 34),
-        if (expanded) const Expanded(child: Padding(padding: EdgeInsets.only(left: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('VacunaPlus', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), Text('PLATAFORMA REGIONAL', style: TextStyle(color: Color(0xFFB7D9C5), fontSize: 10, letterSpacing: 0.6))])))
+        Icon(Icons.health_and_safety, color: context.vp.onBrand, size: 34),
+        if (expanded) Expanded(child: Padding(padding: EdgeInsets.only(left: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('VacunaPlus', style: TextStyle(color: context.vp.onBrand, fontSize: 20, fontWeight: FontWeight.bold)), Text('PLATAFORMA REGIONAL', style: TextStyle(color: context.vp.onBrand, fontSize: 10, letterSpacing: 0.6))])))
       ])),
       const SizedBox(height: 24),
       for (int i = 0; i < labels.length; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Material(
-            color: selected == i ? const Color(0xFF267C57) : Colors.transparent,
+            color: selected == i ? context.vp.onBrand.withValues(alpha: .18) : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
             child: Semantics(
               button: true,
@@ -221,12 +228,12 @@ class _RegionalScreenState extends State<RegionalScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       child: Row(children: [
-                        Icon(icons[i], color: Colors.white, size: 23),
+                        Icon(icons[i], color: context.vp.onBrand, size: 23),
                         if (expanded)
                           Expanded(child: Padding(
                             padding: const EdgeInsets.only(left: 12),
                             child: Text(labels[i], style: TextStyle(
-                              color: Colors.white,
+                              color: context.vp.onBrand,
                               fontWeight: selected == i ? FontWeight.w700 : FontWeight.w400,
                             )),
                           )),
@@ -238,7 +245,7 @@ class _RegionalScreenState extends State<RegionalScreen> {
             ),
           ),
         ),
-      if (expanded) const Padding(padding: EdgeInsets.all(14), child: Text('LA PAZ · EL ALTO', style: TextStyle(color: Color(0xFFB7D9C5), fontSize: 11, letterSpacing: 1)))
+      if (expanded) Padding(padding: const EdgeInsets.all(14), child: Text('LA PAZ · EL ALTO', style: TextStyle(color: context.vp.onBrand, fontSize: 11, letterSpacing: 1)))
     ]),
   );
 
@@ -251,7 +258,11 @@ class _RegionalScreenState extends State<RegionalScreen> {
       case 'Alertas': return Column(children:[FilledButton(onPressed:aal2==true?()=>action('regional_generar_alertas',{}):null,child:const Text('Comprobar alertas')),_records(alerts,(r) => '${r['tipo']} · ${r['centro']}',(r) => '${r['estado']}',(r) => r['estado']=='Resuelta' ? null : TextButton(onPressed: aal2!=true ? null : () => action('regional_alerta_estado',{'p_id':r['id'],'p_estado':r['estado']=='Abierta' ? 'Reconocida' : 'Resuelta'}),child: Text(r['estado']=='Abierta' ? 'Reconocer' : 'Resolver')))]);
       case 'Reportes': return Column(crossAxisAlignment: CrossAxisAlignment.start,children:[_dashboard(),const SizedBox(height:12),FilledButton.icon(onPressed: dashboard==null ? null : export,icon: const Icon(Icons.download),label: const Text('Exportar CSV agregado'))]);
       case 'Predicción': return demo
-        ? _records(SimulatedPrediction.days.map((d)=><String,dynamic>{'dia':d.name,'personas':d.people}).toList(),(r)=>'${r['dia']} · simulación',(r)=>'${r['personas']} personas (dato ilustrativo)')
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextButton(onPressed: () => Navigator.pushNamed(context, '/predictive-analysis'),
+              child: const Text('Abrir motor predictivo')),
+            _records(SimulatedPrediction.days.map((d)=><String,dynamic>{'dia':d.name,'personas':d.people}).toList(),(r)=>'${r['dia']} · simulación',(r)=>'${r['personas']} personas (dato ilustrativo)'),
+          ])
         : Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -413,28 +424,28 @@ class _RegionalScreenState extends State<RegionalScreen> {
         SizedBox(width: 190,child: DropdownButtonFormField<int>(initialValue:days,decoration:const InputDecoration(labelText:'Periodo'),items:[7,30,90,365].map((d)=>DropdownMenuItem(value:d,child:Text('Últimos $d días'))).toList(),onChanged:(v){if(v!=null){setState(()=>days=v);refresh();}})),
       ]), const SizedBox(height:18),
       LayoutBuilder(builder: (context, c) { final count = c.maxWidth >= 850 ? 3 : c.maxWidth >= 520 ? 2 : 1; final width = (c.maxWidth - (count - 1)*12 - 1)/count; return Wrap(spacing:12,runSpacing:12,children:[
-        _metric('Dosis registradas',available?'${total('dosis_registradas')}':'—','Aplicaciones, no personas únicas',Icons.vaccines_outlined,width,const Color(0xFF167446)),
-        _metric('Stock no vencido',available?'${total('stock_no_vencido')}':'—','No equivale a stock utilizable',Icons.inventory_2_outlined,width,const Color(0xFF1565A6)),
-        _metric('Reposiciones pendientes',available?'${total('solicitudes_pendientes')}':'—','Solicitudes en estado Pendiente',Icons.local_shipping_outlined,width,const Color(0xFF9B5700)),
-        _metric('Sedes verificadas',available?'${rows.length}':'—','Con alcance vigente y filtro',Icons.local_hospital_outlined,width,const Color(0xFF087F82)),
-        _metric('Citas / llegadas',demo&&available?'${total('citas')} / ${total('llegadas')}':'—',demo?'Turnos de demostración':'Contrato de turnos pendiente',Icons.calendar_month_outlined,width,const Color(0xFF6752A3)),
-        _metric('No vacunados / cobertura','—','Sin denominador validado',Icons.analytics_outlined,width,const Color(0xFF526477)),
+        _metric('Dosis registradas',available?'${total('dosis_registradas')}':'—','Aplicaciones, no personas únicas',Icons.vaccines_outlined,width,context.vp.success.icon),
+        _metric('Stock no vencido',available?'${total('stock_no_vencido')}':'—','No equivale a stock utilizable',Icons.inventory_2_outlined,width,context.vp.info.icon),
+        _metric('Reposiciones pendientes',available?'${total('solicitudes_pendientes')}':'—','Solicitudes en estado Pendiente',Icons.local_shipping_outlined,width,context.vp.warning.icon),
+        _metric('Sedes verificadas',available?'${rows.length}':'—','Con alcance vigente y filtro',Icons.local_hospital_outlined,width,context.vp.brand),
+        _metric('Citas / llegadas',available?'${total('citas')} / ${total('llegadas')}':'—',demo?'Turnos de demostración':'Registros en el periodo y sede',Icons.calendar_month_outlined,width,context.vp.chartSecondary),
+        _metric('No vacunados / cobertura', !demo && available ? total('no_vacunados').toString()+' / —' : '—','Sin denominador validado',Icons.analytics_outlined,width,context.vp.textMuted),
       ]); }),const SizedBox(height:18),
       Text('Comparación por establecimiento',style:Theme.of(context).textTheme.titleMedium),
       Text(dashboard==null?'Fuente: sin consulta verificada.':'Fuente: ${dashboard!['fuente']} · Corte: ${dashboard!['corte']}'),
       const SizedBox(height: 12),
-      if (available) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFDCE6DF))), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Dosis registradas por municipio', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF103D30))),
+      if (available) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: context.vp.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: context.vp.border)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Dosis registradas por municipio', style: context.vpText.titleMedium),
         const SizedBox(height: 12),
         for (final name in ['La Paz', 'El Alto']) if (municipality == null || municipality == name) ...[
           if (rows.any((r) => r['municipio'] == name)) ...[
             Text('$name · ${rows.where((r) => r['municipio'] == name).fold<int>(0, (sum, r) => sum + (r['dosis_registradas'] as num).toInt())} dosis'),
             const SizedBox(height: 6),
-            LinearProgressIndicator(value: total('dosis_registradas') > 0 ? (rows.where((r) => r['municipio'] == name).fold<int>(0, (sum, r) => sum + (r['dosis_registradas'] as num).toInt()) / total('dosis_registradas')).clamp(0.0, 1.0).toDouble() : 0.0, minHeight: 9, borderRadius: BorderRadius.circular(8), color: name == 'La Paz' ? const Color(0xFF267C57) : const Color(0xFF1565A6), backgroundColor: const Color(0xFFE7EEEA)),
+            LinearProgressIndicator(value: total('dosis_registradas') > 0 ? (rows.where((r) => r['municipio'] == name).fold<int>(0, (sum, r) => sum + (r['dosis_registradas'] as num).toInt()) / total('dosis_registradas')).clamp(0.0, 1.0).toDouble() : 0.0, minHeight: 9, borderRadius: BorderRadius.circular(8), color: name == 'La Paz' ? context.vp.brand : context.vp.info.icon, backgroundColor: context.vp.chartTrack),
           ] else Text('$name · Sin registros para el filtro'),
           const SizedBox(height: 14),
         ],
-        const Text('Proporción del total filtrado; no representa cobertura poblacional.', style: TextStyle(fontSize: 12, color: Color(0xFF526477))),
+        Text('Proporción del total filtrado; no representa cobertura poblacional.', style: context.vpText.bodySmall),
       ])),
       _records(rows,(r)=>'${r['nombre']} · ${r['municipio']}',(r)=>'Dosis: ${r['dosis_registradas']} · Stock no vencido: ${r['stock_no_vencido']} · Pendientes: ${r['solicitudes_pendientes']}'),
     ]);
@@ -442,14 +453,14 @@ class _RegionalScreenState extends State<RegionalScreen> {
   Widget _metric(String title,String value,String detail,IconData icon,double width,Color accent) => SizedBox(width:width,child: Container(
     constraints: const BoxConstraints(minHeight: 174),
     padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFDCE6DF)), boxShadow: const [BoxShadow(color: Color(0x090F392B), blurRadius: 12, offset: Offset(0,4))]),
+    decoration: BoxDecoration(color: context.vp.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: context.vp.border), boxShadow: const [BoxShadow(color: Color(0x090F392B), blurRadius: 12, offset: Offset(0,4))]),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start,children:[
       Row(children:[Container(padding: const EdgeInsets.all(9),decoration: BoxDecoration(color: accent.withValues(alpha:0.10),borderRadius: BorderRadius.circular(9)),child: Icon(icon,color:accent,size:23)),const Spacer(),Container(width:8,height:8,decoration:BoxDecoration(color:accent,shape:BoxShape.circle))]),
-      const SizedBox(height:12),Text(title,style:const TextStyle(color:Color(0xFF47675A),fontWeight:FontWeight.w600)),
+      const SizedBox(height:12),Text(title,style:context.vpText.labelLarge),
       Text(value,style:TextStyle(fontSize:32,fontWeight:FontWeight.w800,color:accent)),
-      Text(detail,style:const TextStyle(color:Color(0xFF526477),fontSize:12))
+      Text(detail,style:context.vpText.bodySmall)
     ])));
-  Widget _records(List<Map<String,dynamic>> data,String Function(Map<String,dynamic>) title,String Function(Map<String,dynamic>) detail,[Widget? Function(Map<String,dynamic>)? controls]) => data.isEmpty ? const Padding(padding:EdgeInsets.symmetric(vertical:20),child:Text('Sin registros disponibles para este alcance o filtro.')) : Column(children:data.map((r)=>Card(color: Colors.white, elevation: 0, margin: const EdgeInsets.only(top: 8,bottom: 4), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),side: const BorderSide(color:Color(0xFFDCE6DF))), child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text(title(r),style:const TextStyle(fontWeight:FontWeight.bold)),Text(detail(r)),if(controls!=null) controls(r)??const SizedBox.shrink()])))).toList());
+  Widget _records(List<Map<String,dynamic>> data,String Function(Map<String,dynamic>) title,String Function(Map<String,dynamic>) detail,[Widget? Function(Map<String,dynamic>)? controls]) => data.isEmpty ? const Padding(padding:EdgeInsets.symmetric(vertical:20),child:Text('Sin registros disponibles para este alcance o filtro.')) : Column(children:data.map((r)=>Card(color: context.vp.surface, elevation: 0, margin: const EdgeInsets.only(top: 8,bottom: 4), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),side: const BorderSide(color:Color(0xFFDCE6DF))), child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Text(title(r),style:const TextStyle(fontWeight:FontWeight.bold)),Text(detail(r)),if(controls!=null) controls(r)??const SizedBox.shrink()])))).toList());
 }
 
 /// Neutraliza fórmulas, incluidas las precedidas por espacios o controles.

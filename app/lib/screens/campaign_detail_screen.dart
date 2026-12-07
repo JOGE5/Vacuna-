@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
 import '../core/forecasts.dart';
@@ -45,16 +45,19 @@ class CampaignDetailScreen extends StatelessWidget {
                     gap,
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_today_outlined,
                           size: 16,
-                          color: muted,
+                          color: context.vp.textMuted,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             '${dateLabel(c.start)} – ${dateLabel(c.end)}',
-                            style: const TextStyle(color: muted, fontSize: 12),
+                            style: TextStyle(
+                              color: context.vp.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       ],
@@ -90,8 +93,8 @@ class CampaignDetailScreen extends StatelessWidget {
                     ),
                     Text(
                       '${(progress * 100).round()}%',
-                      style: const TextStyle(
-                        color: green,
+                      style: TextStyle(
+                        color: context.vp.brand,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
@@ -103,8 +106,8 @@ class CampaignDetailScreen extends StatelessWidget {
                   value: progress,
                   minHeight: 10,
                   borderRadius: BorderRadius.circular(20),
-                  color: green,
-                  backgroundColor: const Color(0xFFE7E7E7),
+                  color: context.vp.brand,
+                  backgroundColor: context.vp.chartTrack,
                 ),
                 const SizedBox(height: 5),
                 Row(
@@ -135,8 +138,9 @@ class CampaignDetailScreen extends StatelessWidget {
                     pace.onTrack ? 'Al día' : 'Atrasada',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      // Rojo de advertencia (6,5:1 sobre blanco), el mismo de los lotes vencidos.
-                      color: pace.onTrack ? green : const Color(0xFFB3261E),
+                      color: pace.onTrack
+                          ? context.vp.brand
+                          : context.vp.danger.icon,
                     ),
                   ),
                   Text(
@@ -147,9 +151,9 @@ class CampaignDetailScreen extends StatelessWidget {
                   gap,
                   const Text('Dosis por día, últimos 14 días'),
                   _DailyBars(values: daily, goal: pace.dailyGoal),
-                  const Text(
+                  Text(
                     'Línea: meta diaria',
-                    style: TextStyle(color: muted, fontSize: 12),
+                    style: TextStyle(color: context.vp.textMuted, fontSize: 12),
                   ),
                 ],
               ),
@@ -213,7 +217,7 @@ class _DailyBars extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 2),
                           child: Container(
                             height: height * value / maxValue,
-                            color: green,
+                            color: context.vp.brand,
                           ),
                         ),
                       ),
@@ -224,7 +228,11 @@ class _DailyBars extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: height * goal / maxValue,
-                child: const Divider(color: muted, thickness: 2, height: 2),
+                child: Divider(
+                  color: context.vp.textMuted,
+                  thickness: 2,
+                  height: 2,
+                ),
               ),
             ],
           );

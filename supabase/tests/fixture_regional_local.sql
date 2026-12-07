@@ -4,8 +4,8 @@ create temporary table regional_accounts (
   id uuid, correo text, nombre text, rol text
 );
 insert into regional_accounts values
- ('44444444-4444-4444-8444-444444444444','test.coordinacion@example.com','TEST Coordinación','Coordinador'),
- ('55555555-5555-4555-8555-555555555555','test.responsable@example.com','TEST Responsable','Responsable de sede'),
+ ('74444444-4444-4444-8444-444444444444','test.coordinacion@example.com','TEST Coordinación','Coordinador'),
+ ('75555555-5555-4555-8555-555555555555','test.responsable@example.com','TEST Responsable','Responsable de sede'),
  ('66666666-6666-4666-8666-666666666666','test.ciudadania@example.com','TEST Ciudadanía','Ciudadano');
 insert into auth.users (
   instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,
@@ -29,13 +29,13 @@ insert into public.centros(nombre,direccion,horario,lat,lng,municipio,codigo_ofi
 values('PRUEBA Regional EA','Dirección ficticia','Lun-Vie',0,0,'El Alto','TEST-EA-01',true);
 insert into operaciones_privadas.personal_sede(perfil_id,centro_id)
 select p.id,c.id from public.perfiles p cross join public.centros c
-where (p.id in ('44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222')
+where (p.id in ('74444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222')
        and c.codigo_oficial in ('TEST-LP-01','TEST-EA-01'))
-   or (p.id='55555555-5555-4555-8555-555555555555' and c.codigo_oficial='TEST-LP-01')
+   or (p.id='75555555-5555-4555-8555-555555555555' and c.codigo_oficial='TEST-LP-01')
 on conflict do nothing;
 insert into operaciones_privadas.solicitudes_reposicion(id,centro_id,producto_id,solicitante_id,solicitadas)
 select '74f2c402-ada3-4ebf-9ead-69cab29a6c90',c.id,p.id,
-  '55555555-5555-4555-8555-555555555555',25
+  '75555555-5555-4555-8555-555555555555',25
 from public.centros c cross join operaciones_privadas.productos p
 where c.codigo_oficial='TEST-LP-01' and p.nombre_comercial='TEST PRODUCTO';
 insert into public.regional_alertas(centro_id,tipo)

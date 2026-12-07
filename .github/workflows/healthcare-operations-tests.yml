@@ -1,7 +1,7 @@
 name: Healthcare operations - isolated tests
 on:
   push:
-    branches: [integration/review-regional]
+    branches: [integration/review-regional, integration/review-final]
   workflow_dispatch:
 concurrency:
   group: healthcare-operations-${{ github.ref }}
@@ -29,6 +29,12 @@ jobs:
           psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/datos_piloto_local.sql
           psql "$DB" -v ON_ERROR_STOP=1 -f supabase/tests/fixture_regional_local.sql
           psql "$DB" -v ON_ERROR_STOP=1 -f supabase/tests/regional_policy_checks.sql
+      - name: Citizen SQL and last slot
+        if: github.ref_name == 'integration/review-final'
+        run: |
+          export DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          psql "$DB" -X -v ON_ERROR_STOP=1 -f supabase/tests/citizen_citas.sql
+          python3 scripts/citizen/prueba_ultimo_cupo.py --rondas 4 --clientes 4
       - name: Two PostgreSQL connections
         run: python3 docs/healthcare-operations/sql/pruebas_concurrencia.py
       - name: Stop disposable database
@@ -51,12 +57,13 @@ jobs:
       - run: flutter analyze
       - run: flutter test test/healthcare_operations_repository_test.dart
       - run: flutter test
-      - run: flutter build web
+      - run: flutter build web --no-web-resources-cdn --dart-define=VACUNAPLUS_DEMO=true
+      - run: flutter build web --no-web-resources-cdn
       - name: Browser widget tests in Chrome
         run: flutter test --platform chrome test/operational_vaccination_screen_test.dart test/operational_logistics_screen_test.dart
   api:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v3
@@ -76,8 +83,56 @@ jobs:
           set -a
           source <(supabase status -o env)
           set +a
+          if [[ "$GITHUB_REF_NAME" == integration/review-final ]]; then
+            DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+            psql "$DB" -X -v ON_ERROR_STOP=1 -f supabase/tests/fixture_final_local.sql
+            export VACUNAPLUS_TEST_FINAL=1
+          fi
           python3 supabase/tests/regional_http.py
           python3 docs/integration/testing/verify_aggregate.py
+          if [[ "$GITHUB_REF_NAME" == integration/review-final ]]; then
+            psql "$DB" -X -v ON_ERROR_STOP=1 -f supabase/tests/final_security.sql
+          fi
+      - uses: subosito/flutter-action@v2
+        if: github.ref_name == 'integration/review-final'
+        with:
+          flutter-version: '3.44.9'
+          channel: stable
+      - uses: actions/setup-node@v4
+        if: github.ref_name == 'integration/review-final'
+        with:
+          node-version: '22'
+      - name: Web app and Chromium against Supabase
+        if: github.ref_name == 'integration/review-final'
+        run: |
+          export PUBLISHABLE_KEY=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY // .ANON_KEY')
+          export CHROME_EXECUTABLE=$(command -v google-chrome)
+          export VACUNAPLUS_BROWSER_REPORT="$RUNNER_TEMP/visual"
+          npm ci --prefix tests/regional-browser --ignore-scripts
+          (
+            cd app
+            flutter pub get
+            flutter build web --no-pub --no-web-resources-cdn --output "$RUNNER_TEMP/connected" \
+              --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" \
+              --dart-define=VACUNAPLUS_OPERATIONS_PILOT=true
+            flutter build web --no-pub --no-web-resources-cdn --output "$RUNNER_TEMP/demo" \
+              --dart-define=VACUNAPLUS_DEMO=true
+          )
+          python3 -m http.server 41287 --bind 127.0.0.1 --directory "$RUNNER_TEMP/connected" &
+          connected_pid=$!
+          python3 -m http.server 58482 --bind 127.0.0.1 --directory "$RUNNER_TEMP/demo" &
+          demo_pid=$!
+          trap 'kill "$connected_pid" "$demo_pid"' EXIT
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:41287/ >/dev/null
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:58482/ >/dev/null
+          node --test tests/regional-browser/browser.test.mjs tests/regional-browser/final-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref_name == 'integration/review-final'
+        with:
+          name: review-final-synthetic-visual
+          path: ${{ runner.temp }}/visual/
+          if-no-files-found: ignore
       - name: Stop disposable Supabase
         if: always()
         run: supabase stop

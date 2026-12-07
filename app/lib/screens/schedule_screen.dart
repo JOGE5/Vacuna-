@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
 import '../core/esquema_vacunacion.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
@@ -47,9 +47,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     (r) => ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(r.etiqueta),
-                      subtitle: Text(_resumen(r), style: _estiloResumen),
+                      subtitle: Text(
+                        _resumen(r),
+                        style: context.vpText.bodySmall,
+                      ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        icon: Icon(Icons.edit_outlined, size: 20),
                         tooltip: 'Editar ${r.etiqueta} de $vacuna',
                         onPressed: () => _editar(context, s, r),
                       ),
@@ -63,8 +66,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       ),
     );
   }
-
-  static const _estiloResumen = TextStyle(fontSize: 12, color: muted);
 
   String _resumen(ReglaDosis r) {
     final partes = <String>[

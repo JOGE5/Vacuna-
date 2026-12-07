@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../core/theme.dart';
+import '../design_system/design_system.dart';
 import 'common.dart';
 
 /// Mirrors the dose accounting in ml/planning.py for the local what-if.
@@ -75,9 +75,9 @@ class _PilotScenarioPanelState extends State<PilotScenarioPanel> {
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Escenario hipotético en dosis',
-            style: TextStyle(color: muted),
+            style: TextStyle(color: context.vp.textMuted),
           ),
           const SizedBox(height: 16),
           _field(_demand, 'Demanda adicional', 'pilot-demand'),
@@ -94,11 +94,11 @@ class _PilotScenarioPanelState extends State<PilotScenarioPanel> {
             tilePadding: EdgeInsets.zero,
             childrenPadding: const EdgeInsets.only(bottom: 8),
             title: const Text('Supuestos del escenario'),
-            children: const [
+            children: [
               Text(
                 '20 dosis comprometidas, 30 por recibir, consumo medio de '
                 '25 dosis al día, 4 días de entrega y 30 dosis de seguridad.',
-                style: TextStyle(color: muted, height: 1.4),
+                style: TextStyle(color: context.vp.textMuted, height: 1.4),
               ),
             ],
           ),
@@ -137,7 +137,7 @@ class _ScenarioResult extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: mint,
+        color: context.vp.brandSubtle,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

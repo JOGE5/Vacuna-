@@ -1,0 +1,9 @@
+# Funcionalidades preservadas
+
+| Área | Modo local conectado | Demostración y límites |
+| --- | --- | --- |
+| Ciudadanía | Catálogo por ID, agenda pública, reserva, mis citas, reprogramación, cancelación, reintentos y permisos de titular. | Búsquedas, filtros, mapa y contenido público mantienen estados vacío y sin conexión. Las sedes del entorno local llevan indicadores de prueba. El CSV oficial está vacío. |
+| Operación | Creación de campaña con MFA, horario semanal, generación de franjas y llegada. Registro de cita en el borrador sanitario y evento atómico con lote FEFO, movimientos e inventario. | Se mantienen vacunación sin cita, motivo de no vacunación, FEFO, conciliación y protocolos. El puente de no vacunación con cita está disponible vía RPC. La captura de motivos por cita desde la agenda, la baja de sedes y la revisión de impacto longitudinal quedan pendientes. |
+| Regional | Identidades, permisos y asignaciones, MFA, alertas, directorio, informes y CSV. Citas, llegadas y eventos de no vacunación se cuentan en sus tablas canónicas. Reposición, aprobación, despacho y recepción usan las RPC sanitarias. | Mantiene los paneles y gráficos de escritorio. La cobertura sin denominador queda ausente. Los agregados de local solo contienen datos de prueba. |
+| Predicción | La confirmación alimenta la consulta histórica parcial. Coordinación llega a la ruta del motor y ve su estado pendiente. | Se mantienen experimentos, comparaciones, selección, métricas, registro de modelo, optimización robusta, colas, gráficos y simulador. La demo usa su serie sintética identificada. |
+| Plataforma | Sesión Supabase y rutas por rol. Recuperación y activación reciben la sesión regional. | Tokens y temas semánticos, galería, estados, navegación ciudadana y menú regional. La interfaz no automatiza el paso a producción. |

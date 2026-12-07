@@ -6,7 +6,7 @@ import '../core/app_store.dart';
 import '../core/pilot_replay.dart';
 import '../core/pilot_replay_data.g.dart';
 import '../core/supabase_app_store.dart';
-import '../core/theme.dart';
+import '../design_system/design_system.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/pilot_chart.dart';
@@ -82,16 +82,19 @@ class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: mint,
+            color: context.vp.brandSubtle,
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(16),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Piloto sintético',
-                style: TextStyle(color: green, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: context.vp.brand,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               SizedBox(height: 5),
               Text(
@@ -101,7 +104,7 @@ class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
               SizedBox(height: 5),
               Text(
                 'Reproducción histórica y simulación de una jornada ficticia.',
-                style: TextStyle(color: muted),
+                style: TextStyle(color: context.vp.textMuted),
               ),
             ],
           ),
@@ -167,7 +170,7 @@ class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
           const SizedBox(height: 4),
           Text(
             'Ingenuo semanal · ${_dayMonth(widget.replay.dayAt(0))} a ${shortDate(end)}',
-            style: const TextStyle(color: muted),
+            style: TextStyle(color: context.vp.textMuted),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -183,12 +186,12 @@ class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
             ],
           ),
           const Divider(height: 24),
-          const Wrap(
+          Wrap(
             spacing: 15,
             runSpacing: 6,
             children: [
-              _Legend('Dosis observadas', green, dashed: false),
-              _Legend('Pronóstico', serieB, dashed: true),
+              _Legend('Dosis observadas', context.vp.brand, dashed: false),
+              _Legend('Pronóstico', context.vp.chartSecondary, dashed: true),
             ],
           ),
           const SizedBox(height: 6),
@@ -214,7 +217,7 @@ class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
                 })
                   Text(
                     _dayMonth(widget.replay.dayAt(tick)),
-                    style: const TextStyle(color: muted, fontSize: 10),
+                    style: TextStyle(color: context.vp.textMuted, fontSize: 10),
                   ),
               ],
             ),
@@ -251,7 +254,7 @@ class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
           Text(
             'Corte del pronóstico: cierre del ${shortDate(origin)} · Bolivia',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: muted, fontSize: 12),
+            style: TextStyle(color: context.vp.textMuted, fontSize: 12),
           ),
           const SizedBox(height: 9),
           Wrap(
@@ -384,7 +387,7 @@ class _Metric extends StatelessWidget {
         value,
         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
       ),
-      Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+      Text(label, style: TextStyle(color: context.vp.textMuted, fontSize: 12)),
     ],
   );
 }
@@ -406,7 +409,7 @@ class _Legend extends StatelessWidget {
       ] else
         Container(color: color, width: 13, height: 2),
       const SizedBox(width: 6),
-      Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+      Text(label, style: TextStyle(color: context.vp.textMuted, fontSize: 12)),
     ],
   );
 }

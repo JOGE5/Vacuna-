@@ -1,6 +1,10 @@
 analyzer:
   exclude:
     - build/**
+    - android/**
+    - web/**
+    - windows/**
+    - linux/**
 linter:
   rules:
     - avoid_print

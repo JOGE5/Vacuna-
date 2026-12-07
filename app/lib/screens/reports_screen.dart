@@ -5,7 +5,7 @@ import '../core/app_store.dart';
 import '../core/descargas.dart';
 import '../core/reporte_pdf.dart';
 import '../models/entities.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
@@ -98,9 +98,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Resumen de vacunación',
-            style: TextStyle(color: muted, fontSize: 15),
+            style: TextStyle(color: context.vp.textMuted, fontSize: 15),
           ),
           gap,
           Row(
@@ -230,11 +230,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                     : (count / total).clamp(0.0, 1.0),
                                 minHeight: 10,
                                 color: [
-                                  ink,
-                                  green,
+                                  context.vp.text,
+                                  context.vp.brand,
                                   const Color(0xFF9BD3BC),
                                 ][e.key % 3],
-                                backgroundColor: Colors.white,
+                                backgroundColor: context.vp.surface,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -260,7 +260,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Con los filtros aplicados: ${rows.length} dosis.',
-                  style: const TextStyle(color: muted, fontSize: 12),
+                  style: TextStyle(color: context.vp.textMuted, fontSize: 12),
                 ),
                 gap,
                 ActionButton(
@@ -409,10 +409,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
           gap,
           Text(
             n,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 26,
-              color: green,
+              color: context.vp.brand,
             ),
           ),
           Text(

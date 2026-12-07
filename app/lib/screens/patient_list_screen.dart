@@ -3,7 +3,7 @@ import '../core/app_store.dart';
 import '../core/validators.dart';
 import '../models/entities.dart';
 import '../widgets/editor_dialog.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
@@ -48,9 +48,9 @@ class _PatientListScreenState extends State<PatientListScreen> {
                   fontSize: 20,
                 ),
               ),
-              const Text(
+              Text(
                 ' personas registradas',
-                style: TextStyle(color: muted),
+                style: TextStyle(color: context.vp.textMuted),
               ),
             ],
           ),
@@ -80,8 +80,8 @@ class _PatientListScreenState extends State<PatientListScreen> {
                             ),
                             Text(
                               p.document,
-                              style: const TextStyle(
-                                color: muted,
+                              style: TextStyle(
+                                color: context.vp.textMuted,
                                 fontSize: 12,
                               ),
                             ),

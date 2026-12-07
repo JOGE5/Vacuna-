@@ -69,9 +69,19 @@ begin
  datos as (select s.id,s.nombre,s.municipio,
  (select count(*) from operaciones_privadas.operaciones_vacunacion o join public.vacunaciones v on v.id=o.vacunacion_id where v.centro_id=s.id and v.fecha between p_desde and p_hasta) dosis_registradas,
  (select coalesce(sum(l.cantidad),0) from public.lotes l where l.centro_id=s.id and l.vence>=current_date) stock_no_vencido,
- (select count(*) from operaciones_privadas.solicitudes_reposicion q where q.centro_id=s.id and q.estado='Solicitada') solicitudes_pendientes
+ (select count(*) from operaciones_privadas.solicitudes_reposicion q where q.centro_id=s.id and q.estado='Solicitada') solicitudes_pendientes,
+ (select count(*) from ciudadania.citas ct join ciudadania.franjas f on f.id=ct.franja_id
+  where ct.centro_id=s.id and ct.estado<>'cancelada'
+    and (f.inicio at time zone 'America/La_Paz')::date between p_desde and p_hasta) citas,
+ (select count(*) from ciudadania.citas ct join ciudadania.franjas f on f.id=ct.franja_id
+  where ct.centro_id=s.id and (f.inicio at time zone 'America/La_Paz')::date between p_desde and p_hasta
+    and exists(select 1 from ciudadania.citas_historial h where h.cita_id=ct.id
+               and h.estado_nuevo='llegada')) llegadas,
+ (select count(*) from operaciones_privadas.no_vacunaciones nv
+  join operaciones_privadas.atenciones a on a.id=nv.atencion_id
+  where a.centro_id=s.id and (nv.creado_en at time zone 'America/La_Paz')::date between p_desde and p_hasta) no_vacunados
  from sedes s)
- select jsonb_build_object('corte',now(),'desde',p_desde,'hasta',p_hasta,'sedes',coalesce(jsonb_agg(to_jsonb(datos) order by nombre),'[]'::jsonb),'fuente','confirmaciones sanitarias, lotes, reposiciones','citas',null,'llegadas',null,'no_vacunados',null,'stock_utilizable',null) into r from datos;
+ select jsonb_build_object('corte',now(),'desde',p_desde,'hasta',p_hasta,'sedes',coalesce(jsonb_agg(to_jsonb(datos) order by nombre),'[]'::jsonb),'fuente','confirmaciones sanitarias, lotes, reposiciones y citas','citas',coalesce(sum(citas),0),'llegadas',coalesce(sum(llegadas),0),'no_vacunados',coalesce(sum(no_vacunados),0),'stock_utilizable',null) into r from datos;
  return r;
 end; $$;
 create function public.regional_cuentas() returns table(id uuid,nombre text,rol text,activo boolean,centro_id bigint,centro text)

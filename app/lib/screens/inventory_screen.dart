@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../core/validators.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
@@ -115,7 +115,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           ),
                           Text(
                             'Lote: ${e.lot}',
-                            style: const TextStyle(fontSize: 12, color: muted),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.vp.textMuted,
+                            ),
                           ),
                           Text(
                             e.withdrawn
@@ -127,7 +130,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               fontWeight: FontWeight.bold,
                               color: s.isExpired(e) || e.withdrawn
                                   ? Theme.of(context).colorScheme.error
-                                  : green,
+                                  : context.vp.brand,
                             ),
                           ),
                           if (!e.withdrawn &&
@@ -153,7 +156,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     ),
                     Text(
                       'Vence\n${shortDate(e.expiry)}',
-                      style: const TextStyle(fontSize: 12, color: muted),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.vp.textMuted,
+                      ),
                     ),
                     const Icon(Icons.chevron_right, size: 18),
                   ],
@@ -350,7 +356,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       padding: 10,
       child: Column(
         children: [
-          Icon(icon, color: green),
+          Icon(icon, color: context.vp.brand),
           Text(
             label,
             textAlign: TextAlign.center,
@@ -358,10 +364,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 23,
-              color: green,
+              color: context.vp.brand,
             ),
           ),
         ],

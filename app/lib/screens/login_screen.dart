@@ -4,7 +4,7 @@ import '../core/auth_service.dart';
 import '../core/supabase_auth_service.dart';
 import '../core/supabase_app_store.dart';
 import '../core/supabase_config.dart';
-import '../core/theme.dart';
+import '../design_system/design_system.dart';
 import '../core/validators.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
@@ -45,6 +45,10 @@ class _LoginScreenState extends State<LoginScreen> {
     _redirecting = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent != true || !store.signedIn || store.isGuest) {
+        _redirecting = false;
+        return;
+      }
       final route = store.currentUser.role == AppStore.citizenRole
           ? '/explorar'
           : '/home';
@@ -123,12 +127,12 @@ class _LoginScreenState extends State<LoginScreen> {
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
           ),
           gap,
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text(
               'Elige cómo quieres entrar',
               style: TextStyle(
-                color: ink,
+                color: context.vp.text,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -274,14 +278,14 @@ class _AccessCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: green, size: 25),
+            Icon(icon, color: context.vp.brand, size: 25),
             const SizedBox(height: 4),
             Text(
               title,
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: const TextStyle(
-                color: ink,
+              style: TextStyle(
+                color: context.vp.text,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
@@ -291,7 +295,7 @@ class _AccessCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: muted, fontSize: 12),
+              style: TextStyle(color: context.vp.textMuted, fontSize: 12),
             ),
           ],
         ),

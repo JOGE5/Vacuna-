@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/validators.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/page_shell.dart';
@@ -87,17 +87,17 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           Text(
                             u.role,
-                            style: const TextStyle(
-                              color: green,
+                            style: TextStyle(
+                              color: context.vp.brand,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const Row(
+                          Row(
                             children: [
                               Icon(
                                 Icons.business_outlined,
                                 size: 16,
-                                color: green,
+                                color: context.vp.brand,
                               ),
                               SizedBox(width: 6),
                               Text('Centro San Martín'),
@@ -105,10 +105,10 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.mail_outline,
                                 size: 16,
-                                color: green,
+                                color: context.vp.brand,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -131,13 +131,13 @@ class ProfileScreen extends StatelessWidget {
           ),
           _group('Mi cuenta', [
             ListTile(
-              leading: const Icon(Icons.person_outline, color: green),
+              leading: Icon(Icons.person_outline, color: context.vp.brand),
               title: const Text('Datos personales'),
               trailing: const Icon(Icons.chevron_right),
               onTap: edit,
             ),
             ListTile(
-              leading: const Icon(Icons.lock_outline, color: green),
+              leading: Icon(Icons.lock_outline, color: context.vp.brand),
               title: const Text('Cambiar contraseña'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => info(
@@ -148,7 +148,10 @@ class ProfileScreen extends StatelessWidget {
           ]),
           _group('Preferencias', [
             SwitchListTile(
-              secondary: const Icon(Icons.notifications_none, color: green),
+              secondary: Icon(
+                Icons.notifications_none,
+                color: context.vp.brand,
+              ),
               title: const Text('Notificaciones'),
               value: s.notifications,
               onChanged: (v) {
@@ -157,7 +160,7 @@ class ProfileScreen extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.language, color: green),
+              leading: Icon(Icons.language, color: context.vp.brand),
               title: const Text('Idioma'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => info(
@@ -168,7 +171,7 @@ class ProfileScreen extends StatelessWidget {
           ]),
           _group('Ayuda', [
             ListTile(
-              leading: const Icon(Icons.chat_bubble_outline, color: green),
+              leading: Icon(Icons.chat_bubble_outline, color: context.vp.brand),
               title: const Text('Soporte'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => info(
@@ -177,7 +180,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.shield_outlined, color: green),
+              leading: Icon(Icons.shield_outlined, color: context.vp.brand),
               title: const Text('Privacidad'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => info(
@@ -198,11 +201,11 @@ class ProfileScreen extends StatelessWidget {
                   Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
                 }
               },
-              icon: const Icon(Icons.logout, color: Colors.red),
-              label: const Text(
+              icon: Icon(Icons.logout, color: context.vp.danger.icon),
+              label: Text(
                 'Cerrar sesión',
                 style: TextStyle(
-                  color: Colors.red,
+                  color: context.vp.danger.icon,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -220,9 +223,14 @@ class ProfileScreen extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.all(8),
-          child: Text(
-            title,
-            style: const TextStyle(color: green, fontWeight: FontWeight.bold),
+          child: Builder(
+            builder: (context) => Text(
+              title,
+              style: TextStyle(
+                color: context.vp.brand,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
         ...rows,

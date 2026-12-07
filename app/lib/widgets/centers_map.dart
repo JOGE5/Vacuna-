@@ -5,7 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../models/entities.dart';
 import '../screens/booking_screen.dart';
 import 'common.dart';
@@ -48,7 +48,7 @@ Marker _pin(LatLng point, {required bool open, VoidCallback? onTap}) => Marker(
     child: Icon(
       Icons.location_on,
       size: 44,
-      color: open ? green : muted,
+      color: open ? VpColors.mapOpen : VpColors.mapClosed,
       shadows: const [Shadow(color: Color(0x55000000), blurRadius: 6)],
     ),
   ),
@@ -56,8 +56,8 @@ Marker _pin(LatLng point, {required bool open, VoidCallback? onTap}) => Marker(
 
 /// Crédito que exige OpenStreetMap. Pasa a dos líneas si el mapa es angosto
 /// (el de flutter_map se desborda en pantallas de 320 px).
-class _Attribution extends StatelessWidget {
-  const _Attribution();
+class OsmAttribution extends StatelessWidget {
+  const OsmAttribution({super.key});
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.bottomRight,
@@ -75,7 +75,7 @@ class _Attribution extends StatelessWidget {
         ),
         child: const Text(
           '© OpenStreetMap contributors',
-          style: TextStyle(fontSize: 12, color: ink),
+          style: TextStyle(fontSize: 12, color: Color(0xFF123D30)),
         ),
       ),
     ),
@@ -199,7 +199,7 @@ class _CentersMapState extends State<CentersMap> {
                     ),
                 ],
               ),
-              const _Attribution(),
+              const OsmAttribution(),
             ],
           ),
         );
@@ -271,7 +271,7 @@ class _LocationPickerState extends State<_LocationPicker> {
                 ),
                 if (point != null)
                   MarkerLayer(markers: [_pin(point!, open: true)]),
-                const _Attribution(),
+                const OsmAttribution(),
               ],
             ),
           ),
@@ -329,10 +329,10 @@ Future<void> showCenterSheet(
                 Expanded(
                   child: Text(
                     c.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
-                      color: ink,
+                      color: context.vp.text,
                     ),
                   ),
                 ),
@@ -350,10 +350,13 @@ Future<void> showCenterSheet(
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Row(
                   children: [
-                    Icon(icon, size: 16, color: muted),
+                    Icon(icon, size: 16, color: context.vp.textMuted),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(text, style: const TextStyle(color: muted)),
+                      child: Text(
+                        text,
+                        style: TextStyle(color: context.vp.textMuted),
+                      ),
                     ),
                   ],
                 ),
@@ -367,9 +370,9 @@ Future<void> showCenterSheet(
             ),
             const SizedBox(height: 4),
             if (campaigns.isEmpty)
-              const Text(
+              Text(
                 'Sin campañas vigentes',
-                style: TextStyle(color: muted),
+                style: TextStyle(color: context.vp.textMuted),
               ),
             for (final e in campaigns)
               Text(
@@ -382,9 +385,9 @@ Future<void> showCenterSheet(
             ),
             const SizedBox(height: 6),
             if (vaccines.isEmpty)
-              const Text(
+              Text(
                 'Consulta en el centro',
-                style: TextStyle(color: muted),
+                style: TextStyle(color: context.vp.textMuted),
               ),
             Wrap(
               spacing: 6,
