@@ -1,0 +1,35 @@
+[
+  {
+    "scenario_id": "referencia_hipotetica",
+    "demand": 120,
+    "usable_stock_doses": 110,
+    "committed_doses": 20,
+    "capacity_doses": 100,
+    "confirmed_inbound_doses": 30,
+    "mean_daily_consumption_doses": 25,
+    "lead_time_days": 4,
+    "safety_stock_doses": 30
+  },
+  {
+    "scenario_id": "stock_adicional_hipotetico",
+    "demand": 120,
+    "usable_stock_doses": 140,
+    "committed_doses": 20,
+    "capacity_doses": 100,
+    "confirmed_inbound_doses": 30,
+    "mean_daily_consumption_doses": 25,
+    "lead_time_days": 4,
+    "safety_stock_doses": 30
+  },
+  {
+    "scenario_id": "stock_y_capacidad_adicionales",
+    "demand": 120,
+    "usable_stock_doses": 140,
+    "committed_doses": 20,
+    "capacity_doses": 125,
+    "confirmed_inbound_doses": 30,
+    "mean_daily_consumption_doses": 25,
+    "lead_time_days": 4,
+    "safety_stock_doses": 30
+  }
+]

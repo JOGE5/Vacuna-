@@ -1,0 +1,624 @@
+{
+  "input_kind": "synthetic",
+  "scope": "site",
+  "frequency": "daily",
+  "metric": "applied_doses",
+  "unit": "doses",
+  "input_sha256": "524a49ddf5c136f57643bdec67f1d93203f99178d497f2c42c2abc996afac680",
+  "test_start": "2026-09-01",
+  "audit_cutoff": "2026-12-07T04:00:00+00:00",
+  "series": [
+    {
+      "site_id": "sim-sede-norte",
+      "vaccine_id": "sim-bcg",
+      "source": "vacunaplus-synthetic-v1",
+      "calendar_start": "2025-12-01",
+      "calendar_end": "2026-11-30",
+      "days_visible": 365,
+      "days_with_revisions": 40,
+      "confirmed_zero_days": 55,
+      "closed_days": 55,
+      "final_observations_before_test": 267,
+      "final_test_observations": 91,
+      "horizons": {
+        "1": {
+          "common_n": 90,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 90,
+              "coverage_of_observed": 0.989010989010989,
+              "mae": 4.5777777777777775,
+              "rmse": 7.06005980459404,
+              "bias": -0.13333333333333333,
+              "wape": 0.25183374083129584
+            },
+            "last_observed": {
+              "n": 90,
+              "coverage_of_observed": 0.989010989010989,
+              "mae": 11.7,
+              "rmse": 15.281433905959945,
+              "bias": -0.5666666666666667,
+              "wape": 0.6436430317848411
+            },
+            "moving_mean": {
+              "n": 90,
+              "coverage_of_observed": 0.989010989010989,
+              "mae": 8.136455026455026,
+              "rmse": 10.107888013862295,
+              "bias": -0.2157142857142858,
+              "wape": 0.44760449412038655
+            },
+            "same_season_median": {
+              "n": 90,
+              "coverage_of_observed": 0.989010989010989,
+              "mae": 3.911111111111111,
+              "rmse": 6.032320356951286,
+              "bias": -0.23333333333333334,
+              "wape": 0.21515892420537897
+            },
+            "recent_season_profile": {
+              "n": 90,
+              "coverage_of_observed": 0.989010989010989,
+              "mae": 3.764360628164298,
+              "rmse": 5.608969171474299,
+              "bias": 0.0666007607719339,
+              "wape": 0.2070858536276203
+            }
+          }
+        },
+        "7": {
+          "common_n": 59,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 59,
+              "coverage_of_observed": 0.6483516483516484,
+              "mae": 4.762711864406779,
+              "rmse": 7.129551772347002,
+              "bias": -1.1355932203389831,
+              "wape": 0.24350086655112652
+            },
+            "last_observed": {
+              "n": 59,
+              "coverage_of_observed": 0.6483516483516484,
+              "mae": 4.762711864406779,
+              "rmse": 7.129551772347002,
+              "bias": -1.1355932203389831,
+              "wape": 0.24350086655112652
+            },
+            "moving_mean": {
+              "n": 59,
+              "coverage_of_observed": 0.6483516483516484,
+              "mae": 8.497982243744955,
+              "rmse": 10.445825426551991,
+              "bias": -1.6246973365617432,
+              "wape": 0.43447222909961214
+            },
+            "same_season_median": {
+              "n": 59,
+              "coverage_of_observed": 0.6483516483516484,
+              "mae": 4.101694915254237,
+              "rmse": 5.7666487051090245,
+              "bias": -1.4915254237288136,
+              "wape": 0.2097053726169844
+            },
+            "recent_season_profile": {
+              "n": 59,
+              "coverage_of_observed": 0.6483516483516484,
+              "mae": 4.623713500513531,
+              "rmse": 6.214050635303803,
+              "bias": -0.9810891681286139,
+              "wape": 0.23639436441100373
+            }
+          }
+        },
+        "14": {
+          "common_n": 60,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 60,
+              "coverage_of_observed": 0.6593406593406593,
+              "mae": 6.45,
+              "rmse": 9.036038955205981,
+              "bias": -0.55,
+              "wape": 0.3492779783393502
+            },
+            "last_observed": {
+              "n": 60,
+              "coverage_of_observed": 0.6593406593406593,
+              "mae": 6.45,
+              "rmse": 9.036038955205981,
+              "bias": -0.55,
+              "wape": 0.3492779783393502
+            },
+            "moving_mean": {
+              "n": 60,
+              "coverage_of_observed": 0.6593406593406593,
+              "mae": 8.730952380952381,
+              "rmse": 10.852345396488554,
+              "bias": -0.8214285714285715,
+              "wape": 0.47279525528623007
+            },
+            "same_season_median": {
+              "n": 60,
+              "coverage_of_observed": 0.6593406593406593,
+              "mae": 4.291666666666667,
+              "rmse": 6.83831119502469,
+              "bias": -0.475,
+              "wape": 0.23240072202166065
+            },
+            "recent_season_profile": {
+              "n": 60,
+              "coverage_of_observed": 0.6593406593406593,
+              "mae": 5.321546368271977,
+              "rmse": 7.921614693802392,
+              "bias": -0.30893821291236706,
+              "wape": 0.2881703809533561
+            }
+          }
+        }
+      }
+    },
+    {
+      "site_id": "sim-sede-norte",
+      "vaccine_id": "sim-pentavalente",
+      "source": "vacunaplus-synthetic-v1",
+      "calendar_start": "2025-12-01",
+      "calendar_end": "2026-11-30",
+      "days_visible": 365,
+      "days_with_revisions": 40,
+      "confirmed_zero_days": 56,
+      "closed_days": 52,
+      "final_observations_before_test": 266,
+      "final_test_observations": 89,
+      "horizons": {
+        "1": {
+          "common_n": 87,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 87,
+              "coverage_of_observed": 0.9775280898876404,
+              "mae": 5.367816091954023,
+              "rmse": 7.754123856478512,
+              "bias": -0.3333333333333333,
+              "wape": 0.20509442248572685
+            },
+            "last_observed": {
+              "n": 87,
+              "coverage_of_observed": 0.9775280898876404,
+              "mae": 16.93103448275862,
+              "rmse": 21.6929990295614,
+              "bias": -3.2758620689655173,
+              "wape": 0.6469038208168643
+            },
+            "moving_mean": {
+              "n": 87,
+              "coverage_of_observed": 0.9775280898876404,
+              "mae": 10.970525451559935,
+              "rmse": 13.642426669943411,
+              "bias": -1.3298029556650246,
+              "wape": 0.4191636865549909
+            },
+            "same_season_median": {
+              "n": 87,
+              "coverage_of_observed": 0.9775280898876404,
+              "mae": 5.017241379310345,
+              "rmse": 6.586515308419618,
+              "bias": -0.43103448275862066,
+              "wape": 0.191699604743083
+            },
+            "recent_season_profile": {
+              "n": 87,
+              "coverage_of_observed": 0.9775280898876404,
+              "mae": 5.0224301975205305,
+              "rmse": 6.789090384366137,
+              "bias": -1.009394564827314,
+              "wape": 0.1918978599843154
+            }
+          }
+        },
+        "7": {
+          "common_n": 53,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 53,
+              "coverage_of_observed": 0.5955056179775281,
+              "mae": 5.716981132075472,
+              "rmse": 8.426149773176359,
+              "bias": -0.16981132075471697,
+              "wape": 0.2337962962962963
+            },
+            "last_observed": {
+              "n": 53,
+              "coverage_of_observed": 0.5955056179775281,
+              "mae": 5.716981132075472,
+              "rmse": 8.426149773176359,
+              "bias": -0.16981132075471697,
+              "wape": 0.2337962962962963
+            },
+            "moving_mean": {
+              "n": 53,
+              "coverage_of_observed": 0.5955056179775281,
+              "mae": 12.695642407906558,
+              "rmse": 15.036975608660141,
+              "bias": 0.9313117699910155,
+              "wape": 0.5191890799529688
+            },
+            "same_season_median": {
+              "n": 53,
+              "coverage_of_observed": 0.5955056179775281,
+              "mae": 4.981132075471698,
+              "rmse": 6.655257532972611,
+              "bias": -0.49056603773584906,
+              "wape": 0.2037037037037037
+            },
+            "recent_season_profile": {
+              "n": 53,
+              "coverage_of_observed": 0.5955056179775281,
+              "mae": 4.7165464089799185,
+              "rmse": 7.147101145047464,
+              "bias": -0.4469099282558941,
+              "wape": 0.19288345654007383
+            }
+          }
+        },
+        "14": {
+          "common_n": 51,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 51,
+              "coverage_of_observed": 0.5730337078651685,
+              "mae": 7.0588235294117645,
+              "rmse": 9.652795998478124,
+              "bias": -0.27450980392156865,
+              "wape": 0.28753993610223644
+            },
+            "last_observed": {
+              "n": 51,
+              "coverage_of_observed": 0.5730337078651685,
+              "mae": 7.0588235294117645,
+              "rmse": 9.652795998478124,
+              "bias": -0.27450980392156865,
+              "wape": 0.28753993610223644
+            },
+            "moving_mean": {
+              "n": 51,
+              "coverage_of_observed": 0.5730337078651685,
+              "mae": 11.848972922502336,
+              "rmse": 14.429601215743526,
+              "bias": 0.6811858076563959,
+              "wape": 0.48266582991023893
+            },
+            "same_season_median": {
+              "n": 51,
+              "coverage_of_observed": 0.5730337078651685,
+              "mae": 4.627450980392157,
+              "rmse": 6.283342435110691,
+              "bias": -0.3333333333333333,
+              "wape": 0.18849840255591055
+            },
+            "recent_season_profile": {
+              "n": 51,
+              "coverage_of_observed": 0.5730337078651685,
+              "mae": 5.924525679789874,
+              "rmse": 7.7387618011989,
+              "bias": -0.45784145494377093,
+              "wape": 0.24133451251540225
+            }
+          }
+        }
+      }
+    },
+    {
+      "site_id": "sim-sede-sur",
+      "vaccine_id": "sim-bcg",
+      "source": "vacunaplus-synthetic-v1",
+      "calendar_start": "2025-12-01",
+      "calendar_end": "2026-11-30",
+      "days_visible": 365,
+      "days_with_revisions": 34,
+      "confirmed_zero_days": 114,
+      "closed_days": 102,
+      "final_observations_before_test": 266,
+      "final_test_observations": 86,
+      "horizons": {
+        "1": {
+          "common_n": 82,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 82,
+              "coverage_of_observed": 0.9534883720930233,
+              "mae": 3.0609756097560976,
+              "rmse": 4.979225133173762,
+              "bias": 0.23170731707317074,
+              "wape": 0.27135135135135136
+            },
+            "last_observed": {
+              "n": 82,
+              "coverage_of_observed": 0.9534883720930233,
+              "mae": 8.268292682926829,
+              "rmse": 11.345999617357352,
+              "bias": 0.7560975609756098,
+              "wape": 0.7329729729729729
+            },
+            "moving_mean": {
+              "n": 82,
+              "coverage_of_observed": 0.9534883720930233,
+              "mae": 7.60603948896632,
+              "rmse": 8.668573484251407,
+              "bias": -0.006736353077816533,
+              "wape": 0.6742651222651224
+            },
+            "same_season_median": {
+              "n": 82,
+              "coverage_of_observed": 0.9534883720930233,
+              "mae": 3.1341463414634148,
+              "rmse": 4.859614558639048,
+              "bias": 0.47560975609756095,
+              "wape": 0.27783783783783783
+            },
+            "recent_season_profile": {
+              "n": 82,
+              "coverage_of_observed": 0.9534883720930233,
+              "mae": 3.154944553138192,
+              "rmse": 4.925383184025753,
+              "bias": 0.18511030273303428,
+              "wape": 0.2796815711971154
+            }
+          }
+        },
+        "7": {
+          "common_n": 50,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.06,
+              "rmse": 5.194227565288221,
+              "bias": 0.86,
+              "wape": 0.30538922155688625
+            },
+            "last_observed": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.06,
+              "rmse": 5.194227565288221,
+              "bias": 0.86,
+              "wape": 0.30538922155688625
+            },
+            "moving_mean": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 7.668095238095239,
+              "rmse": 8.944610533520835,
+              "bias": 1.3400952380952382,
+              "wape": 0.7652789658777683
+            },
+            "same_season_median": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.43,
+              "rmse": 5.40138871032256,
+              "bias": 0.83,
+              "wape": 0.34231536926147704
+            },
+            "recent_season_profile": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.272891277922673,
+              "rmse": 5.3246803482605065,
+              "bias": 0.7027828183052904,
+              "wape": 0.32663585608010703
+            }
+          }
+        },
+        "14": {
+          "common_n": 50,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.74,
+              "rmse": 5.5874860178795975,
+              "bias": 0.62,
+              "wape": 0.3617021276595745
+            },
+            "last_observed": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.74,
+              "rmse": 5.5874860178795975,
+              "bias": 0.62,
+              "wape": 0.3617021276595745
+            },
+            "moving_mean": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 7.729619047619048,
+              "rmse": 8.951346470119338,
+              "bias": 1.026952380952381,
+              "wape": 0.7475453624389794
+            },
+            "same_season_median": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.13,
+              "rmse": 4.890296514527519,
+              "bias": 0.47,
+              "wape": 0.3027079303675048
+            },
+            "recent_season_profile": {
+              "n": 50,
+              "coverage_of_observed": 0.5813953488372093,
+              "mae": 3.510275045952777,
+              "rmse": 5.315076767793811,
+              "bias": 0.02397144128943978,
+              "wape": 0.33948501411535564
+            }
+          }
+        }
+      }
+    },
+    {
+      "site_id": "sim-sede-sur",
+      "vaccine_id": "sim-pentavalente",
+      "source": "vacunaplus-synthetic-v1",
+      "calendar_start": "2025-12-01",
+      "calendar_end": "2026-11-30",
+      "days_visible": 365,
+      "days_with_revisions": 40,
+      "confirmed_zero_days": 120,
+      "closed_days": 104,
+      "final_observations_before_test": 269,
+      "final_test_observations": 90,
+      "horizons": {
+        "1": {
+          "common_n": 89,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 89,
+              "coverage_of_observed": 0.9888888888888889,
+              "mae": 4.382022471910112,
+              "rmse": 7.3484692283495345,
+              "bias": 0.11235955056179775,
+              "wape": 0.25573770491803277
+            },
+            "last_observed": {
+              "n": 89,
+              "coverage_of_observed": 0.9888888888888889,
+              "mae": 11.337078651685394,
+              "rmse": 16.340822253182743,
+              "bias": -1.4943820224719102,
+              "wape": 0.6616393442622951
+            },
+            "moving_mean": {
+              "n": 89,
+              "coverage_of_observed": 0.9888888888888889,
+              "mae": 11.991974317817014,
+              "rmse": 13.262150145707862,
+              "bias": -0.6064205457463887,
+              "wape": 0.6998594847775175
+            },
+            "same_season_median": {
+              "n": 89,
+              "coverage_of_observed": 0.9888888888888889,
+              "mae": 4.292134831460674,
+              "rmse": 6.92901406803711,
+              "bias": 0.5730337078651685,
+              "wape": 0.25049180327868853
+            },
+            "recent_season_profile": {
+              "n": 89,
+              "coverage_of_observed": 0.9888888888888889,
+              "mae": 5.6270037100296895,
+              "rmse": 8.452914298329452,
+              "bias": -0.28938493409721566,
+              "wape": 0.3283956263558311
+            }
+          }
+        },
+        "7": {
+          "common_n": 61,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 61,
+              "coverage_of_observed": 0.6777777777777778,
+              "mae": 4.245901639344262,
+              "rmse": 7.219054931108411,
+              "bias": 0.5081967213114754,
+              "wape": 0.27641408751334046
+            },
+            "last_observed": {
+              "n": 61,
+              "coverage_of_observed": 0.6777777777777778,
+              "mae": 4.245901639344262,
+              "rmse": 7.219054931108411,
+              "bias": 0.5081967213114754,
+              "wape": 0.27641408751334046
+            },
+            "moving_mean": {
+              "n": 61,
+              "coverage_of_observed": 0.6777777777777778,
+              "mae": 11.948204527712726,
+              "rmse": 13.389211411153278,
+              "bias": 1.925331772053084,
+              "wape": 0.7778446917721198
+            },
+            "same_season_median": {
+              "n": 61,
+              "coverage_of_observed": 0.6777777777777778,
+              "mae": 4.565573770491803,
+              "rmse": 7.585847478509775,
+              "bias": 0.860655737704918,
+              "wape": 0.29722518676627535
+            },
+            "recent_season_profile": {
+              "n": 61,
+              "coverage_of_observed": 0.6777777777777778,
+              "mae": 4.760771284830916,
+              "rmse": 7.777588914290484,
+              "bias": 0.6097304802219335,
+              "wape": 0.3099328157680746
+            }
+          }
+        },
+        "14": {
+          "common_n": 62,
+          "status": "scored",
+          "scores": {
+            "seasonal_naive": {
+              "n": 62,
+              "coverage_of_observed": 0.6888888888888889,
+              "mae": 5.32258064516129,
+              "rmse": 8.42806371977076,
+              "bias": 0.8387096774193549,
+              "wape": 0.33985581874356335
+            },
+            "last_observed": {
+              "n": 62,
+              "coverage_of_observed": 0.6888888888888889,
+              "mae": 5.32258064516129,
+              "rmse": 8.42806371977076,
+              "bias": 0.8387096774193549,
+              "wape": 0.33985581874356335
+            },
+            "moving_mean": {
+              "n": 62,
+              "coverage_of_observed": 0.6888888888888889,
+              "mae": 11.738287250384023,
+              "rmse": 13.383524336544768,
+              "bias": 1.5935867895545324,
+              "wape": 0.7495095875631405
+            },
+            "same_season_median": {
+              "n": 62,
+              "coverage_of_observed": 0.6888888888888889,
+              "mae": 4.685483870967742,
+              "rmse": 7.840908028390425,
+              "bias": 1.3629032258064515,
+              "wape": 0.29917610710607623
+            },
+            "recent_season_profile": {
+              "n": 62,
+              "coverage_of_observed": 0.6888888888888889,
+              "mae": 4.847571940395287,
+              "rmse": 8.048741087340812,
+              "bias": 0.9629636148102961,
+              "wape": 0.3095257057718927
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,343 +1,412 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../core/mock_prediction_data.dart';
+
+import '../core/app_store.dart';
+import '../core/pilot_replay.dart';
+import '../core/pilot_replay_data.g.dart';
+import '../core/supabase_app_store.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
-import '../widgets/forest_visualization.dart';
 import '../widgets/page_shell.dart';
-import '../widgets/prediction_chart.dart';
+import '../widgets/pilot_chart.dart';
+import '../widgets/pilot_scenario_panel.dart';
 
-class PredictiveAnalysisScreen extends StatelessWidget {
-  const PredictiveAnalysisScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => PageShell(
-    title: 'Análisis predictivo',
-    back: true,
-    navIndex: 3,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Predicción de afluencia para campañas de vacunación',
-          style: TextStyle(color: muted, fontSize: 15),
-        ),
-        const SizedBox(height: 12),
-        const Notice(
-          'Prototipo visual · Todos los valores de afluencia son simulados. '
-          'No representan una predicción real ni deben usarse para planificar recursos. '
-          'La forma de la semana sigue el patrón real de vacunación en Bolivia.',
-        ),
-        const SizedBox(height: 14),
-        const _AnalysisSectionTitle(
-          'Resumen de predicción',
-          Icons.summarize_outlined,
-        ),
-        const _PredictionSummary(),
-        const SizedBox(height: 14),
-        const _AnalysisSectionTitle(
-          'Afluencia por día',
-          Icons.bar_chart_outlined,
-        ),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Semana de ejemplo · personas estimadas (simulación)',
-                style: TextStyle(color: muted, fontSize: 12),
-              ),
-              const SizedBox(height: 16),
-              const PredictionChart(days: SimulatedPrediction.days),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Container(width: 10, height: 10, color: ink),
-                  const SizedBox(width: 6),
-                  const Expanded(
-                    child: Text(
-                      'Día de mayor afluencia simulada',
-                      style: TextStyle(color: muted, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        const _AnalysisSectionTitle(
-          'Variables de entrada',
-          Icons.tune_outlined,
-        ),
-        const Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Datos que podrían alimentar el modelo',
-                style: TextStyle(
-                  color: ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: 12),
-              _InputVariable(Icons.event_outlined, 'Fecha de la jornada'),
-              _InputVariable(Icons.calendar_view_week, 'Día de la semana'),
-              _InputVariable(Icons.location_on_outlined, 'Punto de vacunación'),
-              _InputVariable(
-                Icons.history,
-                'Registros históricos de afluencia',
-              ),
-              _InputVariable(
-                Icons.groups_outlined,
-                'Capacidad operativa del establecimiento',
-              ),
-              _InputVariable(Icons.campaign_outlined, 'Tipo de campaña'),
-              _InputVariable(Icons.undo_outlined, 'Dosis del día anterior'),
-              _InputVariable(
-                Icons.replay_outlined,
-                'Dosis del mismo día de la semana pasada',
-              ),
-              _InputVariable(
-                Icons.ssid_chart_outlined,
-                'Promedio de los últimos 7 días',
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Las tres últimas miden el nivel reciente: sin ellas el bosque '
-                'no sigue la tendencia de una campaña y no supera a la línea '
-                'base. El resto son una propuesta por validar.',
-                style: TextStyle(color: muted, fontSize: 12, height: 1.4),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        const _AnalysisSectionTitle(
-          'Cómo funcionaría el modelo',
-          Icons.account_tree_outlined,
-        ),
-        Panel(
-          child: ForestVisualization(
-            estimatedPeople: SimulatedPrediction.dailyAverage,
-          ),
-        ),
-        const SizedBox(height: 14),
-        const _AnalysisSectionTitle(
-          'Estado del modelo',
-          Icons.fact_check_outlined,
-        ),
-        const Panel(
-          child: Column(
-            children: [
-              _StatusRow('Tipo previsto', 'Random Forest Regressor'),
-              _StatusRow('Estado', 'Prototipo visual'),
-              _StatusRow('Fuente de la pantalla', 'Simulación'),
-              _StatusRow('Datos para validar', '589 días reales de Bolivia'),
-              _StatusRow('Línea base a batir', 'MAE 2.297 · 31 % del promedio'),
-              _StatusRow('Entrenamiento', 'Pendiente'),
-              _StatusRow('Validación', 'Pendiente'),
-              _StatusRow('MAE', 'No disponible'),
-              _StatusRow('RMSE', 'No disponible'),
-              _StatusRow('R²', 'No disponible', last: true),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _AnalysisSectionTitle extends StatelessWidget {
-  const _AnalysisSectionTitle(this.title, this.icon);
-
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
-      children: [
-        Icon(icon, color: green, size: 22),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: ink,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _PredictionSummary extends StatelessWidget {
-  const _PredictionSummary();
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Row(
-        children: [
-          Expanded(
-            child: _SummaryTile(
-              icon: Icons.groups_outlined,
-              value: numberLabel(SimulatedPrediction.weeklyTotal),
-              label: 'Personas esta semana',
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _SummaryTile(
-              icon: Icons.timeline_outlined,
-              value: '${SimulatedPrediction.dailyAverage}',
-              label: 'Promedio diario',
-            ),
-          ),
-        ],
-      ),
-      Row(
-        children: [
-          Expanded(
-            child: _SummaryTile(
-              icon: Icons.trending_up,
-              value: '${SimulatedPrediction.peakDay.people}',
-              label: 'Máximo diario',
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _SummaryTile(
-              icon: Icons.today_outlined,
-              value: SimulatedPrediction.peakDay.name,
-              label: 'Mayor afluencia',
-            ),
-          ),
-        ],
-      ),
-      Panel(
-        child: Row(
-          children: [
-            const CircleMark(icon: Icons.location_on_outlined, size: 38),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Punto seleccionado · simulación',
-                    style: TextStyle(color: muted, fontSize: 12),
-                  ),
-                  Text(
-                    SimulatedPrediction.center,
-                    style: const TextStyle(
-                      color: ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
-    required this.icon,
-    required this.value,
-    required this.label,
+class PredictiveAnalysisScreen extends StatefulWidget {
+  const PredictiveAnalysisScreen({
+    super.key,
+    this.replay = syntheticPilotReplay,
   });
 
-  final IconData icon;
-  final String value;
-  final String label;
+  final PilotReplay replay;
+
+  @override
+  State<PredictiveAnalysisScreen> createState() =>
+      _PredictiveAnalysisScreenState();
+}
+
+class _PredictiveAnalysisScreenState extends State<PredictiveAnalysisScreen> {
+  String? _site, _vaccine;
+  int? _selectedDay;
+  int _horizon = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final connected = StoreScope.of(context) is SupabaseAppStore;
+    return PageShell(
+      title: 'Análisis predictivo',
+      back: true,
+      navIndex: 3,
+      maxWidth: 1040,
+      child: connected
+          ? const Panel(
+              child: Text('Todavía no hay pronósticos aprobados por sede.'),
+            )
+          : _demo(),
+    );
+  }
+
+  Widget _demo() {
+    final series = widget.replay.series;
+    if (series.isEmpty) {
+      return const Panel(
+        child: Text('Piloto sintético sin datos disponibles.'),
+      );
+    }
+    final sites = series.map((s) => s.siteId).toSet().toList();
+    final site = _site ?? sites.first;
+    final local = series.where((s) => s.siteId == site).toList();
+    final vaccines = local.map((s) => s.vaccineId).toSet().toList();
+    final vaccine = _vaccine ?? vaccines.first;
+    final selected = local.firstWhere((s) => s.vaccineId == vaccine);
+    final filters = _ReplayFilters(
+      site: site,
+      sites: sites,
+      vaccine: vaccine,
+      vaccines: vaccines,
+      horizon: _horizon,
+      onSite: (value) => setState(() {
+        _site = value;
+        _vaccine = null;
+        _selectedDay = null;
+      }),
+      onVaccine: (value) => setState(() {
+        _vaccine = value;
+        _selectedDay = null;
+      }),
+      onHorizon: (value) => setState(() => _horizon = value),
+    );
+    final chart = _history(selected);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: mint,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Piloto sintético',
+                style: TextStyle(color: green, fontWeight: FontWeight.w800),
+              ),
+              SizedBox(height: 5),
+              Text(
+                'Dosis aplicadas por sede',
+                style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+              ),
+              SizedBox(height: 5),
+              Text(
+                'Reproducción histórica y simulación de una jornada ficticia.',
+                style: TextStyle(color: muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final forecast = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [filters, chart],
+            );
+            if (constraints.maxWidth < 760) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [forecast, const PilotScenarioPanel()],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 2, child: forecast),
+                const SizedBox(width: 14),
+                const Expanded(child: PilotScenarioPanel()),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _history(PilotReplaySeries series) {
+    final forecast = series.forecasts[_horizon];
+    if (forecast == null ||
+        forecast.isEmpty ||
+        series.observed.length != forecast.length) {
+      return const Panel(child: Text('Sin datos para este horizonte.'));
+    }
+    final paired = List.generate(
+      forecast.length,
+      (i) => i,
+    ).lastIndexWhere((i) => series.observed[i] != null && forecast[i] != null);
+    final index = (_selectedDay ?? math.max(0, paired)).clamp(
+      0,
+      forecast.length - 1,
+    );
+    final target = widget.replay.dayAt(index);
+    final origin = target.subtract(Duration(days: _horizon));
+    final score = series.score(_horizon);
+    final percent = score.observed == 0
+        ? 0
+        : (100 * score.comparable / score.observed).round();
+    final mae = score.mae?.toStringAsFixed(2).replaceAll('.', ',') ?? '—';
+    final end = widget.replay.dayAt(forecast.length - 1);
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Pronóstico histórico',
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Ingenuo semanal · ${_dayMonth(widget.replay.dayAt(0))} a ${shortDate(end)}',
+            style: const TextStyle(color: muted),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 22,
+            runSpacing: 8,
+            children: [
+              _Metric('$mae dosis', 'MAE'),
+              _Metric('$percent %', 'Cobertura comparable'),
+              _Metric(
+                '${score.comparable} de ${score.observed}',
+                'Días observados evaluados',
+              ),
+            ],
+          ),
+          const Divider(height: 24),
+          const Wrap(
+            spacing: 15,
+            runSpacing: 6,
+            children: [
+              _Legend('Dosis observadas', green, dashed: false),
+              _Legend('Pronóstico', serieB, dashed: true),
+            ],
+          ),
+          const SizedBox(height: 6),
+          PilotChart(
+            observed: series.observed,
+            forecast: forecast,
+            selected: index,
+            onSelect: (value) => setState(() => _selectedDay = value),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: PilotChart.axisWidth,
+              right: PilotChart.rightInset,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final tick in {
+                  0,
+                  forecast.length ~/ 3,
+                  2 * forecast.length ~/ 3,
+                  forecast.length - 1,
+                })
+                  Text(
+                    _dayMonth(widget.replay.dayAt(tick)),
+                    style: const TextStyle(color: muted, fontSize: 10),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              IconButton(
+                tooltip: 'Fecha anterior',
+                visualDensity: VisualDensity.compact,
+                onPressed: index == 0
+                    ? null
+                    : () => setState(() => _selectedDay = index - 1),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: Text(
+                  dateLabel(target),
+                  key: const ValueKey('pilot-date'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Fecha siguiente',
+                visualDensity: VisualDensity.compact,
+                onPressed: index == forecast.length - 1
+                    ? null
+                    : () => setState(() => _selectedDay = index + 1),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+          Text(
+            'Corte del pronóstico: cierre del ${shortDate(origin)} · Bolivia',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: muted, fontSize: 12),
+          ),
+          const SizedBox(height: 9),
+          Wrap(
+            spacing: 18,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: [
+              Text(
+                series.observed[index] == null
+                    ? 'Sin observación'
+                    : 'Observado: ${series.observed[index]} dosis',
+                key: const ValueKey('pilot-observed'),
+              ),
+              Text(
+                forecast[index] == null
+                    ? 'Sin pronóstico para la fecha'
+                    : 'Pronóstico: ${forecast[index]} dosis',
+                key: const ValueKey('pilot-predicted'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _dayMonth(DateTime day) =>
+    '${day.day.toString().padLeft(2, '0')}/${day.month.toString().padLeft(2, '0')}';
+
+class _ReplayFilters extends StatelessWidget {
+  const _ReplayFilters({
+    required this.site,
+    required this.sites,
+    required this.vaccine,
+    required this.vaccines,
+    required this.horizon,
+    required this.onSite,
+    required this.onVaccine,
+    required this.onHorizon,
+  });
+
+  final String site, vaccine;
+  final List<String> sites, vaccines;
+  final int horizon;
+  final ValueChanged<String> onSite, onVaccine;
+  final ValueChanged<int> onHorizon;
 
   @override
   Widget build(BuildContext context) => Panel(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: green, size: 22),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          maxLines: 1,
-          style: const TextStyle(
-            color: ink,
-            fontSize: 25,
-            fontWeight: FontWeight.w800,
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final fields = [
+              _filter('Sede', site, sites, const {
+                'sim-sede-norte': 'Sede Norte',
+                'sim-sede-sur': 'Sede Sur',
+              }, onSite),
+              _filter('Vacuna', vaccine, vaccines, const {
+                'sim-bcg': 'BCG',
+                'sim-pentavalente': 'Pentavalente',
+              }, onVaccine),
+            ];
+            return constraints.maxWidth < 315
+                ? Column(
+                    children: [
+                      fields.first,
+                      const SizedBox(height: 10),
+                      fields.last,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: fields.first),
+                      const SizedBox(width: 10),
+                      Expanded(child: fields.last),
+                    ],
+                  );
+          },
         ),
-        Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+        const SizedBox(height: 12),
+        const Text('Horizonte', style: TextStyle(fontWeight: FontWeight.w700)),
+        Wrap(
+          spacing: 6,
+          children: [
+            for (final days in [1, 7, 14])
+              ChoiceChip(
+                label: Text(days == 1 ? '1 día' : '$days días'),
+                selected: horizon == days,
+                onSelected: (_) => onHorizon(days),
+              ),
+          ],
+        ),
       ],
     ),
   );
-}
 
-class _InputVariable extends StatelessWidget {
-  const _InputVariable(this.icon, this.label);
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      children: [
-        Icon(icon, color: green, size: 19),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(label, style: const TextStyle(color: ink, fontSize: 13)),
-        ),
-      ],
-    ),
+  Widget _filter(
+    String label,
+    String value,
+    List<String> ids,
+    Map<String, String> labels,
+    ValueChanged<String> onChanged,
+  ) => DropdownButtonFormField<String>(
+    key: ValueKey('pilot-$label-$value'),
+    initialValue: value,
+    isExpanded: true,
+    decoration: InputDecoration(labelText: label),
+    items: [
+      for (final id in ids)
+        DropdownMenuItem(value: id, child: Text(labels[id] ?? id)),
+    ],
+    onChanged: (next) {
+      if (next != null) onChanged(next);
+    },
   );
 }
 
-class _StatusRow extends StatelessWidget {
-  const _StatusRow(this.label, this.value, {this.last = false});
-
-  final String label;
-  final String value;
-  final bool last;
+class _Metric extends StatelessWidget {
+  const _Metric(this.value, this.label);
+  final String value, label;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: last ? 0 : 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(color: muted, fontSize: 13),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              color: ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        value,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+      ),
+      Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+    ],
+  );
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.label, this.color, {required this.dashed});
+  final String label;
+  final Color color;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (dashed) ...[
+        Container(color: color, width: 5, height: 2),
+        const SizedBox(width: 3),
+        Container(color: color, width: 5, height: 2),
+      ] else
+        Container(color: color, width: 13, height: 2),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+    ],
   );
 }

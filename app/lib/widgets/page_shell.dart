@@ -25,18 +25,20 @@ class PageShell extends StatelessWidget {
     this.navIndex,
     this.back = false,
     this.actions = const [],
+    this.maxWidth = 540,
   });
   final Widget child;
   final String? title;
   final int? navIndex;
   final bool back;
   final List<Widget> actions;
+  final double maxWidth;
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 540),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: Column(
             children: [
               if (title != null || navIndex == null)

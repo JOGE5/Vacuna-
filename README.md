@@ -53,7 +53,7 @@ Las credenciales están en `LocalAuthService` (`app/lib/core/auth_service.dart`)
 | + | `citizen_home_screen.dart` (vista ciudadana) | `/explorar` |
 | + | `my_appointment_screen.dart` (turno del ciudadano) | `/mi-turno` |
 | + | `appointments_screen.dart` (turnos del personal) | `/turnos` |
-| + | `predictive_analysis_screen.dart` (prototipo visual) | `/predictive-analysis` |
+| + | `predictive_analysis_screen.dart` (piloto sintético) | `/predictive-analysis` |
 | + | `schedule_screen.dart` (esquema de vacunación, Administrador) | `/esquema` |
 
 La barra inferior abre Inicio, Campañas, Pacientes y Más. El menú Más conecta Inventario, Centros, Reportes, Esquema de vacunación, Usuarios y Perfil. Los botones «Ver detalle» seleccionan una campaña; «Editar campaña» reutiliza un formulario compartido con datos precargados. Desde Pacientes, «Ver historial» y «Registrar vacunación» conservan el paciente seleccionado. Las flechas regresan con `Navigator.pop`; la barra inferior cambia la sección principal y limpia la pila. Entrar y cerrar sesión también limpian la pila. Debajo del inicio de sesión, «¿Buscas dónde vacunarte?» lleva a la vista ciudadana, que no tiene acceso a las pantallas del personal.
@@ -70,34 +70,11 @@ El mapa usa OpenStreetMap con `flutter_map`, igual que La Selva (allí con Leafl
 
 **Condiciones de OpenStreetMap:** sus servidores son donados y aptos para uso ligero (proyecto y presentación). La app se identifica con `mapUserAgent` en `centers_map.dart`, que debe coincidir con `applicationId` en `android/app/build.gradle.kts`, y muestra «© OpenStreetMap contributors». Para uso real con muchos usuarios, cambia de proveedor sin tocar código: `flutter run --dart-define=MAP_TILE_URL=https://…/{z}/{x}/{y}.png` (MapTiler, Stadia, OpenFreeMap u otro).
 
-## Análisis predictivo (prototipo visual, datos simulados)
+## Análisis predictivo
 
-> **Esta pantalla no contiene un modelo de predicción.** Las cifras de afluencia están escritas a mano en
-> `app/lib/core/mock_prediction_data.dart`; no salen de ningún Random Forest entrenado ni de los registros de la app.
-> No deben usarse para planificar personal, dosis ni horarios, y al presentarla hay que decirlo en voz alta.
->
-> Lo único que no es invención es **la forma de la semana**: desde el 30/11/2026 las barras siguen la proporción real
-> de la serie nacional de dosis diarias (lunes a viernes ~125 % del promedio, sábado 47 %, domingo 25 %). Las
-> magnitudes siguen siendo ilustrativas de un punto de vacunación.
+`/predictive-analysis` está disponible para Administración y Coordinación. En modo demo permite explorar el piloto sintético por sede, vacuna y horizonte de 1, 7 o 14 días. El gráfico presenta la observación, el pronóstico semanal retrospectivo, el corte de información y la cobertura. El simulador permite variar demanda adicional, stock utilizable y capacidad restante en dosis. El modo conectado espera pronósticos de sede con aprobación vigente.
 
-`/predictive-analysis` ilustra **cómo se vería** un análisis de afluencia por día: resumen semanal, gráfico de barras
-con el día de mayor afluencia, las variables que podrían alimentar el modelo y un diagrama de cómo un bosque
-aleatorio promedia las estimaciones de sus árboles. La pantalla lleva un aviso visible con esta misma advertencia.
-
-Solo la ven Administrador y Coordinador (`AppStore.canViewPredictiveAnalysis`); para otros roles la ruta devuelve
-«Más». Para convertirla en algo real haría falta exportar el historial de vacunaciones, entrenar y validar un modelo
-con datos propios, y recién entonces sustituir `mock_prediction_data.dart` por esa fuente.
-
-La pantalla lista entre sus variables las tres de rezago (dosis del día anterior, del mismo día de la semana pasada
-y promedio de los últimos 7 días) porque sin ellas el bosque no sigue la tendencia de una campaña, y el panel
-«Estado del modelo» deja a la vista qué falta: entrenamiento, validación y las métricas.
-
-`datos/afluencia_bolivia_diaria.csv` (589 días reales de dosis diarias en Bolivia, 3/2/2021 a 7/10/2022, derivado de
-[Our World in Data](https://github.com/owid/covid-19-data/blob/master/public/data/vaccinations/vaccinations.csv))
-sirve para entrenar y validar el método mientras no haya datos del centro piloto. Medido sobre esa serie con
-partición temporal, la línea base a batir es predecir el mismo día de la semana anterior: MAE de 2.297 dosis, el
-31 % del promedio del periodo. Un bosque alimentado solo con variables de calendario no la alcanza; necesita
-variables de rezago (dosis de ayer, de hace 7 días, media móvil).
+Los [experimentos reproducibles](docs/predictive-engine/README.md) usan por separado las series nacionales, municipales y sintéticas. El [piloto de sede](docs/predictive-engine/validacion-sede.md) documenta cómo generar el artefacto local de Flutter y cómo evaluar los agregados en su fecha de disponibilidad.
 
 ## Base de datos local (Supabase)
 
@@ -297,6 +274,6 @@ Se conservan la paleta verde y blanca, los textos principales, las tarjetas, las
 
 La entrega es una adaptación funcional; **no es una réplica idéntica píxel por píxel**. Los iconos Material, tipografía, tamaños, espaciado y adaptación al ancho tienen diferencias respecto a los mockups rasterizados. Los formularios de creación empiezan vacíos. El botón de historial «Ver comprobante» muestra el texto en un diálogo; «Compartir» lo copia al portapapeles. No se implementó descarga de un comprobante como archivo.
 
-Los números del análisis predictivo son simulados y no provienen de ningún modelo entrenado (ver la sección correspondiente). Los datos de la app son ficticios y duran hasta recargar/cerrar la aplicación: la base local de `supabase/` está lista, pero la app todavía no se conecta a ella. No hay recuperación de contraseña por correo, cambio de contraseña real ni geolocalización del usuario. El mapa necesita internet la primera vez que se abre cada zona. Los reportes iniciales reproducen las cifras de la referencia; al filtrar consultan solamente los registros disponibles en memoria. Los enlaces de soporte, privacidad e idioma abren información local.
+El piloto visual usa un replay de referencia sobre datos sintéticos. La aprobación para uso operativo requiere un histórico observado por sede. Los datos de la app son ficticios y duran hasta recargar/cerrar la aplicación: la base local de `supabase/` está lista, pero la app todavía no se conecta a ella. No hay recuperación de contraseña por correo, cambio de contraseña real ni geolocalización del usuario. El mapa necesita internet la primera vez que se abre cada zona. Los reportes iniciales reproducen las cifras de la referencia; al filtrar consultan solamente los registros disponibles en memoria. Los enlaces de soporte, privacidad e idioma abren información local.
 
 El proyecto Next.js del adjunto no se utiliza: esta entrega implementa las interfaces Flutter solicitadas sin depender de un servidor. La fuente Roboto conserva su licencia en `app/assets/fonts/Roboto_LICENSE.txt`.

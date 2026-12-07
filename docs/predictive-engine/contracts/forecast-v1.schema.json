@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VacunaPlus private forecast v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "available",
+        "unavailable",
+        "stale",
+        "invalid_request",
+        "unauthenticated",
+        "forbidden",
+        "method_not_allowed",
+        "not_found",
+        "error"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "forecast"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "const": "site"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "frequency": {
+      "const": "daily"
+    },
+    "series_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric": {
+      "enum": [
+        "applied_doses",
+        "requested_doses",
+        "arrivals"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "doses",
+        "people"
+      ]
+    },
+    "origin_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "origin_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "target_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "horizon": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 14
+    },
+    "data_cutoff": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "prediction": {
+      "type": "number",
+      "minimum": 0
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "status",
+        "interval_available",
+        "evidence_sha256",
+        "policy_sha256"
+      ],
+      "properties": {
+        "status": {
+          "const": "validated"
+        },
+        "interval_available": {
+          "const": false
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "available"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "kind",
+          "scope",
+          "frequency",
+          "series_id",
+          "metric",
+          "unit",
+          "origin_at",
+          "origin_date",
+          "target_date",
+          "horizon",
+          "data_cutoff",
+          "valid_until",
+          "model_version",
+          "artifact_sha256",
+          "prediction",
+          "source",
+          "quality"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "prediction"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "metric"
+        ],
+        "properties": {
+          "metric": {
+            "const": "arrivals"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "people"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "metric"
+        ],
+        "properties": {
+          "metric": {
+            "enum": [
+              "applied_doses",
+              "requested_doses"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "const": "doses"
+          }
+        }
+      }
+    }
+  ]
+}

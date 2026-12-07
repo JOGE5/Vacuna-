@@ -1,0 +1,71 @@
+{
+  "kind": "synthetic",
+  "horizon": "7",
+  "policy_version": "selection-exploration-v1",
+  "policy_sha256": "c5116260b0f2ee4d655643631c8cd77b569b562577783b10af2c7c6e11d38b0e",
+  "as_of": "2026-08-31",
+  "status": "recommend_for_review",
+  "selected": "holt_winters_damped",
+  "fallback": "seasonal_naive",
+  "windows": [
+    "2026-03-23",
+    "2026-04-27",
+    "2026-06-01"
+  ],
+  "candidates": {
+    "seasonal_profile": {
+      "mae": 3.5358033171717174,
+      "relative_improvement": 0.21464368628205113,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "ets_additive": {
+      "mae": 2.8706317445887444,
+      "relative_improvement": 0.3623885259615384,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "holt_winters_damped": {
+      "mae": 2.8685118343434346,
+      "relative_improvement": 0.3628593906410255,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "rf_original": {
+      "mae": 3.0649475656565657,
+      "relative_improvement": 0.31922799262820506,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "rf_normalized": {
+      "mae": 2.9995544300144297,
+      "relative_improvement": 0.3337528141025641,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "rf_recent_window": {
+      "mae": 3.0563340455988453,
+      "relative_improvement": 0.32114118794871793,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "rf_recent_weight": {
+      "mae": 3.1225143070707073,
+      "relative_improvement": 0.3064415337179486,
+      "winning_windows": 3,
+      "status": "eligible"
+    },
+    "rf_seasonal_residual": {
+      "mae": 3.2610504782106786,
+      "relative_improvement": 0.2756705187820511,
+      "winning_windows": 3,
+      "status": "eligible"
+    }
+  },
+  "baseline_mae": 4.502164502164502,
+  "common_per_window": [
+    35,
+    33,
+    35
+  ]
+}

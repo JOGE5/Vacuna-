@@ -1,0 +1,72 @@
+[
+  {
+    "schema_version": "1.0",
+    "kind": "scenario",
+    "scenario_id": "referencia_hipotetica",
+    "session": {
+      "status": "available",
+      "unit": "doses",
+      "uncommitted_stock": 90,
+      "feasible_doses": 90,
+      "unmet_doses": 30,
+      "limiting_factors": [
+        "stock"
+      ]
+    },
+    "replenishment": {
+      "status": "available",
+      "unit": "doses",
+      "reorder_point": 130,
+      "inventory_position": 120,
+      "review_needed": true
+    },
+    "unmet_delta_vs_first": 0
+  },
+  {
+    "schema_version": "1.0",
+    "kind": "scenario",
+    "scenario_id": "stock_adicional_hipotetico",
+    "session": {
+      "status": "available",
+      "unit": "doses",
+      "uncommitted_stock": 120,
+      "feasible_doses": 100,
+      "unmet_doses": 20,
+      "limiting_factors": [
+        "capacity"
+      ]
+    },
+    "replenishment": {
+      "status": "available",
+      "unit": "doses",
+      "reorder_point": 130,
+      "inventory_position": 150,
+      "review_needed": false
+    },
+    "unmet_delta_vs_first": -10
+  },
+  {
+    "schema_version": "1.0",
+    "kind": "scenario",
+    "scenario_id": "stock_y_capacidad_adicionales",
+    "session": {
+      "status": "available",
+      "unit": "doses",
+      "uncommitted_stock": 120,
+      "feasible_doses": 120,
+      "unmet_doses": 0,
+      "limiting_factors": [
+        "demand",
+        "stock"
+      ]
+    },
+    "replenishment": {
+      "status": "available",
+      "unit": "doses",
+      "reorder_point": 130,
+      "inventory_position": 150,
+      "review_needed": false
+    },
+    "unmet_delta_vs_first": -30
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "scope": "national COVID doses, rolling 1-day-ahead conditional on observed prior calendar days; no site-level validation",
+  "observed_rows": 589,
+  "calendar_days": 612,
+  "missing_days": 23,
+  "test_start": "2022-06-12",
+  "test_observed": 118,
+  "test_eligible": 118,
+  "selected_model": "RF_lags_depth12",
+  "validation_MAE": {
+    "RF_calendar": [
+      18409.64049088874,
+      26179.97583862392,
+      15373.464100054523
+    ],
+    "RF_lags_depth6": [
+      17575.105852195695,
+      13516.090744837544,
+      7955.732711756418
+    ],
+    "RF_lags_depth12": [
+      17573.908022909727,
+      13524.289895101962,
+      7741.543214684399
+    ]
+  },
+  "seasonal_naive": {
+    "n": 118,
+    "MAE": 2297.1525423728813,
+    "RMSE": 3346.123494534828,
+    "bias_pred_minus_actual": 406.93220338983053,
+    "WAPE": 0.3069748374040364
+  },
+  "random_forest": {
+    "n": 118,
+    "MAE": 4890.025071605841,
+    "RMSE": 7011.286123671823,
+    "bias_pred_minus_actual": 4049.6013606150027,
+    "WAPE": 0.6534675532288611
+  },
+  "relative_MAE_improvement": -1.128733282359477,
+  "beats_baseline": false,
+  "source_sha256": "61d02e06b37208357f70c2b10f59ac2ffc60b751ec1bb83c48e51bbc85884726"
+}

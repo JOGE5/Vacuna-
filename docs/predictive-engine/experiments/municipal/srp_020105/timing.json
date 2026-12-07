@@ -1,0 +1,376 @@
+{
+  "1": {
+    "selection_1": {
+      "rf_original": {
+        "fit_ms": 151.91204400071,
+        "prediction_batch_ms": 17.499810999652254,
+        "predictions": 8
+      },
+      "rf_normalized": {
+        "fit_ms": 149.54563900028006,
+        "prediction_batch_ms": 16.9007109998347,
+        "predictions": 8
+      },
+      "rf_recent_window": {
+        "fit_ms": 143.40601000003517,
+        "prediction_batch_ms": 17.157270000097924,
+        "predictions": 8
+      },
+      "rf_recent_weight": {
+        "fit_ms": 150.72544799841125,
+        "prediction_batch_ms": 17.581609999979264,
+        "predictions": 8
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 150.38250799989328,
+        "prediction_batch_ms": 16.958522999630077,
+        "predictions": 8
+      },
+      "ets_additive": {
+        "fit_ms": 34.62458799913293,
+        "prediction_batch_ms": 25.728348000484402,
+        "predictions": 8
+      },
+      "holt_winters_damped": {
+        "fit_ms": 96.46352999880037,
+        "prediction_batch_ms": 34.77850300077989,
+        "predictions": 8
+      }
+    },
+    "selection_2": {
+      "rf_original": {
+        "fit_ms": 148.4717469993484,
+        "prediction_batch_ms": 16.93351900030393,
+        "predictions": 8
+      },
+      "rf_normalized": {
+        "fit_ms": 150.15796400075487,
+        "prediction_batch_ms": 17.02691100035736,
+        "predictions": 8
+      },
+      "rf_recent_window": {
+        "fit_ms": 150.72132100067392,
+        "prediction_batch_ms": 20.64681299998483,
+        "predictions": 8
+      },
+      "rf_recent_weight": {
+        "fit_ms": 153.56966500075941,
+        "prediction_batch_ms": 17.515492998427362,
+        "predictions": 8
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 151.1357239996869,
+        "prediction_batch_ms": 17.830046999733895,
+        "predictions": 8
+      },
+      "ets_additive": {
+        "fit_ms": 37.65593500065734,
+        "prediction_batch_ms": 25.139662999208667,
+        "predictions": 8
+      },
+      "holt_winters_damped": {
+        "fit_ms": 47.91082500014454,
+        "prediction_batch_ms": 20.109619999857387,
+        "predictions": 8
+      }
+    },
+    "selection_3": {
+      "rf_original": {
+        "fit_ms": 102.23741500158212,
+        "prediction_batch_ms": 7.819513999493211,
+        "predictions": 8
+      },
+      "rf_normalized": {
+        "fit_ms": 93.91492899885634,
+        "prediction_batch_ms": 8.347017001142376,
+        "predictions": 8
+      },
+      "rf_recent_window": {
+        "fit_ms": 102.37455599963141,
+        "prediction_batch_ms": 9.68503800140752,
+        "predictions": 8
+      },
+      "rf_recent_weight": {
+        "fit_ms": 90.30425000128162,
+        "prediction_batch_ms": 9.088295999390539,
+        "predictions": 8
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 105.81506400012586,
+        "prediction_batch_ms": 10.291996999512776,
+        "predictions": 8
+      },
+      "ets_additive": {
+        "fit_ms": 22.77635599966743,
+        "prediction_batch_ms": 17.77590500023507,
+        "predictions": 8
+      },
+      "holt_winters_damped": {
+        "fit_ms": 47.80911600028048,
+        "prediction_batch_ms": 21.626462001222535,
+        "predictions": 8
+      }
+    },
+    "calibration": {
+      "rf_original": {
+        "fit_ms": 106.54888099998061,
+        "prediction_batch_ms": 9.016930000143475,
+        "predictions": 12
+      },
+      "rf_normalized": {
+        "fit_ms": 102.27007499997853,
+        "prediction_batch_ms": 13.621232999867061,
+        "predictions": 12
+      },
+      "rf_recent_window": {
+        "fit_ms": 147.62754799994582,
+        "prediction_batch_ms": 13.955948999864631,
+        "predictions": 12
+      },
+      "rf_recent_weight": {
+        "fit_ms": 128.4919740010082,
+        "prediction_batch_ms": 7.978296998771839,
+        "predictions": 12
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 97.3327870015055,
+        "prediction_batch_ms": 8.037988000069163,
+        "predictions": 12
+      },
+      "ets_additive": {
+        "fit_ms": 16.08245200077363,
+        "prediction_batch_ms": 22.276078998402227,
+        "predictions": 12
+      },
+      "holt_winters_damped": {
+        "fit_ms": 38.06568199979665,
+        "prediction_batch_ms": 27.45156300079543,
+        "predictions": 12
+      }
+    },
+    "holdout": {
+      "rf_original": {
+        "fit_ms": 92.4129590002849,
+        "prediction_batch_ms": 9.095512999920174,
+        "predictions": 24
+      },
+      "rf_normalized": {
+        "fit_ms": 92.99331300098856,
+        "prediction_batch_ms": 8.543967000150587,
+        "predictions": 24
+      },
+      "rf_recent_window": {
+        "fit_ms": 84.98964899990824,
+        "prediction_batch_ms": 8.055919999605976,
+        "predictions": 24
+      },
+      "rf_recent_weight": {
+        "fit_ms": 90.32905900130572,
+        "prediction_batch_ms": 8.117327999570989,
+        "predictions": 24
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 95.57025100002647,
+        "prediction_batch_ms": 8.550247999664862,
+        "predictions": 24
+      },
+      "ets_additive": {
+        "fit_ms": 16.475062000608887,
+        "prediction_batch_ms": 42.44276200006425,
+        "predictions": 24
+      },
+      "holt_winters_damped": {
+        "fit_ms": 49.861126999530825,
+        "prediction_batch_ms": 53.73013999997056,
+        "predictions": 24
+      }
+    }
+  },
+  "3": {
+    "selection_1": {
+      "rf_original": {
+        "fit_ms": 78.90615699943737,
+        "prediction_batch_ms": 7.637356000486761,
+        "predictions": 8
+      },
+      "rf_normalized": {
+        "fit_ms": 74.59409699913522,
+        "prediction_batch_ms": 7.6927890004299115,
+        "predictions": 8
+      },
+      "rf_recent_window": {
+        "fit_ms": 77.90615100020659,
+        "prediction_batch_ms": 8.001808000699384,
+        "predictions": 8
+      },
+      "rf_recent_weight": {
+        "fit_ms": 89.63104800022847,
+        "prediction_batch_ms": 8.507550999638624,
+        "predictions": 8
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 88.47598600004858,
+        "prediction_batch_ms": 8.371154000997194,
+        "predictions": 8
+      },
+      "ets_additive": {
+        "fit_ms": 22.2844489999261,
+        "prediction_batch_ms": 15.276135000021895,
+        "predictions": 8
+      },
+      "holt_winters_damped": {
+        "fit_ms": 47.656112001277506,
+        "prediction_batch_ms": 18.19856600013736,
+        "predictions": 8
+      }
+    },
+    "selection_2": {
+      "rf_original": {
+        "fit_ms": 91.6063380009291,
+        "prediction_batch_ms": 8.22513599996455,
+        "predictions": 8
+      },
+      "rf_normalized": {
+        "fit_ms": 84.20589999877848,
+        "prediction_batch_ms": 7.822724001016468,
+        "predictions": 8
+      },
+      "rf_recent_window": {
+        "fit_ms": 80.44451199930336,
+        "prediction_batch_ms": 8.198679999622982,
+        "predictions": 8
+      },
+      "rf_recent_weight": {
+        "fit_ms": 81.3683750002383,
+        "prediction_batch_ms": 8.379851000427152,
+        "predictions": 8
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 86.20829900064564,
+        "prediction_batch_ms": 8.45149599990691,
+        "predictions": 8
+      },
+      "ets_additive": {
+        "fit_ms": 13.69744000112405,
+        "prediction_batch_ms": 15.80140399892116,
+        "predictions": 8
+      },
+      "holt_winters_damped": {
+        "fit_ms": 45.0420489996759,
+        "prediction_batch_ms": 18.25551600086328,
+        "predictions": 8
+      }
+    },
+    "selection_3": {
+      "rf_original": {
+        "fit_ms": 86.77740599887329,
+        "prediction_batch_ms": 8.146371001203079,
+        "predictions": 8
+      },
+      "rf_normalized": {
+        "fit_ms": 86.11556899995776,
+        "prediction_batch_ms": 8.333256000696565,
+        "predictions": 8
+      },
+      "rf_recent_window": {
+        "fit_ms": 91.7407680008182,
+        "prediction_batch_ms": 7.915800999398925,
+        "predictions": 8
+      },
+      "rf_recent_weight": {
+        "fit_ms": 83.77030799965723,
+        "prediction_batch_ms": 8.020298000701587,
+        "predictions": 8
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 87.26165699954436,
+        "prediction_batch_ms": 7.884331000241218,
+        "predictions": 8
+      },
+      "ets_additive": {
+        "fit_ms": 13.670885999090387,
+        "prediction_batch_ms": 15.378051000880077,
+        "predictions": 8
+      },
+      "holt_winters_damped": {
+        "fit_ms": 36.81941800095956,
+        "prediction_batch_ms": 18.91674999933457,
+        "predictions": 8
+      }
+    },
+    "calibration": {
+      "rf_original": {
+        "fit_ms": 96.30604000085441,
+        "prediction_batch_ms": 8.020901999771013,
+        "predictions": 12
+      },
+      "rf_normalized": {
+        "fit_ms": 91.16503299992473,
+        "prediction_batch_ms": 8.636279999336693,
+        "predictions": 12
+      },
+      "rf_recent_window": {
+        "fit_ms": 85.1491140001599,
+        "prediction_batch_ms": 7.880127999669639,
+        "predictions": 12
+      },
+      "rf_recent_weight": {
+        "fit_ms": 89.3188910013123,
+        "prediction_batch_ms": 7.8822229988873005,
+        "predictions": 12
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 86.28115400097158,
+        "prediction_batch_ms": 8.075417999862111,
+        "predictions": 12
+      },
+      "ets_additive": {
+        "fit_ms": 13.78829500026768,
+        "prediction_batch_ms": 22.176800999659463,
+        "predictions": 12
+      },
+      "holt_winters_damped": {
+        "fit_ms": 40.1194950009085,
+        "prediction_batch_ms": 26.647700999092194,
+        "predictions": 12
+      }
+    },
+    "holdout": {
+      "rf_original": {
+        "fit_ms": 88.8267629998154,
+        "prediction_batch_ms": 7.705980999162421,
+        "predictions": 24
+      },
+      "rf_normalized": {
+        "fit_ms": 89.74286400007259,
+        "prediction_batch_ms": 7.712873000855325,
+        "predictions": 24
+      },
+      "rf_recent_window": {
+        "fit_ms": 94.08390400130884,
+        "prediction_batch_ms": 11.513133998960257,
+        "predictions": 24
+      },
+      "rf_recent_weight": {
+        "fit_ms": 120.10757099960756,
+        "prediction_batch_ms": 11.808577999545378,
+        "predictions": 24
+      },
+      "rf_seasonal_residual": {
+        "fit_ms": 131.27119800083165,
+        "prediction_batch_ms": 11.576721999517758,
+        "predictions": 24
+      },
+      "ets_additive": {
+        "fit_ms": 22.501097999338526,
+        "prediction_batch_ms": 54.222180999204284,
+        "predictions": 24
+      },
+      "holt_winters_damped": {
+        "fit_ms": 66.69458199939982,
+        "prediction_batch_ms": 73.06327299920667,
+        "predictions": 24
+      }
+    }
+  }
+}
