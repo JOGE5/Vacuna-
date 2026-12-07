@@ -201,6 +201,7 @@ begin
  end if;
 end $;
 -- SAL-05/06: catálogo ficticio y reposición externa parcial.
+select set_config('request.jwt.claim.sub','',true);
 with x as (insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
  values((select id from fixture where k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
  'ac000000-0000-4000-8000-000000000001',now()) returning id)
