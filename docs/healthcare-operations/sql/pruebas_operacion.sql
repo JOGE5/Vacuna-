@@ -137,4 +137,67 @@ begin
  then raise exception 'CP-S01/02/04 invariantes incumplidas'; end if;
  raise notice 'CP-S01/02/04 invariantes de base correctas';
 end $$;
+-- Piloto de interfaz: borrador persistente, recuperación, confirmación y reconocimiento.
+drop trigger prueba_rollback_sal on public.movimientos;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
+do $
+declare
+ a bigint := (select id from fixture where k='a');
+ p bigint := (select id from fixture where k='paciente');
+ c bigint := (select id from fixture where k='campana');
+ l bigint := (select id from fixture where k='empate');
+ k uuid := 'ac300000-0000-4000-8000-000000000001';
+ d jsonb; r jsonb;
+begin
+ if jsonb_array_length(public.sal_piloto_contexto()) <> 1 then
+   raise exception 'Piloto: campañas no filtradas';
+ end if;
+ if (public.sal_piloto_contexto('TEST-SAL-001',a)->>'paciente_id')::bigint is distinct from p then
+   raise exception 'Piloto: búsqueda exacta incorrecta';
+ end if;
+ d := public.sal_piloto_borrador('preparar',k,p,c,l,'Dosis 2');
+ if d->>'estado' <> 'pendiente' or (select cantidad from public.lotes where id=l) <> 1 then
+   raise exception 'Piloto: preparar alteró stock o estado';
+ end if;
+ if public.sal_piloto_borrador('consultar') is distinct from d then
+   raise exception 'Piloto: recuperación de borrador fallida';
+ end if;
+end $;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000002',true);
+do $
+begin
+ if public.sal_piloto_borrador('consultar') is not null then raise exception 'Piloto: acceso ajeno'; end if;
+ begin
+   perform public.sal_piloto_borrador('confirmar','ac300000-0000-4000-8000-000000000001');
+   raise exception 'Piloto: confirmación ajena aceptada';
+ exception when raise_exception then
+   if sqlerrm <> 'Operación no encontrada' then raise; end if;
+ end;
+end $;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
+do $
+declare k uuid:='ac300000-0000-4000-8000-000000000001'; r jsonb;
+begin
+ r:=public.sal_piloto_borrador('confirmar',k);
+ if r->>'estado'<>'confirmado'
+    or r is distinct from public.sal_piloto_borrador('confirmar',k)
+    or r is distinct from public.sal_piloto_borrador('consultar') then
+   raise exception 'Piloto: confirmación/recuperación incorrecta';
+ end if;
+ perform public.sal_piloto_borrador('reconocer',k);
+ if public.sal_piloto_borrador('consultar') is not null then
+   raise exception 'Piloto: reconocimiento incorrecto';
+ end if;
+ raise notice 'PILOTO: recuperación, confirmación idempotente y aislamiento correctos';
+end $;
+reset role;
+do $
+declare l bigint := (select id from fixture where k='empate');
+begin
+ if (select cantidad from public.lotes where id=l) <> 0
+    or (select count(*) from public.movimientos where lote_id=l) <> 1 then
+   raise exception 'Piloto: doble descuento o movimiento';
+ end if;
+end $;
 rollback;
