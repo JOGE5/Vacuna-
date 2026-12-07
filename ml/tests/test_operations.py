@@ -61,14 +61,14 @@ class ApiTest(unittest.TestCase):
             "sede-a", "serie-bcg", "applied_doses", "doses",
             datetime(2030, 1, 4, 5, tzinfo=UTC), date(2030, 1, 4),
             date(2030, 1, 5), 1, datetime(2030, 1, 4, 3, tzinfo=UTC),
-            datetime(2030, 1, 5, 18, tzinfo=UTC), "fixture-1", 120, "fixture",
+            datetime(2030, 1, 5, 18, tzinfo=UTC), "fixture-1", 120, "fixture", "b" * 64,
         )
         self.principal = Principal(frozenset({"forecast:read"}), frozenset({"sede-a"}))
         self.calls = []
         self.evidence = ModelEvidence(
             "sede-a", "serie-bcg", "fixture-1", "applied_doses", "fixture",
             "observed_site_holdout", "a" * 64, datetime(2030, 1, 2, tzinfo=UTC),
-            1, 40, 36, 7, 10,
+            1, 40, 36, 7, 10, "b" * 64, "c" * 64,
         )
         self.criteria = ReviewCriteria(25, 0.8, 0.1)
         self.approval = ModelApproval(
@@ -76,7 +76,7 @@ class ApiTest(unittest.TestCase):
             datetime(2030, 1, 3, tzinfo=UTC), datetime(2030, 2, 3, tzinfo=UTC),
         )
 
-    def request(self, *, query="site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05",
+    def request(self, *, query="site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05&horizon=1",
                 method="GET"):
         environ = {}
         setup_testing_defaults(environ)
@@ -92,8 +92,8 @@ class ApiTest(unittest.TestCase):
         body = b"".join(app(environ, lambda status, headers: request_result.extend([status, headers])))
         return request_result[0].split()[0], dict(request_result[1]), json.loads(body)
 
-    def lookup(self, site, series, target):
-        self.calls.append((site, series, target))
+    def lookup(self, site, series, target, horizon):
+        self.calls.append((site, series, target, horizon))
         if isinstance(self.forecast, Exception):
             raise self.forecast
         return self.forecast
@@ -118,9 +118,11 @@ class ApiTest(unittest.TestCase):
 
     def test_bad_date_duplicate_and_scope_are_rejected_before_query(self):
         for query in (
-            "site_id=sede-a&series_id=serie-bcg&target_date=2030-02-31",
-            "site_id=sede-a&site_id=sede-b&series_id=serie-bcg&target_date=2030-01-05",
-            "scope=national&site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05",
+            "site_id=sede-a&series_id=serie-bcg&target_date=2030-02-31&horizon=1",
+            "site_id=sede-a&site_id=sede-b&series_id=serie-bcg&target_date=2030-01-05&horizon=1",
+            "scope=national&site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05&horizon=1",
+            "site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05",
+            "site_id=sede-a&series_id=serie-bcg&target_date=2030-01-05&horizon=15",
         ):
             self.assertEqual(self.request(query=query)[0], "400")
         self.assertEqual(self.request(method="POST")[0], "405")
@@ -148,6 +150,7 @@ class ApiTest(unittest.TestCase):
             replace(approved, expires_at=self.now),
             replace(approved, evidence=replace(self.evidence, horizon=7)),
             replace(approved, evidence=replace(self.evidence, source="other")),
+            replace(approved, evidence=replace(self.evidence, artifact_sha256="c" * 64)),
         ):
             with self.subTest(approval=approval):
                 self.approval = approval

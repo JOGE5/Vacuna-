@@ -6,7 +6,7 @@ from math import isfinite
 from urllib.parse import parse_qs
 from zoneinfo import ZoneInfo
 
-from .approvals import ModelApproval
+from .approvals import ModelApproval, is_sha256
 
 SCHEMA_VERSION = "1.0"
 BOLIVIA = ZoneInfo("America/La_Paz")
@@ -37,10 +37,13 @@ class Forecast:
     model_version: str
     prediction: float
     source: str
+    artifact_sha256: str
 
     def __post_init__(self):
         if not all((self.site_id, self.series_id, self.model_version, self.source)):
             raise ValueError("Identificadores, modelo o fuente ausentes")
+        if not is_sha256(self.artifact_sha256):
+            raise ValueError("Huella de artefacto inválida")
         if METRIC_UNITS.get(self.metric) != self.unit:
             raise ValueError("Indicador y unidad incompatibles")
         timestamps = (self.origin_at, self.data_cutoff, self.valid_until)
@@ -72,7 +75,8 @@ class Forecast:
             "schema_version": SCHEMA_VERSION, "kind": "forecast", "status": "available",
             "scope": {"type": "site", "id": self.site_id}, "frequency": "daily",
             "quality": {"status": "validated", "interval_available": False,
-                        "evidence_sha256": approval.evidence.sha256},
+                        "evidence_sha256": approval.evidence.sha256,
+                        "policy_sha256": approval.evidence.policy_sha256},
             **fields,
         }
 
@@ -109,12 +113,16 @@ def create_app(identity, find_forecast, clock=lambda: datetime.now(timezone.utc)
 
         try:
             query = parse_qs(environ.get("QUERY_STRING", ""), strict_parsing=True, max_num_fields=4)
-            if set(query) != {"site_id", "series_id", "target_date"}:
+            if set(query) != {"site_id", "series_id", "target_date", "horizon"}:
                 raise ValueError("Parámetros inesperados")
-            site, series, when = (query[key] for key in ("site_id", "series_id", "target_date"))
+            site, series, when, lead = (query[key] for key in ("site_id", "series_id", "target_date", "horizon"))
             site_id, = site
             series_id, = series
             day, = when
+            duration, = lead
+            horizon = int(duration)
+            if str(horizon) != duration or not 1 <= horizon <= 14:
+                raise ValueError("Horizonte diario inválido")
             target = date.fromisoformat(day)
             if target.isoformat() != day or max(len(site_id), len(series_id)) > 128:
                 raise ValueError("Parámetros inválidos")
@@ -124,12 +132,12 @@ def create_app(identity, find_forecast, clock=lambda: datetime.now(timezone.utc)
         if site_id not in principal.site_ids:
             return respond("403 Forbidden", "forbidden")
         try:
-            forecast = find_forecast(site_id, series_id, target)
+            forecast = find_forecast(site_id, series_id, target, horizon)
             if forecast is None:
                 return respond("200 OK", "unavailable", reason="no_validated_forecast")
             if not isinstance(forecast, Forecast):
                 return respond("503 Service Unavailable", "error")
-            if (forecast.site_id, forecast.series_id, forecast.target_date) != (site_id, series_id, target):
+            if (forecast.site_id, forecast.series_id, forecast.target_date, forecast.horizon) != (site_id, series_id, target, horizon):
                 return respond("503 Service Unavailable", "error")
             now = clock()
             if forecast.origin_at > now:

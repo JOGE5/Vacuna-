@@ -10,6 +10,7 @@ import 'package:flutter_application_1/core/app_store.dart';
 import 'package:flutter_application_1/core/auth_service.dart';
 import 'package:flutter_application_1/core/pilot_replay_data.g.dart';
 import 'package:flutter_application_1/models/entities.dart';
+import 'package:flutter_application_1/widgets/page_shell.dart';
 
 class _CoordinatorAuth implements AuthService {
   @override
@@ -208,5 +209,31 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     admin.dispose();
+  });
+  testWidgets('PageShell conserva el ancho de Más al volver desde el piloto', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = AppStore(auth: _CoordinatorAuth());
+    await store.signIn('coord@example.com', 'test');
+    await tester.pumpWidget(VacunaPlusApp(initialRoute: '/more', store: store));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PageShell>(find.byType(PageShell)).maxWidth, 540);
+
+    await tester.ensureVisible(find.text('Análisis predictivo'));
+    await tester.tap(find.text('Análisis predictivo'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PageShell>(find.byType(PageShell)).maxWidth, 1040);
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PageShell>(find.byType(PageShell)).maxWidth, 540);
+    expect(find.text('Análisis predictivo'), findsOneWidget);
+    expect(store.signedIn, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    store.dispose();
   });
 }

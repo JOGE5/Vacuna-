@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "status": "available",
+  "kind": "forecast",
+  "scope": {
+    "type": "site",
+    "id": "sede-fixture"
+  },
+  "frequency": "daily",
+  "quality": {
+    "status": "validated",
+    "interval_available": false,
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "series_id": "bcg-applied",
+  "metric": "applied_doses",
+  "unit": "doses",
+  "origin_at": "2030-01-04T05:00:00+00:00",
+  "origin_date": "2030-01-04",
+  "target_date": "2030-01-05",
+  "horizon": 1,
+  "data_cutoff": "2030-01-04T03:00:00+00:00",
+  "valid_until": "2030-01-05T11:00:00+00:00",
+  "model_version": "fixture-1",
+  "prediction": 120,
+  "source": "source-fixture",
+  "artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

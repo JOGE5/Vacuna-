@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VacunaPlus daily site row v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "local_date",
+    "site_id",
+    "vaccine_id",
+    "source",
+    "version",
+    "available_at",
+    "quality_status",
+    "is_open",
+    "applied_doses"
+  ],
+  "properties": {
+    "local_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "site_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "vaccine_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "available_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "quality_status": {
+      "enum": [
+        "complete",
+        "revised",
+        "partial",
+        "missing"
+      ],
+      "type": "string"
+    },
+    "is_open": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "applied_doses": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "municipality_snis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{6}$"
+    },
+    "campaign_active": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "unique_requests": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "requested_doses": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "confirmed_appointments": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "arrivals_with_appointment": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "arrivals_without_appointment": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "attended_people": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "not_vaccinated_people": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "capacity_doses": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "usable_stock_doses": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "committed_doses": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "confirmed_inbound_doses": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "quality_status": {
+            "enum": [
+              "complete",
+              "revised"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "is_open": {
+            "type": "boolean"
+          },
+          "applied_doses": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality_status": {
+            "const": "missing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "applied_doses": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "is_open": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "applied_doses": {
+            "enum": [
+              0,
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

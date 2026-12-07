@@ -5,6 +5,10 @@ from datetime import datetime
 from math import isfinite
 
 
+def is_sha256(value):
+    return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None
+
+
 @dataclass(frozen=True)
 class ModelEvidence:
     site_id: str
@@ -20,12 +24,14 @@ class ModelEvidence:
     comparable: int
     mae: float
     baseline_mae: float
+    artifact_sha256: str
+    policy_sha256: str
 
     def __post_init__(self):
         if not all((self.site_id, self.series_id, self.model_version, self.metric, self.source)):
             raise ValueError("Falta identificar serie, modelo, objetivo o fuente")
-        if not re.fullmatch("[0-9a-f]{64}", self.sha256):
-            raise ValueError("Huella de evidencia inválida")
+        if not all(is_sha256(value) for value in (self.sha256, self.artifact_sha256, self.policy_sha256)):
+            raise ValueError("Huella de evidencia o de artefacto inválida")
         if self.evaluated_through.utcoffset() is None or not 1 <= self.horizon <= 14:
             raise ValueError("Corte u horizonte de evidencia inválido")
         if not 0 < self.comparable <= self.observed:
@@ -90,7 +96,7 @@ class ModelApproval:
             raise ValueError("La evidencia no satisface los criterios de revisión")
 
     def permits(self, forecast, now):
-        fields = ("site_id", "series_id", "model_version", "metric", "source", "horizon")
+        fields = ("site_id", "series_id", "model_version", "metric", "source", "horizon", "artifact_sha256")
         return (
             all(getattr(self.evidence, field) == getattr(forecast, field) for field in fields)
             and self.reviewed_at <= forecast.origin_at <= now < self.expires_at

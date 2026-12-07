@@ -21,7 +21,7 @@ Identificadores internos de operación e idempotencia se resuelven en sede antes
 
 ## Adaptador HTTP de salida
 
-`GET /api/v1/predictions?site_id=<id>&series_id=<id>&target_date=YYYY-MM-DD`
+`GET /api/v1/predictions?site_id=<id>&series_id=<id>&target_date=YYYY-MM-DD&horizon=1`
 
 El host proporciona una identidad verificada con `forecast:read` y la lista de sedes asignadas. La API comprueba permiso y sede antes de acceder al repositorio y verifica que el registro corresponda a la clave solicitada. Un registro de aprobación independiente debe habilitar el modelo para la sede, serie, objetivo, versión, fuente y horizonte exactos. [Control de publicación](experiments/integracion-y-aprobacion.md). La respuesta es privada y lleva `Cache-Control: private, no-store`.
 
@@ -51,6 +51,7 @@ Ejemplo **ficticio de contrato**, con valores y fechas ilustrativos.
   "target_date": "2030-01-05",
   "horizon": 1,
   "model_version": "ejemplo-1",
+  "artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "prediction": 120,
   "data_cutoff": "2030-01-04T03:00:00+00:00",
   "valid_until": "2030-01-05T18:00:00+00:00",
@@ -58,7 +59,8 @@ Ejemplo **ficticio de contrato**, con valores y fechas ilustrativos.
   "quality": {
     "status": "validated",
     "interval_available": false,
-    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
   }
 }
 ```
@@ -79,3 +81,5 @@ Casos reproducibles en [scenarios.json](scenarios.json). Pasan de brechas de 30 
 | Sedes y operación sanitaria | Alcance del stock utilizable, compromiso neto, cupos, horas/capacidad y momento del cierre. | Agregado anonimizado por sede y vacuna reconciliado con el piloto de operación. |
 | Coordinación y web | Identidades, permisos, vigencia, versión, alcance de series y estados de pantalla. | Adaptador en Flutter/Supabase y prueba de extremo a extremo con usuarios de dos sedes. |
 | Responsable de integración | Rama de destino y revisión del PR. | `integration/testing` disponible y autorización de publicación. |
+
+La [especificación de integración](contracts/README.md) reúne los esquemas de intercambio, la política congelada y los requisitos para publicación.
