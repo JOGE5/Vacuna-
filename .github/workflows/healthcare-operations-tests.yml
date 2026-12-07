@@ -54,6 +54,8 @@ jobs:
       - run: flutter test test/healthcare_operations_repository_test.dart
       - run: flutter test
       - run: flutter build web
+      - name: Browser widget tests in Chrome
+        run: flutter test --platform chrome test/operational_vaccination_screen_test.dart test/operational_logistics_screen_test.dart
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 15
