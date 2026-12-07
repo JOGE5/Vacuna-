@@ -97,6 +97,17 @@ class SupabaseAppStore extends AppStore {
     notifyListeners();
   }
 
+  /// No heredar el descuento en memoria cuando la sesión es real.
+  /// El piloto RPC necesita datos persistidos y atención confirmada por ID.
+  /// Hasta conectar ese recorrido, fallar explícitamente conserva la integridad.
+  @override
+  void addVaccination(Vaccination v, Stock stock, Campaign? c) {
+    throw StateError(
+      'La vacunación conectada todavía requiere validar el flujo operativo. '
+      'No se guardó la dosis ni se descontó inventario.',
+    );
+  }
+
   @override
   void dispose() {
     _authSubscription?.cancel();
