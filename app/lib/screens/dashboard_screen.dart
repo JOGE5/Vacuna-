@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
 
@@ -195,7 +195,10 @@ class DashboardScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             '${dateLabel(upcoming.first.start)} · ${upcoming.first.center}',
-                            style: const TextStyle(fontSize: 12, color: muted),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.vp.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -211,25 +214,27 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _stat(String value, String label, IconData icon) => Expanded(
-    child: Panel(
-      padding: 10,
-      child: Column(
-        children: [
-          Icon(icon, color: green),
-          Text(
-            value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 23,
-              color: green,
+    child: Builder(
+      builder: (context) => Panel(
+        padding: 10,
+        child: Column(
+          children: [
+            Icon(icon, color: context.vp.brand),
+            Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 23,
+                color: context.vp.brand,
+              ),
             ),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: muted),
-          ),
-        ],
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: context.vpText.bodySmall,
+            ),
+          ],
+        ),
       ),
     ),
   );

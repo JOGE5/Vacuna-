@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 
 class TrendChart extends StatelessWidget {
   const TrendChart({super.key});
@@ -10,7 +10,7 @@ class TrendChart extends StatelessWidget {
         height: 90,
         child: CustomPaint(
           size: const Size(double.infinity, 90),
-          painter: _TrendPainter(),
+          painter: _TrendPainter(context.vp),
         ),
       ),
       const Row(
@@ -30,6 +30,8 @@ class TrendChart extends StatelessWidget {
 }
 
 class _TrendPainter extends CustomPainter {
+  _TrendPainter(this.colors);
+  final VpColors colors;
   @override
   void paint(Canvas canvas, Size size) {
     final points = [.8, .68, .78, .46, .49, .24, .47, .32, .02];
@@ -50,16 +52,16 @@ class _TrendPainter extends CustomPainter {
     canvas.drawPath(
       fill,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFD9EEDC), Colors.white],
+          colors: [colors.brandSubtle, colors.surface],
         ).createShader(Offset.zero & size),
     );
     canvas.drawPath(
       path,
       Paint()
-        ..color = green
+        ..color = colors.brand
         ..strokeWidth = 2
         ..style = PaintingStyle.stroke,
     );
@@ -67,13 +69,14 @@ class _TrendPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(i * size.width / (points.length - 1), points[i] * size.height),
         3,
-        Paint()..color = green,
+        Paint()..color = colors.brand,
       );
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TrendPainter oldDelegate) =>
+      oldDelegate.colors != colors;
 }
 
 class WeeklyBars extends StatelessWidget {
@@ -118,10 +121,10 @@ class WeeklyBars extends StatelessWidget {
                 children: [
                   Text(
                     '${values[i]}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: green,
+                      color: context.vp.brand,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -130,8 +133,8 @@ class WeeklyBars extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 9),
                     decoration: BoxDecoration(
                       color: i == 3
-                          ? ink
-                          : green.withValues(alpha: .5 + i * .12),
+                          ? context.vp.text
+                          : context.vp.brand.withValues(alpha: .5 + i * .12),
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(5),
                       ),
@@ -177,9 +180,9 @@ class GroupedBars extends StatelessWidget {
       children: [
         Row(
           children: [
-            _Key(green, labelA),
+            _Key(context.vp.brand, labelA),
             const SizedBox(width: 14),
-            _Key(serieB, labelB),
+            _Key(context.vp.chartSecondary, labelB),
           ],
         ),
         const SizedBox(height: 12),
@@ -193,15 +196,23 @@ class GroupedBars extends StatelessWidget {
                   width: 62,
                   child: Text(
                     categories[i],
-                    style: const TextStyle(color: muted, fontSize: 12),
+                    style: TextStyle(color: context.vp.textMuted, fontSize: 12),
                   ),
                 ),
                 Expanded(
                   child: Column(
                     children: [
-                      _Bar(value: seriesA[i], top: top, color: green),
+                      _Bar(
+                        value: seriesA[i],
+                        top: top,
+                        color: context.vp.brand,
+                      ),
                       const SizedBox(height: 2),
-                      _Bar(value: seriesB[i], top: top, color: serieB),
+                      _Bar(
+                        value: seriesB[i],
+                        top: top,
+                        color: context.vp.chartSecondary,
+                      ),
                     ],
                   ),
                 ),
@@ -238,8 +249,8 @@ class _Bar extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             '$value',
-            style: const TextStyle(
-              color: muted,
+            style: TextStyle(
+              color: context.vp.textMuted,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
@@ -261,7 +272,7 @@ class _Key extends StatelessWidget {
     children: [
       Container(width: 10, height: 10, color: color),
       const SizedBox(width: 6),
-      Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+      Text(label, style: TextStyle(color: context.vp.textMuted, fontSize: 12)),
     ],
   );
 }

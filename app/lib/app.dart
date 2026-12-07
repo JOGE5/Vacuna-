@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'core/app_store.dart';
 import 'core/theme.dart';
+import 'design_system/theme.dart';
+import 'screens/design_system_gallery_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/campaign_list_screen.dart';
@@ -35,8 +38,24 @@ class VacunaPlusApp extends StatefulWidget {
 
 class _VacunaPlusAppState extends State<VacunaPlusApp> {
   late final AppStore store = widget.store ?? AppStore();
+  static final _light = appTheme(), _dark = appDarkTheme();
+  late bool _darkMode = store.darkMode;
+
+  @override
+  void initState() {
+    super.initState();
+    store.addListener(_syncTheme);
+  }
+
+  void _syncTheme() {
+    if (store.darkMode != _darkMode) {
+      setState(() => _darkMode = store.darkMode);
+    }
+  }
+
   @override
   void dispose() {
+    store.removeListener(_syncTheme);
     if (widget.store == null) store.dispose();
     super.dispose();
   }
@@ -47,10 +66,9 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
     child: MaterialApp(
       title: 'VacunaPlus',
       debugShowCheckedModeBanner: false,
-      theme: appTheme(),
-      builder: (context, child) => StoreScope.of(context).darkMode
-          ? ColorFiltered(colorFilter: darkColorFilter, child: child!)
-          : child!,
+      theme: _light,
+      darkTheme: _dark,
+      themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
       initialRoute: widget.initialRoute,
       onUnknownRoute: (_) =>
           MaterialPageRoute<void>(builder: (c) => const LoginScreen()),
@@ -73,7 +91,7 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
         '/centers': (c) => const CentersScreen(),
         '/reports': (c) => const ReportsScreen(),
         '/predictive-analysis': (c) => store.canViewPredictiveAnalysis
-            ? const PredictiveAnalysisScreen()
+            ? const VpKeepLight(child: PredictiveAnalysisScreen())
             : const MoreScreen(),
         '/users': (c) =>
             store.isAdmin ? const UsersScreen() : const MoreScreen(),
@@ -90,6 +108,7 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
             ? const AppointmentsScreen(showOverdue: true)
             : const LoginScreen(),
         '/mi-turno': (c) => const MyAppointmentScreen(),
+        '/design-system': (c) => const DesignSystemGalleryScreen(),
       },
     ),
   );

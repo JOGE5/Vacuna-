@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/validators.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../models/entities.dart';
 import '../widgets/centers_map.dart';
 import '../widgets/common.dart';
@@ -78,25 +78,25 @@ class _CentersScreenState extends State<CentersScreen> {
                             ),
                             Text(
                               e.address,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: muted,
+                                color: context.vp.textMuted,
                               ),
                             ),
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.schedule_outlined,
                                   size: 16,
-                                  color: muted,
+                                  color: context.vp.textMuted,
                                 ),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     e.hours,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: muted,
+                                      color: context.vp.textMuted,
                                     ),
                                   ),
                                 ),
@@ -114,7 +114,7 @@ class _CentersScreenState extends State<CentersScreen> {
                       ),
                     ],
                   ),
-                  const Divider(color: Color(0xFFE5EDE7)),
+                  const Divider(),
                   Row(
                     children: [
                       Expanded(
@@ -376,7 +376,7 @@ Future<_CenterSchedule?> _chooseSchedule(BuildContext context) {
                 label: Text('Cierra: ${time(closing)}'),
               ),
               if (error != null)
-                Text(error!, style: const TextStyle(color: Colors.red)),
+                Text(error!, style: TextStyle(color: context.vp.danger.icon)),
             ],
           ),
         ),

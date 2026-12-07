@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
 
@@ -59,11 +59,14 @@ class _VaccinationHistoryScreenState extends State<VaccinationHistoryScreen> {
                           fontSize: 17,
                         ),
                       ),
-                      Text(p.document, style: const TextStyle(color: muted)),
+                      Text(
+                        p.document,
+                        style: TextStyle(color: context.vp.textMuted),
+                      ),
                     ],
                   ),
                 ),
-                const Icon(Icons.badge_outlined, color: green),
+                Icon(Icons.badge_outlined, color: context.vp.brand),
               ],
             ),
           ),
@@ -80,9 +83,9 @@ class _VaccinationHistoryScreenState extends State<VaccinationHistoryScreen> {
             (v) => Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 12, right: 10),
-                  child: Icon(Icons.check_circle, color: green),
+                  child: Icon(Icons.check_circle, color: context.vp.brand),
                 ),
                 Expanded(
                   child: Panel(
@@ -182,10 +185,10 @@ class _VaccinationHistoryScreenState extends State<VaccinationHistoryScreen> {
 
   Widget _detail(IconData icon, String text) => Row(
     children: [
-      Icon(icon, size: 16, color: muted),
+      Icon(icon, size: 16, color: context.vp.textMuted),
       const SizedBox(width: 4),
       Flexible(
-        child: Text(text, style: const TextStyle(color: muted)),
+        child: Text(text, style: TextStyle(color: context.vp.textMuted)),
       ),
     ],
   );

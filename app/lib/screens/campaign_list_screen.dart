@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/page_shell.dart';
 
@@ -42,7 +42,7 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
                 onPressed: () => setState(
                   () => tab = tab == 'Activas' ? 'Todas' : 'Activas',
                 ),
-                icon: const Icon(Icons.filter_alt_outlined, color: green),
+                icon: Icon(Icons.filter_alt_outlined, color: context.vp.brand),
               ),
             ],
           ),
@@ -85,17 +85,17 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
                         gap,
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.vaccines_outlined,
                               size: 16,
-                              color: muted,
+                              color: context.vp.textMuted,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 c.vaccine,
-                                style: const TextStyle(
-                                  color: muted,
+                                style: TextStyle(
+                                  color: context.vp.textMuted,
                                   fontSize: 12,
                                 ),
                               ),
@@ -104,17 +104,17 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
                         ),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_today_outlined,
                               size: 16,
-                              color: muted,
+                              color: context.vp.textMuted,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 '${dateLabel(c.start)} – ${dateLabel(c.end)}',
-                                style: const TextStyle(
-                                  color: muted,
+                                style: TextStyle(
+                                  color: context.vp.textMuted,
                                   fontSize: 12,
                                 ),
                               ),
@@ -123,17 +123,17 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
                         ),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.location_on_outlined,
                               size: 16,
-                              color: muted,
+                              color: context.vp.textMuted,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 c.center,
-                                style: const TextStyle(
-                                  color: muted,
+                                style: TextStyle(
+                                  color: context.vp.textMuted,
                                   fontSize: 12,
                                 ),
                               ),

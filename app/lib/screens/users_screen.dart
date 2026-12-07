@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/validators.dart';
 import '../core/app_store.dart';
-import '../core/theme.dart';
+import '../design_system/tokens.dart';
 import '../models/entities.dart';
 import '../widgets/common.dart';
 import '../widgets/form_fields.dart';
@@ -33,7 +33,7 @@ class _UsersScreenState extends State<UsersScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Administración', style: TextStyle(color: muted)),
+          Text('Administración', style: TextStyle(color: context.vp.textMuted)),
           gap,
           SearchBox(
             'Buscar por nombre o correo',
@@ -63,11 +63,17 @@ class _UsersScreenState extends State<UsersScreen> {
                         ),
                         Text(
                           u.email,
-                          style: const TextStyle(color: muted, fontSize: 12),
+                          style: TextStyle(
+                            color: context.vp.textMuted,
+                            fontSize: 12,
+                          ),
                         ),
                         Text(
                           u.role,
-                          style: const TextStyle(color: muted, fontSize: 12),
+                          style: TextStyle(
+                            color: context.vp.textMuted,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
