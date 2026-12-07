@@ -200,4 +200,80 @@ begin
    raise exception 'Piloto: doble descuento o movimiento';
  end if;
 end $;
+-- SAL-05/06: catálogo ficticio y reposición externa parcial.
+with x as (insert into operaciones_privadas.productos(vacuna_id,nombre_comercial,fabricante,presentacion,fuente,estado,revisor_id,revisado_en)
+ values((select id from fixture where k='vacuna'),'TEST PRODUCTO','Fabricante sintético','Presentación de prueba','TEST no clínico','Aprobado',
+ 'ac000000-0000-4000-8000-000000000001',now()) returning id)
+ insert into fixture select 'producto',id from x;
+insert into operaciones_privadas.protocolos(producto_id,version,titulo,fuente,fecha_documento,estado,revisor_id,revisado_en)
+ values((select id from fixture where k='producto'),'TEST-v1','TEST documento de prueba','TEST no clínico',current_date,'Aprobado','ac000000-0000-4000-8000-000000000001',now()),
+ ((select id from fixture where k='producto'),'TEST-v2','TEST borrador oculto','TEST no clínico',current_date,'Borrador',null,null);
+update public.lotes set producto_id=(select id from fixture where k='producto')
+ where id=(select id from fixture where k='empate');
+update public.perfiles set rol='Administrador' where id='ac000000-0000-4000-8000-000000000002';
+insert into operaciones_privadas.personal_sede values('ac000000-0000-4000-8000-000000000002',(select id from fixture where k='a'));
+set local role authenticated;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
+do $
+declare k uuid:='ac400000-0000-4000-8000-000000000001';
+ a bigint:=(select id from fixture where k='a');
+ v bigint:=(select id from fixture where k='vacuna');
+ p bigint:=(select id from fixture where k='producto');
+ r jsonb;
+begin
+ r:=public.sal_protocolos(a,v);
+ if jsonb_array_length(r)<>1 or r->0->>'version'<>'TEST-v1' then
+   raise exception 'CP-S12 protocolo borrador visible';
+ end if;
+ r:=public.sal_reposicion('solicitar',k,jsonb_build_object('centro_id',a,'producto_id',p,'cantidad',10));
+ if r->>'estado'<>'Solicitada' then raise exception 'Solicitud no registrada'; end if;
+ begin
+   perform public.sal_reposicion('aprobar',k,'{"cantidad":8}');
+   raise exception 'Aprobación no autorizada';
+ exception when insufficient_privilege then null; end;
+end $;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000002',true);
+do $
+declare k uuid:='ac400000-0000-4000-8000-000000000001';
+begin
+ perform public.sal_reposicion('aprobar',k,'{"cantidad":8}');
+ perform public.sal_reposicion('despachar',k,'{"cantidad":7,"referencia_externa":"TEST-DESPACHO"}');
+end $;
+select set_config('request.jwt.claim.sub','ac000000-0000-4000-8000-000000000001',true);
+do $
+declare k uuid:='ac400000-0000-4000-8000-000000000001';
+ l bigint:=(select id from fixture where k='empate');
+ datos jsonb:=jsonb_build_object('recepcion_id','ac410000-0000-4000-8000-000000000001','lote_id',l,
+  'aceptadas',2,'retenidas',1,'rechazadas',1,'motivo','TEST diferencia');
+ r jsonb;
+begin
+ r:=public.sal_reposicion('recibir',k,datos);
+ if r->>'estado'<>'Parcial' or (r->>'recibidas')::int<>4
+    or r is distinct from public.sal_reposicion('recibir',k,datos)
+    or (select cantidad from public.lotes where id=l)<>2 then
+   raise exception 'CP-S07 parcial o idempotencia incorrecta';
+ end if;
+ begin
+   perform public.sal_reposicion('recibir',k,jsonb_build_object('recepcion_id','ac410000-0000-4000-8000-000000000002',
+    'lote_id',l,'aceptadas',4,'retenidas',0,'rechazadas',0));
+   raise exception 'CP-S08 sobre recepción aceptada';
+ exception when raise_exception then
+   if sqlerrm<>'Recepción excede despacho' then raise; end if;
+ end;
+ r:=public.sal_reposicion('recibir',k,jsonb_build_object('recepcion_id','ac410000-0000-4000-8000-000000000002',
+    'lote_id',l,'aceptadas',3,'retenidas',0,'rechazadas',0));
+ if r->>'estado'<>'Recibida' or (select cantidad from public.lotes where id=l)<>5 then
+   raise exception 'CP-S07 recepción total incorrecta';
+ end if;
+ raise notice 'SAL-05/06: CP-S07/08/12 recepción y protocolos sintéticos correctos';
+end $;
+reset role;
+do $
+declare l bigint:=(select id from fixture where k='empate');
+begin
+ if (select sum(cantidad) from public.movimientos where lote_id=l and tipo='Entrada')<>5
+   or (select count(*) from public.movimientos where lote_id=l and recepcion_id is not null)<>2 then
+   raise exception 'Auditoría de recepción incorrecta';
+ end if;
+end $;
 rollback;
