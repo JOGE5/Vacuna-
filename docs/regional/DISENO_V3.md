@@ -1,0 +1,3 @@
+# Actualización visual V3 sobre Regional V2
+Reemplaza solamente app/lib/screens/regional_screen.dart. No modifica SQL, credenciales, RPC ni los controles de acceso. Se conserva la separación coordinación/identidades, la indicación demo y los datos originales. El gráfico calcula la proporción de dosis de las filas filtradas, no cobertura poblacional.
+Validación pendiente en Flutter local: flutter analyze; flutter test; flutter run -d chrome --web-port 41287 --dart-define=VACUNAPLUS_DEMO=true. Verificar ancho 360/768/1280, menú y cambio de filtros. No se ejecutó Flutter en el entorno de edición (SDK no disponible).

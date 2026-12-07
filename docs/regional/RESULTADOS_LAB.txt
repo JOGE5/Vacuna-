@@ -1,0 +1,21 @@
+test_admin_invite (test_politica.TestPolicy.test_admin_invite) ... ok
+test_admin_wrong_scope (test_politica.TestPolicy.test_admin_wrong_scope) ... ok
+test_coord_aggregate (test_politica.TestPolicy.test_coord_aggregate) ... ok
+test_coord_approve (test_politica.TestPolicy.test_coord_approve) ... ok
+test_coord_no_admin (test_politica.TestPolicy.test_coord_no_admin) ... ok
+test_inactive (test_politica.TestPolicy.test_inactive) ... ok
+test_mfa (test_politica.TestPolicy.test_mfa) ... ok
+test_no_self_promotion (test_politica.TestPolicy.test_no_self_promotion) ... ok
+test_no_session (test_politica.TestPolicy.test_no_session) ... ok
+test_scope_required (test_politica.TestPolicy.test_scope_required) ... ok
+test_staff_assignment (test_politica.TestPolicy.test_staff_assignment) ... ok
+test_staff_invite (test_politica.TestPolicy.test_staff_invite) ... ok
+test_staff_other (test_politica.TestPolicy.test_staff_other) ... ok
+test_staff_own (test_politica.TestPolicy.test_staff_own) ... ok
+test_unknown_action (test_politica.TestPolicy.test_unknown_action) ... ok
+test_unknown_role (test_politica.TestPolicy.test_unknown_role) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK

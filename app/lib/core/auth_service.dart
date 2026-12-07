@@ -72,3 +72,24 @@ class LocalAuthService implements AuthService {
   @override
   Future<void> signOut() async {}
 }
+
+/// Mutable synthetic credentials only for the explicit local demonstration.
+/// No real credential may be entered here; never persists passwords to disk.
+class RegionalDemoAuthService extends LocalAuthService {
+  RegionalDemoAuthService();
+  final Map<String, (String, AppUser)> _synthetic = {};
+  void registerSynthetic(AppUser user, String password) {
+    if (!user.email.endsWith('@example.com') || password.length < 12 ||
+        _synthetic.containsKey(user.email) || LocalAuthService.credentials.any((c)=>c.email==user.email)) {
+      throw const AuthException('Utiliza una cuenta ficticia @example.com y una clave de prueba nueva.');
+    }
+    _synthetic[user.email] = (password, user);
+  }
+  @override
+  Future<AppUser> signIn(String email, String password) async {
+    final entry = _synthetic[email.trim().toLowerCase()];
+    if (entry == null) return super.signIn(email,password);
+    if (entry.$1 != password || !entry.$2.active) throw const AuthException('Correo o contraseña incorrectos');
+    return entry.$2;
+  }
+}

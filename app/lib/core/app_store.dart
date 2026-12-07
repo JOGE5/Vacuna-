@@ -278,8 +278,8 @@ class AppStore extends ChangeNotifier {
   bool get signedIn => _session != null;
   bool get isGuest => _session?.role == guestRole;
   // Sin sesión (rutas abiertas directamente en pruebas) se muestra el primer usuario.
-  AppUser get currentUser => _session ?? users.first;
-  bool get isAdmin => currentUser.role == 'Administrador';
+  AppUser get currentUser => _session ?? (const bool.fromEnvironment('VACUNAPLUS_DEMO') ? AppUser('Sin sesión', '', guestRole, false) : users.first);
+  bool get isAdmin => signedIn && currentUser.active && currentUser.role == 'Administrador';
   bool get canViewPredictiveAnalysis =>
       signedIn &&
       currentUser.active &&

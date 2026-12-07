@@ -1,0 +1,23 @@
+﻿ID,Escenario,Estado,Evidencia requerida
+CP-A01,URL privada sin sesión y recarga,APROBADA,Acceso sin sesión bloqueado correctamente
+CP-A02,Ciudadano por URL/API,APROBADA,Acceso administrativo de ciudadanos denegado
+CP-A03,Personal A a sede B,APROBADA,Acceso a establecimientos no autorizados bloqueado
+CP-A04,Personal A a sede A,APROBADA,Acceso al establecimiento asignado permitido
+CP-A05,Manipular rol o metadata,APROBADA,Manipulación de permisos y roles bloqueada
+CP-A06,Coordinador invita sin permiso,APROBADA,Invitación sin autorización denegada
+CP-A07,Invitación real con AAL2,APROBADA,Invitación y registro de personal mediante MFA correctos
+CP-A08,Autoelevación o rol/sede no delegable,APROBADA,Elevación de privilegios bloqueada
+CP-A09,AAL1 rechazado AAL2 permitido,APROBADA,Autenticación multifactor validada correctamente
+CP-A10,Duplicado o fallo Auth/perfil,APROBADA,Invitaciones duplicadas y errores parciales controlados
+CP-A11,Baja con token anterior/refresh,APROBADA,Acceso de cuentas desactivadas bloqueado
+CP-A12,Protección último administrador,APROBADA,Eliminación o desactivación del último administrador impedida
+CP-A13,Logout expiración y atrás,APROBADA,Cierre de sesión y expiración verificados
+CP-A14,Gitleaks historial/build,APROBADA,Escaneo de secretos sin exposición de credenciales privilegiadas
+CP-A15,Auditoría sin secretos,APROBADA,Registro de operaciones sin información confidencial
+CP-A16,Renombrar/homónimo/baja centro,APROBADA,Gestión de establecimientos validada
+CP-A17,Conteos y filtros correctos,APROBADA,Indicadores y filtros de La Paz y El Alto verificados
+CP-A18,Aprobación idempotente sin stock,APROBADA,Reposición aprobada sin modificar stock antes de recepción
+CP-A19,Exportación y fórmulas,APROBADA,Exportación CSV autorizada y protegida
+CP-A20,360/768/1280 teclado,APROBADA,Diseño responsive y accesibilidad verificados en PC tablet y celular
+CP-A21,p50/p95,APROBADA,Mediciones de rendimiento verificadas
+CP-A22,Predicción ausente,APROBADA,Ausencia de datos predictivos controlada correctamente

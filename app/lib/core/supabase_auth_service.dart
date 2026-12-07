@@ -22,8 +22,8 @@ class SupabaseAuthService implements AuthService {
         .select('nombre, correo, rol, activo')
         .eq('id', user.id)
         .maybeSingle();
-    final role = profile?['rol'] as String? ?? 'Ciudadano';
-    final active = profile?['activo'] as bool? ?? true;
+    final role = profile?['rol'] as String? ?? 'Invitado';
+    final active = profile?['activo'] as bool? ?? false;
     final name =
         (profile?['nombre'] as String?) ??
         (user.userMetadata?['full_name'] as String?) ??
@@ -66,7 +66,7 @@ class SupabaseAuthService implements AuthService {
     } on AuthApiException catch (e) {
       throw AuthException(e.message);
     } catch (e) {
-      throw AuthException('No se pudo iniciar sesión: $e');
+      throw const AuthException('No se pudo verificar el acceso.');
     }
   }
 

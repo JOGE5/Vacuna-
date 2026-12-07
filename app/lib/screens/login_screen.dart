@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../core/app_store.dart';
 import '../core/auth_service.dart';
 import '../core/supabase_auth_service.dart';
+import '../core/supabase_app_store.dart';
+import '../core/supabase_config.dart';
 import '../core/theme.dart';
 import '../core/validators.dart';
 import '../widgets/common.dart';
@@ -104,6 +106,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final s = StoreScope.of(context);
+    if (s is SupabaseAppStore && s.credentialSetup) {
+      return Scaffold(body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:420),child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Establecer nueva contraseña'),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Nueva contraseña (mínimo 12 caracteres)')),if(error!=null)Text(error!),FilledButton(onPressed:loading?null:()async{if(password.text.length<12){setState(()=>error='Utiliza al menos 12 caracteres.');return;}setState(()=>loading=true);try{await s.completeCredential(password.text);password.clear();if(mounted)setState(()=>error='Credencial actualizada. Inicia sesión nuevamente.');}catch(_){if(mounted)setState(()=>error='No se pudo completar la credencial. Solicita un enlace vigente.');}finally{if(mounted)setState(()=>loading=false);}},child:const Text('Guardar contraseña')),TextButton(onPressed:()=>s.signOut(),child:const Text('Cancelar'))])))));
+    }
     return PageShell(
       child: Column(
         children: [
@@ -201,21 +206,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () => showDialog<void>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          title: const Text('Recuperar contraseña'),
-                          content: const Text(
-                            'Esta es una demostración local. Introduce un correo válido; el envío de recuperación requiere conectar un servicio de autenticación.',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(c),
-                              child: const Text('Entendido'),
-                            ),
-                          ],
-                        ),
-                      ),
+                      onPressed: () async {
+                        if (s is! SupabaseAppStore) { toast(context,'Las cuentas demo conservan sus credenciales de prueba.'); return; }
+                        if(Validators.email(email.text)!=null){toast(context,'Escribe tu correo electrónico.');return;}
+                        try { await VacunaSupabase.client.auth.resetPasswordForEmail(email.text.trim(),redirectTo:Uri.base.origin); } catch (_) { /* No enumerar cuentas. */ }
+                        if(mounted)toast(context,'Si la cuenta existe, recibirás instrucciones de recuperación.');
+                      },
                       child: const Text('Olvidé mi contraseña'),
                     ),
                   ),

@@ -15,13 +15,23 @@ class SupabaseAppStore extends AppStore {
     ) {
       if (event.event == AuthChangeEvent.signedOut) {
         ++_request;
+        credentialSetup = false;
+        recovering = false;
+        restoring = false;
         _account = null;
         _guest = false;
         myAppointment = null;
         notifyListeners();
       } else if (event.session != null) {
+        if (event.event == AuthChangeEvent.passwordRecovery) recovering = true;
         _restore();
       }
+    }, onError: (Object error, StackTrace stack) {
+      ++_request;
+      restoring = false;
+      _account = null;
+      _guest = false;
+      notifyListeners();
     });
     _restore();
   }
@@ -29,10 +39,20 @@ class SupabaseAppStore extends AppStore {
   StreamSubscription<AuthState>? _authSubscription;
   AppUser? _account;
   bool _guest = false;
+  bool restoring = true;
+  bool credentialSetup = false;
+  bool recovering = false;
+  Future<void> completeCredential(String password) async {
+    if (!credentialSetup || VacunaSupabase.client.auth.currentSession == null) throw StateError("Sesión no válida");
+    await VacunaSupabase.client.auth.updateUser(UserAttributes(password: password));
+    if (!recovering) { await VacunaSupabase.client.rpc("regional_activar_invitacion"); }
+    credentialSetup = false; recovering = false;
+    await signOut();
+  }
   int _request = 0;
 
   @override
-  bool get signedIn => _account != null || _guest;
+  bool get signedIn => !credentialSetup && ((_account?.active == true && VacunaSupabase.client.auth.currentSession != null) || _guest);
 
   @override
   bool get isGuest => _guest;
@@ -42,11 +62,20 @@ class SupabaseAppStore extends AppStore {
       _account ??
       (_guest
           ? AppUser('Invitado', '', AppStore.guestRole, true)
-          : super.currentUser);
+          : AppUser('Sin sesión', '', AppStore.guestRole, false));
 
   Future<void> _restore() async {
     final request = ++_request;
+    restoring = true;
+    _account = null;
+    notifyListeners();
     try {
+      if (VacunaSupabase.client.auth.currentSession != null) {
+        final pending = await VacunaSupabase.client.rpc('regional_invitacion_pendiente') == true;
+        if (request != _request) return;
+        if (pending || recovering) { credentialSetup=true; _account=null; _guest=false; return; }
+      }
+      credentialSetup=false;
       final account = await (auth as SupabaseAuthService).currentUser();
       if (request != _request) return;
       if (account != null && !account.active) {
@@ -58,7 +87,13 @@ class SupabaseAppStore extends AppStore {
       _guest = false;
       notifyListeners();
     } catch (e) {
-      debugPrint('No se pudo recuperar la sesión: $e');
+      if (request == _request) _account = null;
+      debugPrint('No se pudo verificar la sesión.');
+    } finally {
+      if (request == _request) {
+        restoring = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -66,6 +101,7 @@ class SupabaseAppStore extends AppStore {
   Future<void> signIn(String email, String password) async {
     final account = await auth.signIn(email, password);
     ++_request;
+    restoring = false;
     _account = account;
     _guest = false;
     myAppointment = null;
@@ -81,6 +117,7 @@ class SupabaseAppStore extends AppStore {
   @override
   void enterAsGuest() {
     ++_request;
+    restoring = false;
     _account = null;
     _guest = true;
     myAppointment = null;
@@ -90,6 +127,10 @@ class SupabaseAppStore extends AppStore {
   @override
   Future<void> signOut() async {
     ++_request;
+    restoring = false;
+    _account = null;
+    _guest = false;
+    notifyListeners();
     await auth.signOut();
     _account = null;
     _guest = false;
