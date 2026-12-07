@@ -8,6 +8,7 @@ on:
     paths:
       - ml/**
       - datos/afluencia_bolivia_diaria.csv
+      - datos/piloto_vacunaplus_sintetico.csv
       - .github/workflows/predictive-engine.yml
 
 permissions:
@@ -27,3 +28,7 @@ jobs:
       - run: python -m pip install -r ml/requirements.txt
       - run: python -m unittest discover -s ml/tests -v
       - run: python -m ml.benchmark datos/afluencia_bolivia_diaria.csv --out /tmp/vacunaplus-benchmark
+      - name: Replay synthetic site dataset
+        run: |
+          python -m ml.pilot datos/piloto_vacunaplus_sintetico.csv --test-start 2026-09-01 \
+            --audit-cutoff 2026-12-07T00:00:00-04:00 --kind synthetic > /tmp/vacunaplus-pilot-metrics.json

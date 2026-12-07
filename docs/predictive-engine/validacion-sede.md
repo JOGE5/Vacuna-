@@ -2,6 +2,23 @@
 
 El piloto evalúa **dosis aplicadas diarias** por sede, producto y fuente. Para cada origen toma el último estado de cada fecha disponible al cierre del día en `America/La_Paz`. Una revisión posterior queda fuera de las características de ese pronóstico. El corte final solo fija las etiquetas contra las que se mide el error. Se comparan a 1, 7 y 14 días el ingenuo estacional, el último observado, la media móvil, la mediana estacional y el perfil actualizado en fechas comunes. El reporte muestra cobertura y puede devolver `insufficient_data`. Este replay sirve para contrastar referencias antes de seleccionar un modelo para una sede.
 
+## Histórico sintético de VacunaPlus
+
+El [CSV del piloto](../../datos/piloto_vacunaplus_sintetico.csv) contiene 1.614 filas versionadas para 1.460 combinaciones de fecha, sede y vacuna entre el 01/12/2025 y el 30/11/2026. Las sedes Norte y Sur y los identificadores de BCG y pentavalente llevan prefijo `sim-`. La fuente `vacunaplus-synthetic-v1` identifica todas las filas. Las fechas, cantidades, campañas, cierres, retrasos y eventos de stock son supuestos de simulación para pruebas.
+
+- 1.270 reportes completos iniciales, 154 parciales con su revisión posterior y 36 reportes ausentes. Entre los 1.424 días con dato definitivo hay 313 cierres confirmados y 32 días abiertos con personas atendidas y stock utilizable cero.
+- Las solicitudes se simulan con una dosis prevista por solicitud única. Las citas se limitan por capacidad y las llegadas con cita por citas confirmadas. Las dosis aplicadas se limitan por atención, capacidad y stock utilizable al inicio de la jornada. La reposición semanal simulada y el consumo generan variaciones de stock. El CSV expresa cantidades en dosis o personas, según el nombre de la columna.
+- El test empieza el 01/09/2026 y usa el corte de disponibilidad del 07/12/2026 a las 00:00 de Bolivia. Entre las cuatro series hay 356 observaciones definitivas de test. La muestra común contiene **348 a 1 día**, **223 a 7 días** y **223 a 14 días**. La referencia estacional exacta a 7 y 14 días puede depender de un reporte del propio día de origen que aún no llegó. El [reporte JSON](results/pilot/metrics.json) muestra los MAE y la cobertura por serie, horizonte y referencia. Estas métricas miden desempeño sobre el escenario generado.
+
+Desde la raíz del repositorio, con el entorno del motor activo.
+
+```bash
+python -m ml.synthetic_pilot --out /tmp/vacunaplus-piloto.csv
+cmp /tmp/vacunaplus-piloto.csv datos/piloto_vacunaplus_sintetico.csv
+python -m ml.pilot /tmp/vacunaplus-piloto.csv --test-start 2026-09-01 \
+  --audit-cutoff 2026-12-07T00:00:00-04:00 --kind synthetic
+```
+
 ## Preflight del origen
 
 El esquema inicial contiene `vacunaciones.fecha` y `vacunaciones.creado_en`. Permite contar aplicaciones por sede y vacuna y estimar qué filas se crearon después de un corte. Los registros faltantes pueden ser días con cero aplicaciones, jornadas cerradas o falta de reporte. La fecha de creación del evento tampoco identifica por sí sola cuándo se publicó un agregado revisable. Se necesita que operación produzca el cierre y registre su primera disponibilidad y las versiones posteriores.

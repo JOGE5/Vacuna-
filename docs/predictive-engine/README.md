@@ -1,6 +1,6 @@
 # Motor predictivo y planificación de VacunaPlus
 
-Rama `feature/predictive-engine`, árbol de trabajo independiente, base `d1d549e5fe78f615daf7bcde126cfbc9919101e9` de `origin/main`. La evidencia de esta revisión cubre dosis registradas de COVID a nivel nacional y dosis del PAI por municipio. La planificación por sede requiere el piloto agregado descrito en el [contrato propuesto](contrato-v1.md). El [replay por fecha de disponibilidad y preflight de PostgreSQL](validacion-sede.md) están listos para comprobar ese agregado.
+Rama `feature/predictive-engine`, árbol de trabajo independiente, base `d1d549e5fe78f615daf7bcde126cfbc9919101e9` de `origin/main`. La evidencia de esta revisión cubre dosis registradas de COVID a nivel nacional y dosis del PAI por municipio. La planificación por sede requiere el piloto agregado descrito en el [contrato propuesto](contrato-v1.md). El [piloto sintético, replay por fecha de disponibilidad y preflight de PostgreSQL](validacion-sede.md) permiten probar ese flujo.
 
 ## Reproducir
 
