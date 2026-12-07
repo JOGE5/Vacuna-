@@ -1,0 +1,86 @@
+name: Healthcare operations - isolated tests
+on:
+  push:
+    branches: [feature/healthcare-operations]
+  workflow_dispatch:
+concurrency:
+  group: healthcare-operations-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.4.0'
+      - name: Start disposable local database
+        run: |
+          supabase --version
+          supabase db start --help
+          supabase db start
+      - name: Candidate schema and sequential tests
+        run: |
+          DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/operacion_vacunacion_candidata.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/piloto_interfaz.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/logistica_protocolos_candidata.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/panel_logistico.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/jornada_candidata.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/pruebas_operacion.sql
+      - name: Two PostgreSQL connections
+        run: python3 docs/healthcare-operations/sql/pruebas_concurrencia.py
+      - name: Stop disposable database
+        if: always()
+        run: supabase stop
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.9'
+          channel: stable
+          cache: false
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test test/healthcare_operations_repository_test.dart
+      - run: flutter test
+      - run: flutter build web
+      - name: Browser widget tests in Chrome
+        run: flutter test --platform chrome test/operational_vaccination_screen_test.dart test/operational_logistics_screen_test.dart
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.4.0'
+      - name: Start full local Supabase
+        run: |
+          supabase start --help
+          supabase start
+      - name: Load candidates and synthetic fixture
+        run: |
+          DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          for file in operacion_vacunacion_candidata.sql piloto_interfaz.sql logistica_protocolos_candidata.sql panel_logistico.sql jornada_candidata.sql datos_piloto_local.sql; do
+            psql "$DB" -v ON_ERROR_STOP=1 -f "docs/healthcare-operations/sql/$file"
+          done
+      - name: Real authenticated HTTP RPCs
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/supabase-local.env"
+          set -a
+          source "$RUNNER_TEMP/supabase-local.env"
+          set +a
+          python3 docs/healthcare-operations/sql/pruebas_api_local.py
+      - name: Stop disposable Supabase
+        if: always()
+        run: supabase stop

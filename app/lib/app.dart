@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'core/app_store.dart';
+import 'core/supabase_app_store.dart';
+import 'core/supabase_config.dart';
+import 'screens/operational_vaccination_screen.dart';
+import 'screens/operational_logistics_screen.dart';
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -65,11 +69,57 @@ class _VacunaPlusAppState extends State<VacunaPlusApp> {
         '/campaign/edit': (c) => const EditCampaignScreen(),
         '/patient/new': (c) => const PatientRegistrationScreen(),
         '/patients': (c) => const PatientListScreen(),
-        '/vaccination': (c) => const VaccinationRegistrationScreen(),
+        '/vaccination': (c) {
+          if (store is! SupabaseAppStore) {
+            return const VaccinationRegistrationScreen();
+          }
+          final host = Uri.tryParse(VacunaSupabase.url)?.host;
+          const pilot = bool.fromEnvironment('VACUNAPLUS_OPERATIONS_PILOT');
+          final local = const ['localhost', '127.0.0.1', '10.0.2.2'].contains(host);
+          if (pilot && local && store.signedIn && !store.isGuest &&
+              store.currentUser.active &&
+              const ['Administrador', 'Personal de salud'].contains(store.currentUser.role)) {
+            return OperationalVaccinationScreen(
+              key: ValueKey(store.currentUser.id),
+              rpc: (name, params) async =>
+                  await VacunaSupabase.client.rpc(name, params: params),
+            );
+          }
+          return Scaffold(
+            appBar: AppBar(title: const Text('Registrar vacunación')),
+            body: const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Registro conectado aún no autorizado. '
+                  'El piloto solo está disponible en una base local de pruebas.'),
+            ),
+          );
+        },
         '/history': (c) => store.selectedPatient == null
             ? const PatientListScreen()
             : const VaccinationHistoryScreen(),
-        '/inventory': (c) => const InventoryScreen(),
+        '/inventory': (c) {
+          if (store is! SupabaseAppStore) return const InventoryScreen();
+          final host = Uri.tryParse(VacunaSupabase.url)?.host;
+          const pilot = bool.fromEnvironment('VACUNAPLUS_OPERATIONS_PILOT');
+          if (pilot && const ['localhost', '127.0.0.1', '10.0.2.2'].contains(host) &&
+              store.signedIn && !store.isGuest && store.currentUser.active &&
+              const ['Administrador', 'Personal de salud'].contains(store.currentUser.role)) {
+            return OperationalLogisticsScreen(
+              key: ValueKey(store.currentUser.id),
+              isAdmin: store.currentUser.role == 'Administrador',
+              rpc: (name, params) async =>
+                  await VacunaSupabase.client.rpc(name, params: params),
+            );
+          }
+          return Scaffold(
+            appBar: AppBar(title: const Text('Inventario')),
+            body: const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Inventario conectado aún no autorizado. El piloto solo '
+                  'está disponible en una base local de pruebas.'),
+            ),
+          );
+        },
         '/centers': (c) => const CentersScreen(),
         '/reports': (c) => const ReportsScreen(),
         '/predictive-analysis': (c) => store.canViewPredictiveAnalysis
