@@ -1,0 +1,38 @@
+# Piloto conectado de vacunación (solo datos sintéticos)
+
+Este recorrido no modifica la base remota. No es una aplicación clínica autorizada. La ruta /vaccination en modo conectado solo habilita el piloto con VACUNAPLUS_OPERATIONS_PILOT=true y URL local; el modo demo mantiene su recorrido anterior.
+
+## Preparación gratuita
+
+En una máquina con Docker, Supabase CLI compatible, psql y Flutter, clonar la rama feature/healthcare-operations. Consultar `supabase start --help` y ejecutar `supabase start` desde la raíz del repo (necesita Auth y API, no solo PostgreSQL).
+
+Desde la raíz y SOLO contra la base desechable:
+
+```bash
+DB=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/operacion_vacunacion_candidata.sql
+psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/piloto_interfaz.sql
+psql "$DB" -v ON_ERROR_STOP=1 -f docs/healthcare-operations/sql/datos_piloto_local.sql
+supabase status
+```
+
+La fixture requiere la cuenta sintética de seed.sql. Usar la clave PUBLICABLE local que muestre supabase status, nunca service_role. No reutilizar los datos del servidor remoto.
+
+```bash
+cd app
+flutter pub get
+flutter run -d chrome --web-port 41287 \
+  --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICABLE_LOCAL \
+  --dart-define=VACUNAPLUS_OPERATIONS_PILOT=true
+```
+
+Iniciar sesión con la cuenta de personal sintética de seed.sql, abrir Registrar vacunación, seleccionar TEST PILOTO - CAMPAÑA, buscar TEST-PILOTO-001, verificar identidad de prueba, escoger lote y etiqueta sintética, preparar y confirmar. Comprobar el ID del comprobante. Cerrar y reabrir antes de reconocer el comprobante: debe recuperarse desde servidor. No aplicar una vacuna real en esta prueba.
+
+## Evidencia y límites
+
+- La primera ejecución CI (47751870376, commit 5fc1591) pasó SQL, concurrencia, análisis, pruebas Flutter y compilación web.
+- Las nuevas pruebas de borradores y pantalla requieren una nueva ejecución CI. Ver resultado del commit más reciente antes de afirmar aprobación.
+- El borrador se guarda en servidor, con un registro pendiente o confirmado no reconocido por actor. La confirmación abre atención y registra la dosis atómicamente. No guarda nombres, documentos ni payload clínico en el dispositivo. El servidor restringe las acciones del borrador por actor y sede. Aun no se han validado permisos del paciente por sede, catálogo/presentación ni unicidad clínica entre atenciones, y los RPC anteriores siguen requiriendo revisión. No se ha probado todavía el recorrido completo con PostgREST y navegador.
+- No integra citas ciudadanas. No usa recomendaciones clínicas provisionales. Otras pantallas de AppStore conectado aún contienen datos demo; el piloto no cambia esos módulos.
+- No subir los candidatos a migraciones automáticas ni desplegar en producción. Revisar roles, contratos y datos aprobados antes de pasar a integration/testing.
